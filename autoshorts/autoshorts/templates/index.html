@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoShorts</title>
+<style>
+  :root { --bg:#0e0f12; --card:#181a20; --line:#2a2d36; --text:#f1f2f5; --mute:#9aa0ad; --accent:#ffd400; --err:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 Inter, system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:1100px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; letter-spacing:-.02em; }
+  h1 span { color:var(--accent); }
+  .sub { color:var(--mute); margin:0 0 28px; }
+  form, .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:34px 16px; text-align:center; cursor:pointer; color:var(--mute); }
+  .drop.on { border-color:var(--accent); color:var(--text); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin:18px 0; }
+  label { display:block; font-size:13px; color:var(--mute); margin-bottom:4px; }
+  input, select { width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--line); background:#101217; color:var(--text); font:inherit; }
+  .checks { display:flex; gap:20px; flex-wrap:wrap; margin-bottom:16px; }
+  .checks label { display:flex; gap:6px; align-items:center; color:var(--text); font-size:14px; }
+  .checks input { width:auto; }
+  button { background:var(--accent); color:#111; border:0; border-radius:10px; padding:12px 22px; font-weight:700; font-size:15px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .panel { margin-top:22px; display:none; }
+  .bar { height:8px; background:#101217; border-radius:99px; overflow:hidden; margin:10px 0; }
+  .bar > div { height:100%; width:0; background:var(--accent); transition:width .4s; }
+  pre { background:#101217; border-radius:8px; padding:10px; max-height:180px; overflow:auto; font-size:12px; color:var(--mute); white-space:pre-wrap; }
+  .clips { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px; margin-top:22px; }
+  .clip { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .clip video { width:100%; aspect-ratio:9/16; background:#000; display:block; }
+  .clip .body { padding:14px; }
+  .clip h3 { margin:0 0 6px; font-size:16px; }
+  .meta { color:var(--mute); font-size:13px; }
+  .tags { color:var(--accent); font-size:13px; margin:8px 0 12px; word-break:break-word; }
+  .row { display:flex; gap:8px; }
+  .row a, .row button { flex:1; text-align:center; text-decoration:none; padding:9px; font-size:13px; border-radius:8px; }
+  .row a { background:var(--accent); color:#111; font-weight:700; }
+  .row button { background:#262a33; color:var(--text); font-weight:600; }
+  .err { color:var(--err); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Auto<span>Shorts</span></h1>
+  <p class="sub">Muat naik video panjang → dapat klip 9:16 siap sari kata untuk YouTube Shorts &amp; TikTok.</p>
+
+  <form id="f">
+    <div class="drop" id="drop">
+      <strong>Klik atau seret video ke sini</strong><br><span id="fname">MP4, MOV, MKV — podcast, vlog, ceramah, stream</span>
+      <input type="file" name="video" id="file" accept="video/*" hidden>
+    </div>
+    <div class="grid">
+      <div><label>Bilangan klip</label><input name="count" type="number" min="1" max="20" value="3"></div>
+      <div><label>Panjang ideal (saat)</label><input name="target_len" type="number" min="10" max="180" value="35"></div>
+      <div><label>Minimum (saat)</label><input name="min_len" type="number" min="5" value="20"></div>
+      <div><label>Maksimum (saat)</label><input name="max_len" type="number" min="10" value="59"></div>
+      <div><label>Bahasa</label>
+        <select name="language"><option value="">Auto</option><option value="ms">Melayu</option><option value="en">English</option><option value="id">Indonesia</option></select></div>
+      <div><label>Ketepatan transkripsi</label>
+        <select name="model"><option value="base">Laju (base)</option><option value="small" selected>Seimbang (small)</option><option value="medium">Tepat (medium)</option><option value="large-v3">Paling tepat (large-v3)</option></select></div>
+      <div><label>Gaya sari kata</label>
+        <select name="style"><option value="bold">Bold (putih + kuning)</option><option value="neon">Neon (putih + pink)</option><option value="clean">Clean (minimal)</option></select></div>
+      <div><label>Framing 9:16</label>
+        <select name="reframe"><option value="auto">Auto</option><option value="track">Ikut muka</option><option value="center">Tengah</option><option value="blur">Penuh + latar kabur</option></select></div>
+    </div>
+    <div><label>Hashtag tambahan</label><input name="tags" placeholder="#podcastmalaysia #motivasi"></div>
+    <div class="checks" style="margin-top:14px">
+      <label><input type="checkbox" id="cap" checked> Sari kata animasi</label>
+      <label><input type="checkbox" id="hook" checked> Tajuk hook 3 saat pertama</label>
+    </div>
+    <button id="go">Jana Shorts</button>
+  </form>
+
+  <section class="panel" id="panel">
+    <strong id="step">Memproses…</strong>
+    <div class="bar"><div id="fill"></div></div>
+    <pre id="log"></pre>
+  </section>
+
+  <section class="clips" id="clips"></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const drop = $("drop"), file = $("file");
+drop.onclick = () => file.click();
+file.onchange = () => { $("fname").textContent = file.files[0]?.name || ""; };
+["dragover","dragenter"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("on"); }));
+["dragleave","drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("on"); }));
+drop.addEventListener("drop", ev => { file.files = ev.dataTransfer.files; file.onchange(); });
+
+$("f").onsubmit = async (ev) => {
+  ev.preventDefault();
+  if (!file.files.length) { alert("Pilih video dulu."); return; }
+  const fd = new FormData($("f"));
+  fd.set("captions", $("cap").checked ? "1" : "0");
+  fd.set("hook", $("hook").checked ? "1" : "0");
+  $("go").disabled = true; $("panel").style.display = "block"; $("clips").innerHTML = "";
+  $("step").textContent = "Memuat naik video…";
+  const res = await fetch("/api/jobs", { method: "POST", body: fd });
+  const data = await res.json();
+  if (!res.ok) { $("step").innerHTML = `<span class="err">${data.error}</span>`; $("go").disabled = false; return; }
+  poll(data.id);
+};
+
+async function poll(id) {
+  const job = await (await fetch(`/api/jobs/${id}`)).json();
+  $("fill").style.width = Math.round(job.progress * 100) + "%";
+  $("step").textContent = `${job.step} (${Math.round(job.progress * 100)}%)`;
+  $("log").textContent = job.log.join("\n"); $("log").scrollTop = 1e9;
+  if (job.status === "running") return setTimeout(() => poll(id), 1500);
+  $("go").disabled = false;
+  if (job.status === "error") { $("step").innerHTML = '<span class="err">Gagal — lihat log di bawah.</span>'; return; }
+  $("step").textContent = `Siap! ${job.clips.length} klip dihasilkan.`;
+  job.clips.forEach((c, i) => {
+    const el = document.createElement("article");
+    el.className = "clip";
+    const url = `/files/${id}/${c.file}`;
+    el.innerHTML = `<video src="${url}" poster="/files/${id}/${c.thumbnail}" controls playsinline preload="none"></video>
+      <div class="body"><h3></h3>
+      <div class="meta">${c.duration.toFixed(0)}s · skor ${c.score.toFixed(2)} · ${c.layout}</div>
+      <div class="tags"></div>
+      <div class="row"><a href="${url}" download>Muat turun</a><button type="button">Salin caption</button></div></div>`;
+    el.querySelector("h3").textContent = `#${i + 1} ${c.title}`;
+    el.querySelector(".tags").textContent = c.hashtags.join(" ");
+    el.querySelector("button").onclick = (e) => { navigator.clipboard.writeText(c.description); e.target.textContent = "Disalin ✓"; };
+    $("clips").appendChild(el);
+  });
+}
+</script>
+</body>
+</html>

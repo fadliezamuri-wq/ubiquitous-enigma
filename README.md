@@ -43,3 +43,13 @@ mengikut turutan yang betul sebelum masa tamat. Hantu tu hanya hilang selepas su
 | 5 | Hantu Raya | Ayat al-Kursi |
 
 Cara main: buka `game/index.html` dalam pelayar (tak perlu install apa-apa). Pakai fon telinga.
+
+## AutoShorts: auto klip pendek untuk YouTube Shorts & TikTok
+
+Tukar video panjang jadi klip 9:16 dengan sari kata animasi, kamera ikut muka dan audio -14 LUFS.
+Lihat [`autoshorts/README.md`](autoshorts/README.md). Cara cepat:
+
+```sh
+cd autoshorts && pip install -r requirements.txt
+python -m autoshorts --web
+```

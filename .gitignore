@@ -35,3 +35,10 @@ coverage/
 *.swp
 .DS_Store
 Thumbs.db
+
+# AutoShorts
+__pycache__/
+*.pyc
+.pytest_cache/
+autoshorts_data/
+*_shorts/
