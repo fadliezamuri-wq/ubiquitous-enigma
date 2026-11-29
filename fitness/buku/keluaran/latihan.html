@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>BentukBadan: Buku Latihan</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Kalam:wght@700&family=Montserrat:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --kuning: #ffd523; --hitam: #1d1a1a; --hijau: #1f8a4c; --kelabu: #5d6b62; --krim: #faf6e1; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Montserrat, sans-serif; color: var(--hitam); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hal { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; background: #fff; }
+  h1, .tajuk-kulit, .bab h1 { font-family: "Archivo Black", sans-serif; }
+  .logo { font-family: "Archivo Black"; letter-spacing: -.01em; }
+  .logo em { font-style: normal; color: var(--hijau); }
+  .kaki { position: absolute; bottom: 7mm; left: 14mm; right: 14mm; display: flex; justify-content: space-between; align-items: center; font-size: 9pt; font-weight: 700; }
+  .kaki .logo { font-size: 11pt; }
+  .kecil { font-size: 8pt !important; color: var(--kelabu); line-height: 1.45 !important; }
+
+  .kulit { display: flex; flex-direction: column; }
+  .kulit .atas { background: var(--kuning); padding: 14mm 14mm 10mm; text-align: center; }
+  .kulit .logo { font-size: 15pt; }
+  .kulit .sub { font-family: "Archivo Black"; font-size: 13.5pt; line-height: 1.3; margin: 7mm 6mm 4mm; }
+  .tajuk-kulit { font-size: 50pt; line-height: 1; }
+  .kulit .gambar { flex: 1; background: #ddd center 30%/cover no-repeat; }
+  .kulit .bawah { background: var(--hitam); color: #fff; text-align: center; padding: 12mm; font-family: "Archivo Black"; font-size: 17pt; }
+
+  .teks { padding: 16mm 17mm 18mm; }
+  .teks h1 { font-size: 28pt; margin: 0 0 5mm; line-height: 1.05; }
+  .teks p, .teks li { font-size: 10pt; line-height: 1.55; }
+  .teks h2, .prog h2 { font-family: Kalam, cursive; font-size: 17pt; margin: 5mm 0 1mm; }
+  .prog h2 { margin-top: 3.5mm; }
+  .kotak { background: var(--kuning); padding: 4mm 6mm; margin-top: 5mm; }
+  .kotak p { margin: 1mm 0; font-size: 9.3pt !important; line-height: 1.5 !important; }
+
+  table { width: 100%; border-collapse: collapse; }
+  .pilih { margin-top: 4mm; }
+  .pilih th { background: var(--hitam); color: #fff; font-size: 8.5pt; text-align: left; padding: 2mm 2.5mm; }
+  .pilih td { font-size: 8.8pt; padding: 2mm 2.5mm; border-bottom: 1px solid #ddd; }
+  .pilih tr:nth-child(even) td { background: var(--krim); }
+  .pilih b { font-family: "Archivo Black"; color: var(--hijau); margin-right: 1mm; }
+
+  .istilah { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; }
+  .istilah div { background: var(--krim); padding: 3mm 4mm; font-size: 8.8pt; line-height: 1.45; }
+  .istilah b { display: block; font-family: "Archivo Black"; font-weight: 400; font-size: 10pt; margin-bottom: .5mm; }
+  .rutin { padding-left: 6mm; margin: 1mm 0; }
+  .rutin li { margin-bottom: 1mm; }
+
+  .kand-bah { margin-bottom: 5mm; }
+  .kand-tajuk { font-family: "Archivo Black"; font-size: 12pt; background: var(--kuning); padding: 2mm 3mm; display: flex; gap: 3mm; align-items: baseline; }
+  .kand-tajuk em { margin-left: auto; font-family: Montserrat; font-style: normal; font-size: 8pt; font-weight: 700; }
+  .kand ol { margin: 2mm 0 0; padding-left: 8mm; }
+  .kand li { font-size: 9.5pt !important; line-height: 1.35 !important; padding: .6mm 0; }
+  .kand li span { font-weight: 700; }
+  .kand li i { font-style: normal; color: var(--kelabu); margin-left: 2mm; font-size: 8pt; }
+
+  .bab { background: var(--hitam); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 22mm 18mm; }
+  .bab .gambar { position: absolute; inset: 0; background: center/cover no-repeat; opacity: .45; }
+  .bab > * { position: relative; }
+  .bab .bil { font-family: "Archivo Black"; font-size: 80pt; color: var(--kuning); line-height: 1; }
+  .bab h1 { font-size: 44pt; margin: 2mm 0 4mm; line-height: 1; }
+  .bab p { font-size: 13pt; max-width: 150mm; margin: 0; line-height: 1.45; }
+
+  .pita-prog { background: var(--kuning); padding: 6mm 14mm 5mm; display: flex; align-items: center; gap: 6mm; }
+  .pno { font-family: "Archivo Black"; font-size: 46pt; line-height: 1; }
+  .plabel { font-size: 8pt; font-weight: 700; letter-spacing: .1em; }
+  .pita-prog h1 { font-size: 28pt; line-height: 1.05; margin: 1mm 0 0; text-transform: uppercase; }
+  .prog .isi { padding: 6mm 14mm 0; }
+  .prog p { font-size: 10pt; line-height: 1.55; margin: 1mm 0; }
+  .tagline { font-family: Kalam, cursive; font-size: 17pt !important; margin: 0 0 3mm !important; }
+  .fakta { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2mm; }
+  .fakta div { background: var(--krim); padding: 2.5mm 3.5mm; font-size: 8.8pt; line-height: 1.4; }
+  .fakta div:first-child { grid-row: span 2; }
+  .fakta b { display: block; font-size: 7pt; letter-spacing: .08em; text-transform: uppercase; color: var(--kelabu); margin-bottom: .5mm; }
+  .minggu { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1.5mm; margin: 1mm 0 1.5mm; }
+  .minggu div { padding: 2mm 1.5mm; min-height: 14mm; font-size: 8pt; font-weight: 700; line-height: 1.25; }
+  .minggu i { display: block; font-style: normal; font-size: 6.8pt; font-weight: 600; opacity: .75; margin-bottom: 1mm; text-transform: uppercase; letter-spacing: .05em; }
+  .minggu .latih { background: var(--hitam); color: #fff; }
+  .minggu .kardio { background: #d9efe1; }
+  .minggu .rehat { background: #eee; color: #888; }
+  .fasa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin-top: 1mm; }
+  .fasa div { border-top: 3px solid var(--hitam); background: var(--krim); padding: 2.5mm 3mm; font-size: 8pt; line-height: 1.4; }
+  .fasa i { display: block; font-style: normal; font-size: 7pt; font-weight: 700; color: var(--kelabu); text-transform: uppercase; letter-spacing: .05em; }
+  .fasa b { display: block; font-family: "Archivo Black"; font-weight: 400; font-size: 10pt; margin: .5mm 0 1mm; }
+  .dua { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+
+  .pita-kecil { background: var(--kuning); padding: 5mm 14mm; display: flex; justify-content: space-between; font-family: "Archivo Black"; font-size: 12pt; }
+  .pita-kecil em { font-style: normal; font-family: Montserrat; font-weight: 700; font-size: 9pt; letter-spacing: .08em; align-self: center; }
+  .hari-grid { display: grid; gap: 5mm; margin-bottom: 4mm; }
+  .hari-grid.n3, .hari-grid.n4 { grid-template-columns: 1fr 1fr; }
+  .hari-grid.n1, .hari-grid.n2 { grid-template-columns: 1fr; }
+  .hari { border: 1.5px solid var(--hitam); break-inside: avoid; }
+  .hari-tajuk { background: var(--hitam); color: #fff; padding: 2.5mm 3.5mm; display: flex; flex-direction: column; }
+  .hari-tajuk b { font-family: "Archivo Black"; font-weight: 400; font-size: 13pt; }
+  .hari-tajuk span { font-size: 7.8pt; opacity: .85; }
+  .hari th { font-size: 7pt; text-transform: uppercase; letter-spacing: .05em; text-align: left; padding: 1.8mm 2.5mm; background: var(--krim); }
+  .hari td { font-size: 8.6pt; padding: 1.9mm 2.5mm; border-top: 1px solid #e6e6e6; vertical-align: top; font-weight: 600; }
+  .hari td small { display: block; font-size: 6.5pt; color: var(--kelabu); font-weight: 500; }
+  .hari td:nth-child(n+2), .hari th:nth-child(n+2) { text-align: center; white-space: nowrap; }
+
+  .sen-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 4mm; padding: 5mm 13mm 0; height: 258mm; }
+  .sen { border: 1.5px solid var(--hitam); padding: 3.2mm 4mm; position: relative; overflow: hidden; }
+  .sen-no { position: absolute; top: 3mm; right: 4mm; font-family: "Archivo Black"; font-size: 22pt; color: var(--kuning); -webkit-text-stroke: 1px var(--hitam); }
+  .sen h3 { font-family: "Archivo Black"; font-weight: 400; font-size: 13pt; margin: 0 14mm 0 0; line-height: 1.15; }
+  .sen .en { font-size: 7.5pt; color: var(--kelabu); margin: .3mm 0 1.5mm; font-style: italic; }
+  .cip { display: flex; flex-wrap: wrap; gap: 1mm; margin-bottom: 1.5mm; }
+  .cip span { background: var(--krim); font-size: 7.3pt; padding: 1mm 2mm; font-weight: 600; }
+  .sen ol { padding-left: 4.5mm; margin: 0 0 2mm; }
+  .sen li { font-size: 7.9pt; line-height: 1.38; margin-bottom: .5mm; }
+  .silap { font-size: 7.6pt; line-height: 1.4; background: #fde8e4; padding: 1.5mm 2mm; margin-bottom: 1.5mm; }
+  .var { display: flex; flex-direction: column; gap: .8mm; font-size: 7.6pt; line-height: 1.35; }
+
+  .kosong-log th { background: var(--hitam); color: #fff; font-size: 8pt; padding: 2mm; text-align: left; }
+  .kosong-log td { border: 1px solid #bbb; height: 9.3mm; font-size: 9pt; padding: 0 2mm; }
+  .kosong-log.ukur td { height: 13mm; }
+  .kosong-log.ukur td:first-child { font-weight: 600; width: 36%; background: var(--krim); }
+  .garis { border-bottom: 1px solid #999; height: 11mm; }
+  @media screen { body { background: #888; } .hal { margin: 10px auto; box-shadow: 0 4px 20px rgba(0,0,0,.3); } }
+</style></head><body>
+<section class="hal kulit">
+  <div class="atas">
+    <div class="logo">Bentuk<em>Badan</em></div>
+    <div class="sub">13 PROGRAM UNTUK SETIAP TARGET BENTUK BADAN: TURUN LEMAK, SADO, PERUT RATA, BENTUK V, PUNGGUNG &amp; LAIN-LAIN</div>
+    <div class="tajuk-kulit">BUKU LATIHAN</div>
+  </div>
+  <div class="gambar" style="background-image:url('file:///home/user/ubiquitous-enigma/fitness/buku/gambar/bab1.jpg')"></div>
+  <div class="bawah">OLEH PASUKAN BENTUKBADAN</div></section><section class="hal teks">
+  <h1>Pilih Program Anda</h1>
+  <p>Buku ini mengandungi 13 program latihan lengkap dan 50 senaman dengan cara melakukannya. Pilih <b>satu</b> program yang paling hampir dengan matlamat utama anda dan ikutinya sehingga tamat sebelum bertukar.</p>
+  <table class="pilih">
+    <thead><tr><th>Matlamat saya…</th><th>Program</th><th>Hari/minggu</th><th>Tahap</th></tr></thead>
+    <tbody><tr><td>Mahu kurus / turun berat badan</td><td><b>01</b> Turun Lemak</td><td>3</td><td>Pemula hingga pertengahan</td></tr><tr><td>Mahu badan sado dan otot besar</td><td><b>02</b> Bina Otot (Sado)</td><td>4</td><td>Pertengahan</td></tr><tr><td>Baru mula, mahu turun lemak dan naik otot</td><td><b>03</b> Rekomposisi Badan</td><td>3</td><td>Pemula</td></tr><tr><td>Mahu perut rata dan pinggang kecil</td><td><b>04</b> Perut Rata &amp; Pinggang Ramping</td><td>3</td><td>Pemula hingga pertengahan</td></tr><tr><td>Mahu bahu dan belakang lebar (bentuk V)</td><td><b>05</b> Badan Bentuk V</td><td>4</td><td>Pertengahan</td></tr><tr><td>Mahu dada bidang dan lengan besar</td><td><b>06</b> Dada Bidang &amp; Lengan Besar</td><td>4</td><td>Pertengahan</td></tr><tr><td>Mahu punggung dan paha berbentuk</td><td><b>07</b> Punggung &amp; Paha Berbentuk</td><td>3</td><td>Pemula hingga pertengahan</td></tr><tr><td>Wanita, mahu badan langsing dan tegang</td><td><b>08</b> Langsing &amp; Tonus (Wanita)</td><td>3</td><td>Pemula</td></tr><tr><td>Mahu lebih kuat dan tegap</td><td><b>09</b> Kuat &amp; Tegap</td><td>3</td><td>Pemula hingga pertengahan</td></tr><tr><td>Kurus, susah naik berat badan</td><td><b>10</b> Kurus ke Berisi</td><td>3</td><td>Pemula</td></tr><tr><td>Tiada gim, bersenam di rumah</td><td><b>11</b> Di Rumah Tanpa Alat</td><td>3–4</td><td>Pemula hingga pertengahan</td></tr><tr><td>Main sukan, mahu stamina dan kecergasan</td><td><b>12</b> Atletik &amp; Stamina</td><td>4</td><td>Pertengahan</td></tr><tr><td>Tidak pernah bersenam atau berumur 40+</td><td><b>13</b> Pemula Mutlak &amp; Umur 40+</td><td>2–3</td><td>Pemula mutlak</td></tr></tbody>
+  </table>
+  <div class="kotak"><p><b>Tidak pasti?</b> Jika anda baru bermula, pilih program 3 (Rekomposisi Badan) atau 13 (Pemula Mutlak). Selepas 8 hingga 16 minggu, beralih kepada program yang lebih khusus.</p></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>2</span></footer></section><section class="hal teks">
+  <h1>Asas Latihan</h1>
+  <div class="istilah">
+    <div><b>Ulangan (rep)</b>Satu pergerakan lengkap, contohnya turun dan naik sekali dalam squat.</div>
+    <div><b>Set</b>Sekumpulan ulangan tanpa henti. "3 × 10" bermaksud 3 set, setiap set 10 ulangan.</div>
+    <div><b>Rehat</b>Masa berehat antara set. Senaman berat perlukan rehat lebih lama.</div>
+    <div><b>RIR</b><i>Reps in reserve</i>: bilangan ulangan yang masih boleh dibuat di akhir set. Sasarkan 1 hingga 3.</div>
+    <div><b>Julat ulangan</b>"8–10" bermaksud pilih beban yang membolehkan 8 hingga 10 ulangan dengan teknik yang baik.</div>
+    <div><b>Deload</b>Minggu ringan (beban atau set dikurangkan separuh) untuk membiarkan badan pulih.</div>
+  </div>
+  <h2>Bebanan progresif</h2>
+  <p>Otot hanya berubah jika diberi cabaran yang semakin meningkat. Catat beban dan ulangan setiap sesi dalam Log Latihan di belakang buku ini. Apabila semua set mencapai had atas julat ulangan, tambah beban sedikit pada sesi berikutnya.</p>
+  <h2>Teknik dahulu, beban kemudian</h2>
+  <p>Mulakan dengan beban yang terasa terlalu ringan untuk 1 hingga 2 minggu pertama sambil belajar teknik daripada Pustaka Senaman. Rakam video diri sendiri dari sisi untuk menyemak postur.</p>
+  <h2>Pemulihan</h2>
+  <p>Otot membesar semasa berehat, bukan semasa bersenam. Tidur 7 hingga 9 jam, makan protein yang cukup (rujuk buku resepi BentukBadan) dan minum air sekurang-kurangnya 2 liter sehari. Sakit otot 1 hingga 2 hari selepas bersenam adalah normal; sakit sendi yang tajam tidak normal, jadi berhenti dan dapatkan nasihat.</p>
+  <h2>Bulan puasa</h2>
+  <p>Kurangkan isipadu kepada 2 set setiap senaman dan bersenam selepas berbuka atau selepas tarawih. Utamakan protein ketika sahur dan berbuka.</p><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>3</span></footer></section><section class="hal teks">
+  <h1>Memanaskan &amp; Menyejukkan Badan</h1>
+  <h2>Rutin memanaskan badan (8 minit)</h2>
+  <ol class="rutin">
+    <li><b>2 minit</b> kardio ringan: berjalan laju, basikal statik atau Jumping Jack perlahan.</li>
+    <li><b>10 ×</b> putaran bahu ke hadapan dan ke belakang.</li>
+    <li><b>10 ×</b> hayunan kaki ke hadapan dan ke sisi (setiap kaki).</li>
+    <li><b>10 ×</b> Squat Badan perlahan dengan julat penuh.</li>
+    <li><b>10 ×</b> Glute Bridge.</li>
+    <li><b>8 ×</b> Tekan Tubi (atau di atas meja).</li>
+    <li><b>2 hingga 3 set ringan</b> bagi senaman pertama: 50% beban × 8, kemudian 75% beban × 4.</li>
+  </ol>
+  <h2>Rutin menyejukkan badan (5 minit)</h2>
+  <ol class="rutin">
+    <li><b>30 saat</b> regangan paha hadapan (berdiri, tarik kaki ke punggung), setiap kaki.</li>
+    <li><b>30 saat</b> regangan hamstring (duduk, capai hujung kaki).</li>
+    <li><b>30 saat</b> regangan dada di bingkai pintu.</li>
+    <li><b>30 saat</b> regangan lat (pegang tiang, tolak punggung ke belakang).</li>
+    <li><b>1 minit</b> pernafasan perlahan sambil berbaring: tarik 4 saat, hembus 6 saat.</li>
+  </ol>
+  <h2>Langkah harian &amp; kardio</h2>
+  <p>Langkah harian ialah cara paling mudah untuk membakar kalori tambahan tanpa mengganggu pemulihan otot. Gunakan telefon atau jam pintar untuk mengira langkah. Kardio Santai (LISS) membantu pembakaran lemak dan kesihatan jantung; Kardio Selang (HIIT) menjimatkan masa tetapi lebih memenatkan, jadi hadkan kepada 1 hingga 2 sesi seminggu.</p>
+  <div class="kotak"><p><b>Tanda untuk berhenti serta-merta:</b> sakit dada, pening teruk, sesak nafas luar biasa, atau sakit sendi yang tajam. Dapatkan rawatan perubatan.</p></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>4</span></footer></section><section class="hal teks kand">
+  <h1>Kandungan</h1>
+  <div class="kand-bah"><div class="kand-tajuk"><span>01</span>Program Latihan<em>hlm. 7</em></div>
+    <ol><li><span>Turun Lemak</span><i>3 hari bebanan + 2 hari kardio · hlm. 7</i></li><li><span>Bina Otot (Sado)</span><i>4 hari seminggu · hlm. 9</i></li><li><span>Rekomposisi Badan</span><i>3 hari seminggu · hlm. 11</i></li><li><span>Perut Rata &amp; Pinggang Ramping</span><i>3 hari bebanan + 2 litar teras pendek · hlm. 13</i></li><li><span>Badan Bentuk V</span><i>4 hari seminggu · hlm. 15</i></li><li><span>Dada Bidang &amp; Lengan Besar</span><i>4 hari seminggu · hlm. 17</i></li><li><span>Punggung &amp; Paha Berbentuk</span><i>3 hari seminggu · hlm. 19</i></li><li><span>Langsing &amp; Tonus (Wanita)</span><i>3 hari seminggu · hlm. 21</i></li><li><span>Kuat &amp; Tegap</span><i>3 hari seminggu · hlm. 23</i></li><li><span>Kurus ke Berisi</span><i>3 hari seminggu · hlm. 25</i></li><li><span>Di Rumah Tanpa Alat</span><i>3 hingga 4 hari seminggu · hlm. 27</i></li><li><span>Atletik &amp; Stamina</span><i>4 hari seminggu · hlm. 29</i></li><li><span>Pemula Mutlak &amp; Umur 40+</span><i>2 hingga 3 hari seminggu · hlm. 31</i></li></ol></div>
+  <div class="kand-bah"><div class="kand-tajuk"><span>02</span>Pustaka Senaman<em>hlm. 34</em></div>
+    <ol><li><span>Kaki &amp; Punggung</span><i>15 senaman</i></li><li><span>Dada, Bahu &amp; Trisep</span><i>10 senaman</i></li><li><span>Belakang &amp; Bisep</span><i>10 senaman</i></li><li><span>Teras (Core)</span><i>8 senaman</i></li><li><span>Berat Badan &amp; Kardio</span><i>7 senaman</i></li></ol></div>
+  <div class="kand-bah"><div class="kand-tajuk"><span>03</span>Log &amp; Rekod<em>hlm. 46</em></div>
+    <ol><li><span>Log Latihan</span></li><li><span>Rekod Ukuran Badan</span></li><li><span>Penafian &amp; Kredit Foto</span></li></ol></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>5</span></footer></section><section class="hal bab"><div class="gambar" style="background-image:url('file:///home/user/ubiquitous-enigma/fitness/buku/gambar/01.jpg')"></div>
+  <div class="bil">01</div><h1>PROGRAM LATIHAN</h1><p>13 program mengikut target bentuk badan. Setiap program mengandungi jadual mingguan, panduan pemakanan dan sesi latihan lengkap.</p></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">01</span><div><div class="plabel">PROGRAM 1 / 13</div><h1>Turun Lemak</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Bakar lemak seluruh badan tanpa kehilangan otot.</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Sesiapa yang mahu menurunkan berat badan dan lemak badan secara keseluruhan.</div>
+      <div><b>Tahap</b>Pemula hingga pertengahan</div>
+      <div><b>Kekerapan</b>3 hari bebanan + 2 hari kardio</div>
+      <div><b>Masa setiap sesi</b>45 hingga 60 minit</div>
+      <div><b>Tempoh program</b>12 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Hari A</span></div><div class="kardio"><i>Selasa</i><span>Kardio Santai</span></div><div class="latih"><i>Rabu</i><span>Hari B</span></div><div class="rehat"><i>Khamis</i><span>Rehat</span></div><div class="latih"><i>Jumaat</i><span>Hari C</span></div><div class="kardio"><i>Sabtu</i><span>Kardio Santai</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>Defisit 300 hingga 500 kcal sehari, protein 1.8 hingga 2.2 g/kg berat badan. Sasaran turun 0.5 hingga 1% berat badan seminggu.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>8,000 hingga 10,000 langkah sehari, ditambah 2 sesi Kardio Santai (30 hingga 45 minit).</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Apabila semua set mencapai had atas ulangan, tambah 2.5 kg (bawah badan) atau 1 hingga 2 kg (atas badan) pada sesi berikutnya. Kekalkan beban walaupun berat badan turun; inilah yang mengekalkan otot.</p>
+    <div class="kotak"><p>Latihan bebanan memberitahu badan untuk menyimpan otot ketika defisit kalori.</p><p>Finisher di akhir sesi adalah pilihan. Langkau jika terlalu letih.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–6</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 7, 8–11</i><b>Deload, kemudian sambung</b><span>Minggu 7: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 12</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>7</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>01 · TURUN LEMAK</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n3">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari A</b><span>Seluruh badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Goblet Squat<small>Rujuk no. 2</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Tekan Tubi<small>Rujuk no. 18</small></td><td>3</td><td>8–15</td><td>60 s</td></tr><tr><td>Dumbbell Row<small>Rujuk no. 29</small></td><td>3</td><td>10–12 s/k</td><td>60 s</td></tr><tr><td>Romanian Deadlift<small>Rujuk no. 3</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Plank<small>Rujuk no. 36</small></td><td>3</td><td>30–45 s</td><td>45 s</td></tr><tr><td>Kettlebell Swing<small>Rujuk no. 45</small></td><td>5</td><td>15</td><td>30 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari B</b><span>Seluruh badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Leg Press<small>Rujuk no. 10</small></td><td>3</td><td>12–15</td><td>90 s</td></tr><tr><td>Incline Dumbbell Press<small>Rujuk no. 17</small></td><td>3</td><td>10–12</td><td>75 s</td></tr><tr><td>Lat Pulldown<small>Rujuk no. 27</small></td><td>3</td><td>10–12</td><td>75 s</td></tr><tr><td>Lunges Berjalan<small>Rujuk no. 8</small></td><td>3</td><td>10 s/k</td><td>75 s</td></tr><tr><td>Dead Bug<small>Rujuk no. 38</small></td><td>3</td><td>8 s/k</td><td>45 s</td></tr><tr><td>Mountain Climber<small>Rujuk no. 47</small></td><td>6</td><td>20 s</td><td>40 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari C</b><span>Seluruh badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Squat Bar<small>Rujuk no. 1</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Overhead Press<small>Rujuk no. 20</small></td><td>3</td><td>8–10</td><td>90 s</td></tr><tr><td>Seated Cable Row<small>Rujuk no. 30</small></td><td>3</td><td>10–12</td><td>75 s</td></tr><tr><td>Hip Thrust<small>Rujuk no. 5</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Side Plank<small>Rujuk no. 37</small></td><td>3</td><td>30 s s/k</td><td>30 s</td></tr><tr><td>Burpee<small>Rujuk no. 46</small></td><td>5</td><td>8–10</td><td>45 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>8</span></footer></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">02</span><div><div class="plabel">PROGRAM 2 / 13</div><h1>Bina Otot (Sado)</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Tambah saiz otot seluruh badan dengan program Atas/Bawah.</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Lelaki atau wanita yang sudah biasa ke gim sekurang-kurangnya 3 bulan dan mahu otot lebih besar.</div>
+      <div><b>Tahap</b>Pertengahan</div>
+      <div><b>Kekerapan</b>4 hari seminggu</div>
+      <div><b>Masa setiap sesi</b>60 hingga 75 minit</div>
+      <div><b>Tempoh program</b>12 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Atas A</span></div><div class="latih"><i>Selasa</i><span>Bawah A</span></div><div class="rehat"><i>Rabu</i><span>Rehat</span></div><div class="latih"><i>Khamis</i><span>Atas B</span></div><div class="latih"><i>Jumaat</i><span>Bawah B</span></div><div class="rehat"><i>Sabtu</i><span>Rehat</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>Lebihan 200 hingga 300 kcal sehari, protein 1.6 hingga 2.2 g/kg. Sasaran naik 0.25 hingga 0.5% berat badan seminggu.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>7,000 hingga 10,000 langkah sehari untuk kesihatan jantung. Kardio tambahan tidak diwajibkan.</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Gunakan progresi berganda: kekalkan beban sehingga semua set mencapai had atas ulangan, kemudian tambah beban. Setiap 6 minggu, ambil satu minggu ringan (deload) dengan separuh bilangan set.</p>
+    <div class="kotak"><p>Henti setiap set dengan 1 hingga 2 ulangan berbaki (RIR 1–2).</p><p>Senaman utama (pertama dalam senarai) perlukan rehat lebih lama.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–6</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 7, 8–11</i><b>Deload, kemudian sambung</b><span>Minggu 7: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 12</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>9</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>02 · BINA OTOT (SADO)</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n4">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Atas A</b><span>Dada, belakang, bahu, lengan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Bench Press<small>Rujuk no. 16</small></td><td>4</td><td>6–8</td><td>2–3 min</td></tr><tr><td>Barbell Row<small>Rujuk no. 28</small></td><td>4</td><td>6–8</td><td>2 min</td></tr><tr><td>Overhead Press<small>Rujuk no. 20</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Lat Pulldown<small>Rujuk no. 27</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Lateral Raise<small>Rujuk no. 22</small></td><td>3</td><td>12–15</td><td>60 s</td></tr><tr><td>Bicep Curl<small>Rujuk no. 34</small></td><td>3</td><td>10–12</td><td>60 s</td></tr><tr><td>Triceps Pushdown<small>Rujuk no. 24</small></td><td>3</td><td>10–12</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Bawah A</b><span>Kuadrisep, hamstring, betis</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Squat Bar<small>Rujuk no. 1</small></td><td>4</td><td>6–8</td><td>2–3 min</td></tr><tr><td>Romanian Deadlift<small>Rujuk no. 3</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Leg Press<small>Rujuk no. 10</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Leg Curl<small>Rujuk no. 11</small></td><td>3</td><td>10–12</td><td>60 s</td></tr><tr><td>Calf Raise<small>Rujuk no. 15</small></td><td>4</td><td>10–15</td><td>60 s</td></tr><tr><td>Hanging Knee Raise<small>Rujuk no. 39</small></td><td>3</td><td>10–15</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Atas B</b><span>Dada atas, lat, lengan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Incline Dumbbell Press<small>Rujuk no. 17</small></td><td>4</td><td>8–10</td><td>2 min</td></tr><tr><td>Pull-up<small>Rujuk no. 26</small></td><td>4</td><td>6–10</td><td>2 min</td></tr><tr><td>Seated Cable Row<small>Rujuk no. 30</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Dips<small>Rujuk no. 19</small></td><td>3</td><td>8–12</td><td>90 s</td></tr><tr><td>Face Pull<small>Rujuk no. 32</small></td><td>3</td><td>15</td><td>60 s</td></tr><tr><td>Hammer Curl<small>Rujuk no. 35</small></td><td>3</td><td>10–12</td><td>60 s</td></tr><tr><td>Overhead Triceps Extension<small>Rujuk no. 25</small></td><td>3</td><td>10–12</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Bawah B</b><span>Punggung, hamstring, kuadrisep</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Deadlift<small>Rujuk no. 4</small></td><td>3</td><td>5</td><td>3 min</td></tr><tr><td>Bulgarian Split Squat<small>Rujuk no. 7</small></td><td>3</td><td>8–10 s/k</td><td>90 s</td></tr><tr><td>Hip Thrust<small>Rujuk no. 5</small></td><td>3</td><td>8–12</td><td>90 s</td></tr><tr><td>Leg Extension<small>Rujuk no. 12</small></td><td>3</td><td>12–15</td><td>60 s</td></tr><tr><td>Calf Raise<small>Rujuk no. 15</small></td><td>4</td><td>12–15</td><td>60 s</td></tr><tr><td>Cable Crunch<small>Rujuk no. 40</small></td><td>3</td><td>12–15</td><td>60 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>10</span></footer></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">03</span><div><div class="plabel">PROGRAM 3 / 13</div><h1>Rekomposisi Badan</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Turun lemak dan naik otot serentak.</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Pemula, atau mereka yang kembali bersenam selepas lama berhenti. Berat badan mungkin kekal tetapi bentuk badan berubah.</div>
+      <div><b>Tahap</b>Pemula</div>
+      <div><b>Kekerapan</b>3 hari seminggu (A-B-A, kemudian B-A-B)</div>
+      <div><b>Masa setiap sesi</b>45 hingga 60 minit</div>
+      <div><b>Tempoh program</b>16 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Hari A</span></div><div class="rehat"><i>Selasa</i><span>Rehat</span></div><div class="latih"><i>Rabu</i><span>Hari B</span></div><div class="rehat"><i>Khamis</i><span>Rehat</span></div><div class="latih"><i>Jumaat</i><span>Hari A</span></div><div class="kardio"><i>Sabtu</i><span>Kardio Santai</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>Makan pada paras TDEE atau defisit kecil (0 hingga 250 kcal). Protein tinggi 2.0 hingga 2.2 g/kg adalah kunci rekomposisi.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>8,000 langkah sehari dan satu sesi Kardio Santai seminggu.</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Tambah satu ulangan atau sedikit beban setiap minggu. Ukur lilit pinggang dan ambil gambar setiap 4 minggu kerana penimbang mungkin tidak banyak berubah.</p>
+    <div class="kotak"><p>Rekomposisi paling berkesan untuk pemula dan mereka yang mempunyai lemak badan lebih tinggi.</p><p>Tidur 7 hingga 9 jam sama penting dengan latihan.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–8</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 9, 10–15</i><b>Deload, kemudian sambung</b><span>Minggu 9: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 16</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>11</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>03 · REKOMPOSISI BADAN</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n2">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari A</b><span>Seluruh badan (squat &amp; tekan)</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Goblet Squat<small>Rujuk no. 2</small></td><td>3</td><td>8–12</td><td>90 s</td></tr><tr><td>Bench Press<small>Rujuk no. 16</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Lat Pulldown<small>Rujuk no. 27</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Hip Thrust<small>Rujuk no. 5</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Lateral Raise<small>Rujuk no. 22</small></td><td>2</td><td>12–15</td><td>60 s</td></tr><tr><td>Plank<small>Rujuk no. 36</small></td><td>3</td><td>30–45 s</td><td>45 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari B</b><span>Seluruh badan (hinge &amp; tarik)</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Romanian Deadlift<small>Rujuk no. 3</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Overhead Press<small>Rujuk no. 20</small></td><td>3</td><td>8–10</td><td>90 s</td></tr><tr><td>Seated Cable Row<small>Rujuk no. 30</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Step-up<small>Rujuk no. 9</small></td><td>3</td><td>10 s/k</td><td>75 s</td></tr><tr><td>Bicep Curl<small>Rujuk no. 34</small></td><td>2</td><td>10–12</td><td>60 s</td></tr><tr><td>Dead Bug<small>Rujuk no. 38</small></td><td>3</td><td>8 s/k</td><td>45 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>12</span></footer></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">04</span><div><div class="plabel">PROGRAM 4 / 13</div><h1>Perut Rata &amp; Pinggang Ramping</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Kurangkan lemak perut dengan cara yang betul.</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Sesiapa yang mahu perut lebih rata, pinggang lebih kecil dan teras yang kuat.</div>
+      <div><b>Tahap</b>Pemula hingga pertengahan</div>
+      <div><b>Kekerapan</b>3 hari bebanan + 2 litar teras pendek</div>
+      <div><b>Masa setiap sesi</b>45 minit (litar teras 10 minit)</div>
+      <div><b>Tempoh program</b>12 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Hari A + Litar Teras</span></div><div class="kardio"><i>Selasa</i><span>Kardio Santai</span></div><div class="latih"><i>Rabu</i><span>Hari B</span></div><div class="rehat"><i>Khamis</i><span>Rehat</span></div><div class="latih"><i>Jumaat</i><span>Hari C + Litar Teras</span></div><div class="kardio"><i>Sabtu</i><span>Kardio Santai</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>Defisit 300 hingga 500 kcal. Kurangkan minuman manis, kuih dan makanan bergoreng kerana inilah sumber kalori tersembunyi yang paling besar.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>10,000 langkah sehari. Berjalan selepas makan selama 10 hingga 15 minit membantu kawalan gula darah.</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Tambah 5 saat pada setiap plank setiap minggu, dan tambah beban pada senaman utama apabila mencapai had atas ulangan.</p>
+    <div class="kotak"><p>Penting: lemak tidak boleh dibakar di satu tempat sahaja. Sit-up tidak membakar lemak perut. Lemak perut turun apabila lemak badan keseluruhan turun.</p><p>Latihan teras menjadikan otot perut lebih kuat dan postur lebih baik, jadi perut kelihatan lebih rata.</p><p>Lilit pinggang ialah ukuran kemajuan yang lebih baik daripada berat badan.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–6</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 7, 8–11</i><b>Deload, kemudian sambung</b><span>Minggu 7: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 12</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>13</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>04 · PERUT RATA &amp; PINGGANG RAMPING</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n4">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari A</b><span>Seluruh badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Goblet Squat<small>Rujuk no. 2</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Dumbbell Row<small>Rujuk no. 29</small></td><td>3</td><td>10–12 s/k</td><td>60 s</td></tr><tr><td>Tekan Tubi<small>Rujuk no. 18</small></td><td>3</td><td>8–15</td><td>60 s</td></tr><tr><td>Romanian Deadlift<small>Rujuk no. 3</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Farmer's Carry<small>Rujuk no. 42</small></td><td>3</td><td>30 m</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari B</b><span>Seluruh badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Leg Press<small>Rujuk no. 10</small></td><td>3</td><td>12–15</td><td>90 s</td></tr><tr><td>Lat Pulldown<small>Rujuk no. 27</small></td><td>3</td><td>10–12</td><td>75 s</td></tr><tr><td>Incline Dumbbell Press<small>Rujuk no. 17</small></td><td>3</td><td>10–12</td><td>75 s</td></tr><tr><td>Hip Thrust<small>Rujuk no. 5</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Kettlebell Swing<small>Rujuk no. 45</small></td><td>4</td><td>15</td><td>45 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari C</b><span>Seluruh badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Squat Bar<small>Rujuk no. 1</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Seated Cable Row<small>Rujuk no. 30</small></td><td>3</td><td>10–12</td><td>75 s</td></tr><tr><td>Overhead Press<small>Rujuk no. 20</small></td><td>3</td><td>8–10</td><td>90 s</td></tr><tr><td>Lunges Berjalan<small>Rujuk no. 8</small></td><td>3</td><td>10 s/k</td><td>75 s</td></tr><tr><td>Mountain Climber<small>Rujuk no. 47</small></td><td>5</td><td>20 s</td><td>40 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Litar Teras</b><span>10 minit, 2 hingga 3 pusingan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Dead Bug<small>Rujuk no. 38</small></td><td>1</td><td>8 s/k</td><td>15 s</td></tr><tr><td>Pallof Press<small>Rujuk no. 41</small></td><td>1</td><td>10 s/k</td><td>15 s</td></tr><tr><td>Side Plank<small>Rujuk no. 37</small></td><td>1</td><td>30 s s/k</td><td>15 s</td></tr><tr><td>Hanging Knee Raise<small>Rujuk no. 39</small></td><td>1</td><td>10–12</td><td>15 s</td></tr><tr><td>Plank<small>Rujuk no. 36</small></td><td>1</td><td>45 s</td><td>60 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>14</span></footer></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">05</span><div><div class="plabel">PROGRAM 5 / 13</div><h1>Badan Bentuk V</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Bahu lebar, belakang lebar, pinggang kelihatan kecil.</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Lelaki atau wanita yang mahu bahagian atas badan kelihatan lebih lebar dan tegap.</div>
+      <div><b>Tahap</b>Pertengahan</div>
+      <div><b>Kekerapan</b>4 hari seminggu</div>
+      <div><b>Masa setiap sesi</b>60 minit</div>
+      <div><b>Tempoh program</b>12 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Tarik</span></div><div class="latih"><i>Selasa</i><span>Tolak</span></div><div class="rehat"><i>Rabu</i><span>Rehat</span></div><div class="latih"><i>Khamis</i><span>Kaki</span></div><div class="latih"><i>Jumaat</i><span>Atas V</span></div><div class="rehat"><i>Sabtu</i><span>Rehat</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>Pada paras TDEE atau lebihan kecil 100 hingga 200 kcal. Jika lemak perut masih banyak, jalankan Turun Lemak dahulu kerana pinggang kecil bergantung pada lemak badan rendah.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>8,000 langkah sehari.</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Fokus untuk menambah ulangan pull-up dan beban lateral raise. Lateral raise memberi kesan terbesar pada kelebaran bahu.</p>
+    <div class="kotak"><p>Bentuk V datang daripada otot lat dan bahu sisi yang besar, serta pinggang yang tidak berlemak.</p><p>Elakkan beban berat pada senaman oblik jika matlamat ialah pinggang kecil; latihan anti-putaran seperti Pallof Press sudah memadai.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–6</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 7, 8–11</i><b>Deload, kemudian sambung</b><span>Minggu 7: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 12</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>15</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>05 · BADAN BENTUK V</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n4">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Tarik</b><span>Lat, belakang, bisep</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Pull-up<small>Rujuk no. 26</small></td><td>4</td><td>6–10</td><td>2 min</td></tr><tr><td>Barbell Row<small>Rujuk no. 28</small></td><td>3</td><td>8</td><td>2 min</td></tr><tr><td>Lat Pulldown<small>Rujuk no. 27</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Face Pull<small>Rujuk no. 32</small></td><td>3</td><td>15</td><td>60 s</td></tr><tr><td>Bicep Curl<small>Rujuk no. 34</small></td><td>3</td><td>10–12</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Tolak</b><span>Bahu, dada, trisep</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Overhead Press<small>Rujuk no. 20</small></td><td>4</td><td>6–8</td><td>2–3 min</td></tr><tr><td>Incline Dumbbell Press<small>Rujuk no. 17</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Lateral Raise<small>Rujuk no. 22</small></td><td>4</td><td>12–20</td><td>60 s</td></tr><tr><td>Dips<small>Rujuk no. 19</small></td><td>3</td><td>8–12</td><td>90 s</td></tr><tr><td>Triceps Pushdown<small>Rujuk no. 24</small></td><td>3</td><td>12</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Kaki</b><span>Kaki &amp; teras</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Squat Bar<small>Rujuk no. 1</small></td><td>3</td><td>6–8</td><td>2–3 min</td></tr><tr><td>Romanian Deadlift<small>Rujuk no. 3</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Leg Curl<small>Rujuk no. 11</small></td><td>3</td><td>12</td><td>60 s</td></tr><tr><td>Calf Raise<small>Rujuk no. 15</small></td><td>3</td><td>15</td><td>60 s</td></tr><tr><td>Hanging Knee Raise<small>Rujuk no. 39</small></td><td>3</td><td>12</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Atas V</b><span>Kelebaran belakang &amp; bahu</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Lat Pulldown<small>Rujuk no. 27</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Dumbbell Row<small>Rujuk no. 29</small></td><td>3</td><td>10–12 s/k</td><td>75 s</td></tr><tr><td>Lateral Raise<small>Rujuk no. 22</small></td><td>4</td><td>15–20</td><td>45 s</td></tr><tr><td>Rear Delt Fly<small>Rujuk no. 33</small></td><td>3</td><td>15–20</td><td>45 s</td></tr><tr><td>Cable Fly<small>Rujuk no. 23</small></td><td>3</td><td>12–15</td><td>60 s</td></tr><tr><td>Pallof Press<small>Rujuk no. 41</small></td><td>3</td><td>10 s/k</td><td>45 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>16</span></footer></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">06</span><div><div class="plabel">PROGRAM 6 / 13</div><h1>Dada Bidang &amp; Lengan Besar</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Tumpuan pada dada, bahu dan lengan.</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Mereka yang mahu dada lebih tebal dan lengan lebih besar, tanpa mengabaikan kaki.</div>
+      <div><b>Tahap</b>Pertengahan</div>
+      <div><b>Kekerapan</b>4 hari seminggu</div>
+      <div><b>Masa setiap sesi</b>60 minit</div>
+      <div><b>Tempoh program</b>10 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Dada &amp; Trisep</span></div><div class="latih"><i>Selasa</i><span>Belakang &amp; Bisep</span></div><div class="rehat"><i>Rabu</i><span>Rehat</span></div><div class="latih"><i>Khamis</i><span>Kaki &amp; Teras</span></div><div class="latih"><i>Jumaat</i><span>Dada, Bahu &amp; Lengan</span></div><div class="rehat"><i>Sabtu</i><span>Rehat</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>Lebihan 200 hingga 300 kcal, protein 1.6 hingga 2.2 g/kg. Lengan tidak akan membesar jika berat badan tidak naik sedikit.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>7,000 hingga 10,000 langkah sehari.</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Senaman lengan dilatih dua kali seminggu. Tambah satu ulangan setiap minggu; tambah beban selepas mencapai had atas.</p>
+    <div class="kotak"><p>Trisep membentuk kira-kira dua pertiga saiz lengan atas, jadi jangan latih bisep sahaja.</p><p>Jangan langkau hari kaki. Latihan kaki yang berat membantu postur dan kekuatan keseluruhan.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–5</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 6, 7–9</i><b>Deload, kemudian sambung</b><span>Minggu 6: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 10</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>17</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>06 · DADA BIDANG &amp; LENGAN BESAR</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n4">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Dada &amp; Trisep</b><span>Tolak berat</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Bench Press<small>Rujuk no. 16</small></td><td>4</td><td>6–8</td><td>2–3 min</td></tr><tr><td>Incline Dumbbell Press<small>Rujuk no. 17</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Dips<small>Rujuk no. 19</small></td><td>3</td><td>8–12</td><td>90 s</td></tr><tr><td>Cable Fly<small>Rujuk no. 23</small></td><td>3</td><td>12–15</td><td>60 s</td></tr><tr><td>Overhead Triceps Extension<small>Rujuk no. 25</small></td><td>3</td><td>10–12</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Belakang &amp; Bisep</b><span>Tarik</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Pull-up<small>Rujuk no. 26</small></td><td>4</td><td>6–10</td><td>2 min</td></tr><tr><td>Barbell Row<small>Rujuk no. 28</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Seated Cable Row<small>Rujuk no. 30</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Bicep Curl<small>Rujuk no. 34</small></td><td>3</td><td>10–12</td><td>60 s</td></tr><tr><td>Hammer Curl<small>Rujuk no. 35</small></td><td>3</td><td>10–12</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Kaki &amp; Teras</b><span>Bawah badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Squat Bar<small>Rujuk no. 1</small></td><td>4</td><td>6–8</td><td>2–3 min</td></tr><tr><td>Romanian Deadlift<small>Rujuk no. 3</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Leg Press<small>Rujuk no. 10</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Calf Raise<small>Rujuk no. 15</small></td><td>3</td><td>12–15</td><td>60 s</td></tr><tr><td>Cable Crunch<small>Rujuk no. 40</small></td><td>3</td><td>12–15</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Dada, Bahu &amp; Lengan</b><span>Isipadu</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Incline Dumbbell Press<small>Rujuk no. 17</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Overhead Press<small>Rujuk no. 20</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Lateral Raise<small>Rujuk no. 22</small></td><td>4</td><td>12–15</td><td>60 s</td></tr><tr><td>Tekan Tubi<small>Rujuk no. 18</small></td><td>2</td><td>maks</td><td>90 s</td></tr><tr><td>Bicep Curl<small>Rujuk no. 34</small></td><td>3</td><td>12–15</td><td>45 s</td></tr><tr><td>Triceps Pushdown<small>Rujuk no. 24</small></td><td>3</td><td>12–15</td><td>45 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>18</span></footer></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">07</span><div><div class="plabel">PROGRAM 7 / 13</div><h1>Punggung &amp; Paha Berbentuk</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Punggung lebih bulat dan padat, paha lebih tegang.</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Wanita atau lelaki yang mahu membentuk punggung dan bahagian bawah badan.</div>
+      <div><b>Tahap</b>Pemula hingga pertengahan</div>
+      <div><b>Kekerapan</b>3 hari seminggu (2 bawah, 1 atas)</div>
+      <div><b>Masa setiap sesi</b>50 hingga 60 minit</div>
+      <div><b>Tempoh program</b>12 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Bawah A</span></div><div class="rehat"><i>Selasa</i><span>Rehat</span></div><div class="latih"><i>Rabu</i><span>Atas</span></div><div class="rehat"><i>Khamis</i><span>Rehat</span></div><div class="latih"><i>Jumaat</i><span>Bawah B</span></div><div class="kardio"><i>Sabtu</i><span>Kardio Santai</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>TDEE atau lebihan kecil jika mahu punggung lebih besar; defisit kecil jika mahu lebih langsing. Protein 1.6 hingga 2.0 g/kg.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>8,000 langkah sehari. Berjalan mendaki atau naik tangga adalah bonus untuk punggung.</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Hip Thrust ialah senaman utama. Sasarkan menambah 2.5 hingga 5 kg setiap 1 hingga 2 minggu dengan kepit punggung yang penuh.</p>
+    <div class="kotak"><p>Otot punggung membesar dengan beban berat dan julat penuh, bukan dengan ratusan ulangan ringan.</p><p>Rasakan punggung mengecut pada setiap ulangan; jika paha atau belakang bawah lebih penat, semak teknik.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–6</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 7, 8–11</i><b>Deload, kemudian sambung</b><span>Minggu 7: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 12</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>19</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>07 · PUNGGUNG &amp; PAHA BERBENTUK</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n3">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Bawah A</b><span>Punggung berat</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Hip Thrust<small>Rujuk no. 5</small></td><td>4</td><td>6–10</td><td>2 min</td></tr><tr><td>Romanian Deadlift<small>Rujuk no. 3</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Bulgarian Split Squat<small>Rujuk no. 7</small></td><td>3</td><td>8–10 s/k</td><td>90 s</td></tr><tr><td>Hip Abduction<small>Rujuk no. 13</small></td><td>3</td><td>15–20</td><td>45 s</td></tr><tr><td>Calf Raise<small>Rujuk no. 15</small></td><td>3</td><td>12–15</td><td>45 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Atas</b><span>Belakang, bahu, lengan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Lat Pulldown<small>Rujuk no. 27</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Incline Dumbbell Press<small>Rujuk no. 17</small></td><td>3</td><td>8–12</td><td>90 s</td></tr><tr><td>Seated Cable Row<small>Rujuk no. 30</small></td><td>3</td><td>10–12</td><td>75 s</td></tr><tr><td>Lateral Raise<small>Rujuk no. 22</small></td><td>3</td><td>12–15</td><td>45 s</td></tr><tr><td>Plank<small>Rujuk no. 36</small></td><td>3</td><td>30–45 s</td><td>45 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Bawah B</b><span>Punggung &amp; kuadrisep</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Goblet Squat<small>Rujuk no. 2</small></td><td>4</td><td>8–10</td><td>90 s</td></tr><tr><td>Hip Thrust<small>Rujuk no. 5</small></td><td>3</td><td>12–15</td><td>90 s</td></tr><tr><td>Step-up<small>Rujuk no. 9</small></td><td>3</td><td>10 s/k</td><td>75 s</td></tr><tr><td>Cable Kickback<small>Rujuk no. 14</small></td><td>3</td><td>12–15 s/k</td><td>45 s</td></tr><tr><td>Glute Bridge<small>Rujuk no. 6</small></td><td>2</td><td>20</td><td>45 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>20</span></footer></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">08</span><div><div class="plabel">PROGRAM 8 / 13</div><h1>Langsing &amp; Tonus (Wanita)</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Badan lebih tegang dan langsing tanpa menjadi terlalu berotot.</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Wanita yang mahu badan kelihatan lebih tegang, kuat dan langsing.</div>
+      <div><b>Tahap</b>Pemula</div>
+      <div><b>Kekerapan</b>3 hari seminggu</div>
+      <div><b>Masa setiap sesi</b>45 minit</div>
+      <div><b>Tempoh program</b>12 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Hari A</span></div><div class="rehat"><i>Selasa</i><span>Rehat</span></div><div class="latih"><i>Rabu</i><span>Hari B</span></div><div class="kardio"><i>Khamis</i><span>Kardio Santai</span></div><div class="latih"><i>Jumaat</i><span>Hari C</span></div><div class="rehat"><i>Sabtu</i><span>Rehat</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>Defisit kecil 200 hingga 400 kcal, protein 1.6 hingga 2.0 g/kg. Pilih resepi tinggi protein daripada buku resepi BentukBadan.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>8,000 hingga 10,000 langkah sehari.</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Mulakan dengan beban yang boleh diangkat 12 kali dengan baik. Tambah beban apabila mencapai had atas ulangan.</p>
+    <div class="kotak"><p>Mitos: angkat beban menjadikan wanita besar seperti ahli bina badan. Hakikatnya, wanita mempunyai jauh lebih sedikit testosteron, dan otot bina perlahan. Badan 'tonus' ialah otot yang ada ditambah lemak yang kurang.</p><p>Latihan bebanan juga menguatkan tulang dan membantu mengurangkan risiko osteoporosis.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–6</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 7, 8–11</i><b>Deload, kemudian sambung</b><span>Minggu 7: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 12</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>21</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>08 · LANGSING &amp; TONUS (WANITA)</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n3">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari A</b><span>Seluruh badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Goblet Squat<small>Rujuk no. 2</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Tekan Tubi<small>Rujuk no. 18</small></td><td>3</td><td>6–12</td><td>60 s</td></tr><tr><td>Lat Pulldown<small>Rujuk no. 27</small></td><td>3</td><td>10–12</td><td>75 s</td></tr><tr><td>Hip Thrust<small>Rujuk no. 5</small></td><td>3</td><td>10–12</td><td>75 s</td></tr><tr><td>Dead Bug<small>Rujuk no. 38</small></td><td>3</td><td>8 s/k</td><td>45 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari B</b><span>Seluruh badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Romanian Deadlift<small>Rujuk no. 3</small></td><td>3</td><td>10–12</td><td>90 s</td></tr><tr><td>Overhead Press<small>Rujuk no. 20</small></td><td>3</td><td>10–12</td><td>75 s</td></tr><tr><td>Seated Cable Row<small>Rujuk no. 30</small></td><td>3</td><td>10–12</td><td>75 s</td></tr><tr><td>Lunges Berjalan<small>Rujuk no. 8</small></td><td>3</td><td>10 s/k</td><td>75 s</td></tr><tr><td>Side Plank<small>Rujuk no. 37</small></td><td>3</td><td>20–30 s s/k</td><td>30 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari C</b><span>Seluruh badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Leg Press<small>Rujuk no. 10</small></td><td>3</td><td>12–15</td><td>90 s</td></tr><tr><td>Incline Dumbbell Press<small>Rujuk no. 17</small></td><td>3</td><td>10–12</td><td>75 s</td></tr><tr><td>Dumbbell Row<small>Rujuk no. 29</small></td><td>3</td><td>10–12 s/k</td><td>60 s</td></tr><tr><td>Glute Bridge<small>Rujuk no. 6</small></td><td>3</td><td>15</td><td>60 s</td></tr><tr><td>Hip Abduction<small>Rujuk no. 13</small></td><td>3</td><td>15–20</td><td>45 s</td></tr><tr><td>Plank<small>Rujuk no. 36</small></td><td>3</td><td>30 s</td><td>45 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>22</span></footer></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">09</span><div><div class="plabel">PROGRAM 9 / 13</div><h1>Kuat &amp; Tegap</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Bina kekuatan maksimum pada senaman asas.</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Mereka yang mahu lebih kuat dan berbadan tegap. Sesuai sebagai asas sebelum program bina otot.</div>
+      <div><b>Tahap</b>Pemula hingga pertengahan</div>
+      <div><b>Kekerapan</b>3 hari seminggu (A-B-A, kemudian B-A-B)</div>
+      <div><b>Masa setiap sesi</b>60 minit</div>
+      <div><b>Tempoh program</b>12 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Hari A</span></div><div class="rehat"><i>Selasa</i><span>Rehat</span></div><div class="latih"><i>Rabu</i><span>Hari B</span></div><div class="rehat"><i>Khamis</i><span>Rehat</span></div><div class="latih"><i>Jumaat</i><span>Hari A</span></div><div class="rehat"><i>Sabtu</i><span>Rehat</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>TDEE atau lebihan kecil 100 hingga 300 kcal. Kekuatan sukar dibina dalam defisit kalori yang besar.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>7,000 langkah sehari dan satu sesi Kardio Santai seminggu (pilihan).</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Tambah 2.5 kg pada Squat Bar dan Deadlift serta 1.25 hingga 2.5 kg pada Bench Press dan Overhead Press setiap sesi selagi semua set berjaya. Jika gagal tiga sesi berturut-turut, kurangkan beban 10% dan naik semula.</p>
+    <div class="kotak"><p>Mulakan dengan beban yang ringan; kemajuan pantas akan datang dalam 6 hingga 8 minggu pertama.</p><p>Gunakan rakan penjaga (spotter) atau rak squat dengan penyokong keselamatan.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–6</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 7, 8–11</i><b>Deload, kemudian sambung</b><span>Minggu 7: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 12</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>23</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>09 · KUAT &amp; TEGAP</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n2">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari A</b><span>Squat, tekan, row</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Squat Bar<small>Rujuk no. 1</small></td><td>5</td><td>5</td><td>3 min</td></tr><tr><td>Bench Press<small>Rujuk no. 16</small></td><td>5</td><td>5</td><td>3 min</td></tr><tr><td>Barbell Row<small>Rujuk no. 28</small></td><td>5</td><td>5</td><td>2 min</td></tr><tr><td>Pull-up<small>Rujuk no. 26</small></td><td>3</td><td>maks</td><td>2 min</td></tr><tr><td>Plank<small>Rujuk no. 36</small></td><td>3</td><td>45 s</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari B</b><span>Squat, tekan atas, deadlift</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Squat Bar<small>Rujuk no. 1</small></td><td>5</td><td>5</td><td>3 min</td></tr><tr><td>Overhead Press<small>Rujuk no. 20</small></td><td>5</td><td>5</td><td>3 min</td></tr><tr><td>Deadlift<small>Rujuk no. 4</small></td><td>1</td><td>5</td><td>–</td></tr><tr><td>Dips<small>Rujuk no. 19</small></td><td>3</td><td>8–10</td><td>2 min</td></tr><tr><td>Farmer's Carry<small>Rujuk no. 42</small></td><td>3</td><td>30 m</td><td>90 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>24</span></footer></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">10</span><div><div class="plabel">PROGRAM 10 / 13</div><h1>Kurus ke Berisi</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Untuk yang susah naik berat badan (hardgainer).</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Mereka yang kurus, sukar naik berat dan mahu badan lebih berisi dengan otot.</div>
+      <div><b>Tahap</b>Pemula</div>
+      <div><b>Kekerapan</b>3 hari seminggu</div>
+      <div><b>Masa setiap sesi</b>50 hingga 60 minit</div>
+      <div><b>Tempoh program</b>16 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Hari A</span></div><div class="rehat"><i>Selasa</i><span>Rehat</span></div><div class="latih"><i>Rabu</i><span>Hari B</span></div><div class="rehat"><i>Khamis</i><span>Rehat</span></div><div class="latih"><i>Jumaat</i><span>Hari C</span></div><div class="rehat"><i>Sabtu</i><span>Rehat</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>Lebihan 300 hingga 500 kcal, sasaran naik 0.25 hingga 0.5 kg seminggu. Makan 4 hingga 5 kali sehari, tambah susu, kacang dan nasi. Shake Kurma Susu dalam buku resepi sangat membantu.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>Hadkan kardio kepada berjalan biasa supaya kalori digunakan untuk membina otot.</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Tambah beban setiap minggu. Timbang badan setiap pagi dan ambil purata mingguan; jika tidak naik selama 2 minggu, tambah 200 kcal sehari.</p>
+    <div class="kotak"><p>Masalah utama hardgainer biasanya ialah makan tidak cukup, bukan latihan.</p><p>Sesi ringkas dengan senaman besar lebih baik daripada sesi panjang yang membakar kalori.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–8</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 9, 10–15</i><b>Deload, kemudian sambung</b><span>Minggu 9: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 16</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>25</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>10 · KURUS KE BERISI</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n3">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari A</b><span>Seluruh badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Squat Bar<small>Rujuk no. 1</small></td><td>3</td><td>8</td><td>2–3 min</td></tr><tr><td>Bench Press<small>Rujuk no. 16</small></td><td>3</td><td>8</td><td>2 min</td></tr><tr><td>Barbell Row<small>Rujuk no. 28</small></td><td>3</td><td>8</td><td>2 min</td></tr><tr><td>Bicep Curl<small>Rujuk no. 34</small></td><td>2</td><td>12</td><td>60 s</td></tr><tr><td>Calf Raise<small>Rujuk no. 15</small></td><td>3</td><td>12–15</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari B</b><span>Seluruh badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Deadlift<small>Rujuk no. 4</small></td><td>3</td><td>5</td><td>3 min</td></tr><tr><td>Overhead Press<small>Rujuk no. 20</small></td><td>3</td><td>8</td><td>2 min</td></tr><tr><td>Lat Pulldown<small>Rujuk no. 27</small></td><td>3</td><td>10</td><td>90 s</td></tr><tr><td>Dips<small>Rujuk no. 19</small></td><td>2</td><td>10</td><td>90 s</td></tr><tr><td>Triceps Pushdown<small>Rujuk no. 24</small></td><td>2</td><td>12</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari C</b><span>Seluruh badan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Leg Press<small>Rujuk no. 10</small></td><td>3</td><td>10</td><td>2 min</td></tr><tr><td>Incline Dumbbell Press<small>Rujuk no. 17</small></td><td>3</td><td>10</td><td>90 s</td></tr><tr><td>Seated Cable Row<small>Rujuk no. 30</small></td><td>3</td><td>10</td><td>90 s</td></tr><tr><td>Hammer Curl<small>Rujuk no. 35</small></td><td>2</td><td>12</td><td>60 s</td></tr><tr><td>Hanging Knee Raise<small>Rujuk no. 39</small></td><td>3</td><td>10–12</td><td>60 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>26</span></footer></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">11</span><div><div class="plabel">PROGRAM 11 / 13</div><h1>Di Rumah Tanpa Alat</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Hanya berat badan, kerusi dan meja.</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Mereka yang tiada masa atau wang untuk ke gim, atau sering berjalan jauh dari rumah.</div>
+      <div><b>Tahap</b>Pemula hingga pertengahan</div>
+      <div><b>Kekerapan</b>3 hingga 4 hari seminggu</div>
+      <div><b>Masa setiap sesi</b>30 hingga 40 minit</div>
+      <div><b>Tempoh program</b>8 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Bawah</span></div><div class="latih"><i>Selasa</i><span>Atas</span></div><div class="rehat"><i>Rabu</i><span>Rehat</span></div><div class="latih"><i>Khamis</i><span>Litar</span></div><div class="latih"><i>Jumaat</i><span>Bawah</span></div><div class="latih"><i>Sabtu</i><span>Atas</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>Ikut matlamat anda: defisit untuk turun lemak, lebihan kecil untuk otot.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>8,000 langkah sehari. Hari Litar sudah merangkumi kardio.</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Tanpa beban, maju dengan menambah ulangan, memperlahankan pergerakan (turun 3 hingga 4 saat), atau memilih variasi 'sukar' dalam pustaka senaman.</p>
+    <div class="kotak"><p>Pastikan meja atau kerusi kukuh dan tidak beroda sebelum digunakan.</p><p>Beg galas berisi buku atau botol air boleh dijadikan beban tambahan.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–4</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 5, 6–7</i><b>Deload, kemudian sambung</b><span>Minggu 5: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 8</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>27</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>11 · DI RUMAH TANPA ALAT</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n3">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Bawah</b><span>Kaki &amp; punggung</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Squat Badan<small>Rujuk no. 44</small></td><td>4</td><td>15–20</td><td>60 s</td></tr><tr><td>Bulgarian Split Squat<small>Rujuk no. 7</small></td><td>3</td><td>10–12 s/k</td><td>60 s</td></tr><tr><td>Glute Bridge<small>Rujuk no. 6</small></td><td>3</td><td>15 s/k</td><td>45 s</td></tr><tr><td>Step-up<small>Rujuk no. 9</small></td><td>3</td><td>12 s/k</td><td>60 s</td></tr><tr><td>Plank<small>Rujuk no. 36</small></td><td>3</td><td>45 s</td><td>45 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Atas</b><span>Tolak &amp; tarik</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Tekan Tubi<small>Rujuk no. 18</small></td><td>4</td><td>maks</td><td>90 s</td></tr><tr><td>Inverted Row<small>Rujuk no. 31</small></td><td>4</td><td>8–12</td><td>90 s</td></tr><tr><td>Pike Push-up<small>Rujuk no. 21</small></td><td>3</td><td>6–10</td><td>90 s</td></tr><tr><td>Superman<small>Rujuk no. 43</small></td><td>3</td><td>12</td><td>45 s</td></tr><tr><td>Dead Bug<small>Rujuk no. 38</small></td><td>3</td><td>8 s/k</td><td>45 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Litar</b><span>40 s kerja / 20 s rehat, 4 pusingan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Burpee<small>Rujuk no. 46</small></td><td>1</td><td>40 s</td><td>20 s</td></tr><tr><td>Squat Badan<small>Rujuk no. 44</small></td><td>1</td><td>40 s</td><td>20 s</td></tr><tr><td>Mountain Climber<small>Rujuk no. 47</small></td><td>1</td><td>40 s</td><td>20 s</td></tr><tr><td>Tekan Tubi<small>Rujuk no. 18</small></td><td>1</td><td>40 s</td><td>20 s</td></tr><tr><td>Jumping Jack<small>Rujuk no. 48</small></td><td>1</td><td>40 s</td><td>90 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>28</span></footer></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">12</span><div><div class="plabel">PROGRAM 12 / 13</div><h1>Atletik &amp; Stamina</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Kuat, laju dan tahan lama.</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Mereka yang bermain sukan (futsal, badminton, larian) atau mahu badan yang cergas dan berfungsi.</div>
+      <div><b>Tahap</b>Pertengahan</div>
+      <div><b>Kekerapan</b>4 hari seminggu</div>
+      <div><b>Masa setiap sesi</b>45 hingga 60 minit</div>
+      <div><b>Tempoh program</b>8 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Kekuatan A</span></div><div class="kardio"><i>Selasa</i><span>Kardio Selang</span></div><div class="rehat"><i>Rabu</i><span>Rehat</span></div><div class="latih"><i>Khamis</i><span>Kekuatan B</span></div><div class="latih"><i>Jumaat</i><span>Litar</span></div><div class="kardio"><i>Sabtu</i><span>Kardio Santai</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>Pada paras TDEE. Karbohidrat yang cukup (nasi, oat, ubi) sebelum sesi selang dan litar.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>Sesi Kardio Selang dan Litar sudah termasuk dalam program, serta satu sesi Kardio Santai 30 hingga 45 minit.</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Tambah beban pada senaman kekuatan apabila semua set berjaya. Untuk Kardio Selang, tambah satu pusingan setiap minggu sehingga 10 pusingan.</p>
+    <div class="kotak"><p>Jangan buat sesi Kardio Selang sehari sebelum perlawanan atau sesi kaki yang berat.</p><p>Bina asas larian dahulu jika anda belum boleh berlari 20 minit tanpa henti.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–4</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 5, 6–7</i><b>Deload, kemudian sambung</b><span>Minggu 5: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 8</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>29</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>12 · ATLETIK &amp; STAMINA</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n4">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Kekuatan A</b><span>Kaki &amp; tarik</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Squat Bar<small>Rujuk no. 1</small></td><td>4</td><td>5</td><td>2–3 min</td></tr><tr><td>Pull-up<small>Rujuk no. 26</small></td><td>4</td><td>6–8</td><td>2 min</td></tr><tr><td>Overhead Press<small>Rujuk no. 20</small></td><td>3</td><td>6</td><td>2 min</td></tr><tr><td>Farmer's Carry<small>Rujuk no. 42</small></td><td>4</td><td>30 m</td><td>90 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Kardio Selang</b><span>Basikal statik, mesin dayung atau lari</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Kardio Selang (HIIT)<small>Rujuk no. 49</small></td><td>8</td><td>30 s laju</td><td>90 s perlahan</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Kekuatan B</b><span>Hinge &amp; tolak</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Deadlift<small>Rujuk no. 4</small></td><td>3</td><td>5</td><td>3 min</td></tr><tr><td>Bench Press<small>Rujuk no. 16</small></td><td>4</td><td>6</td><td>2 min</td></tr><tr><td>Dumbbell Row<small>Rujuk no. 29</small></td><td>3</td><td>10 s/k</td><td>75 s</td></tr><tr><td>Kettlebell Swing<small>Rujuk no. 45</small></td><td>4</td><td>15</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Litar</b><span>5 pusingan, rehat 90 s antara pusingan</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Burpee<small>Rujuk no. 46</small></td><td>1</td><td>10</td><td>–</td></tr><tr><td>Kettlebell Swing<small>Rujuk no. 45</small></td><td>1</td><td>15</td><td>–</td></tr><tr><td>Mountain Climber<small>Rujuk no. 47</small></td><td>1</td><td>20 s/k</td><td>–</td></tr><tr><td>Step-up<small>Rujuk no. 9</small></td><td>1</td><td>10 s/k</td><td>–</td></tr><tr><td>Farmer's Carry<small>Rujuk no. 42</small></td><td>1</td><td>30 m</td><td>90 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>30</span></footer></section><section class="hal prog">
+  <header class="pita-prog"><span class="pno">13</span><div><div class="plabel">PROGRAM 13 / 13</div><h1>Pemula Mutlak &amp; Umur 40+</h1></div></header>
+  <div class="isi">
+    <p class="tagline">Mula dengan selamat, bina tabiat dahulu.</p>
+    <div class="fakta">
+      <div><b>Sesuai untuk</b>Mereka yang tidak pernah bersenam, berumur 40 tahun ke atas, atau kembali selepas kecederaan (dengan kebenaran doktor).</div>
+      <div><b>Tahap</b>Pemula mutlak</div>
+      <div><b>Kekerapan</b>2 hingga 3 hari seminggu</div>
+      <div><b>Masa setiap sesi</b>30 hingga 40 minit</div>
+      <div><b>Tempoh program</b>8 minggu</div>
+    </div>
+    <h2>Jadual Mingguan</h2>
+    <div class="minggu"><div class="latih"><i>Isnin</i><span>Hari A</span></div><div class="kardio"><i>Selasa</i><span>Jalan 20 min</span></div><div class="rehat"><i>Rabu</i><span>Rehat</span></div><div class="latih"><i>Khamis</i><span>Hari B</span></div><div class="kardio"><i>Jumaat</i><span>Jalan 20 min</span></div><div class="latih"><i>Sabtu</i><span>Hari A (pilihan)</span></div><div class="rehat"><i>Ahad</i><span>Rehat</span></div></div>
+    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="dua">
+      <div><h2>Pemakanan</h2><p>Mulakan dengan satu perubahan: tambah satu sumber protein dalam setiap hidangan dan kurangkan minuman manis.</p></div>
+      <div><h2>Kardio &amp; Langkah</h2><p>Mulakan dengan 5,000 langkah sehari dan tambah 500 langkah setiap minggu sehingga 8,000.</p></div>
+    </div>
+    <h2>Cara Maju (Progresi)</h2>
+    <p>Empat minggu pertama: 2 set setiap senaman. Minggu 5 hingga 8: 3 set. Selepas 8 minggu, beralih kepada program Rekomposisi atau Langsing &amp; Tonus.</p>
+    <div class="kotak"><p>Intensiti sederhana: anda patut boleh membuat 3 hingga 4 ulangan lagi di akhir setiap set.</p><p>Dapatkan nasihat doktor dahulu jika anda menghidap tekanan darah tinggi, penyakit jantung, kencing manis atau masalah sendi.</p></div>
+    <h2>Fasa Program</h2>
+    <div class="fasa"><div><i>Minggu 1–2</i><b>Asas</b><span>Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan.</span></div><div><i>Minggu 3–4</i><b>Progresi</b><span>Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki.</span></div><div><i>Minggu 5, 6–7</i><b>Deload, kemudian sambung</b><span>Minggu 5: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.</span></div><div><i>Minggu 8</i><b>Nilai semula</b><span>Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya.</span></div></div>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>31</span></footer></section><section class="hal prog">
+  <header class="pita-kecil"><span>13 · PEMULA MUTLAK &amp; UMUR 40+</span><em>SESI LATIHAN</em></header>
+  <div class="isi">
+    <div class="hari-grid n2">
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari A</b><span>Seluruh badan (mesin)</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Leg Press<small>Rujuk no. 10</small></td><td>2</td><td>12</td><td>90 s</td></tr><tr><td>Lat Pulldown<small>Rujuk no. 27</small></td><td>2</td><td>12</td><td>90 s</td></tr><tr><td>Incline Dumbbell Press<small>Rujuk no. 17</small></td><td>2</td><td>12</td><td>90 s</td></tr><tr><td>Glute Bridge<small>Rujuk no. 6</small></td><td>2</td><td>12</td><td>60 s</td></tr><tr><td>Dead Bug<small>Rujuk no. 38</small></td><td>2</td><td>6 s/k</td><td>60 s</td></tr></tbody>
+      </table>
+    </div>
+    <div class="hari">
+      <div class="hari-tajuk"><b>Hari B</b><span>Seluruh badan (berat badan &amp; dumbel)</span></div>
+      <table>
+        <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
+        <tbody><tr><td>Goblet Squat<small>Rujuk no. 2</small></td><td>2</td><td>10</td><td>90 s</td></tr><tr><td>Dumbbell Row<small>Rujuk no. 29</small></td><td>2</td><td>12 s/k</td><td>60 s</td></tr><tr><td>Tekan Tubi<small>Rujuk no. 18</small></td><td>2</td><td>8–10</td><td>60 s</td></tr><tr><td>Step-up<small>Rujuk no. 9</small></td><td>2</td><td>8 s/k</td><td>60 s</td></tr><tr><td>Side Plank<small>Rujuk no. 37</small></td><td>2</td><td>15–20 s s/k</td><td>45 s</td></tr></tbody>
+      </table>
+    </div></div>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+  </div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>32</span></footer></section><section class="hal bab"><div class="gambar" style="background-image:url('file:///home/user/ubiquitous-enigma/fitness/buku/gambar/04.jpg')"></div>
+  <div class="bil">02</div><h1>PUSTAKA SENAMAN</h1><p>50 senaman dengan langkah, kesilapan biasa, dan versi lebih mudah atau lebih sukar.</p></section><section class="hal pust">
+  <header class="pita-kecil"><span>PUSTAKA SENAMAN</span><em>KAKI &amp; PUNGGUNG</em></header>
+  <div class="sen-grid"><article class="sen">
+    <div class="sen-no">01</div>
+    <h3>Squat Bar</h3>
+    <div class="en">Barbell Back Squat</div>
+    <div class="cip"><span>🎯 Kuadrisep, gluteus, pinggang</span><span>🏋 Bar &amp; rak squat</span></div>
+    <ol><li>Letakkan bar di atas otot trapezius, kaki selebar bahu dan hujung kaki sedikit terbuka.</li><li>Tarik nafas, ketatkan perut, kemudian turunkan punggung ke belakang dan ke bawah sehingga paha selari dengan lantai atau lebih rendah.</li><li>Tolak lantai dengan seluruh tapak kaki untuk kembali berdiri sambil dada kekal tegak.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Lutut jatuh ke dalam semasa naik; Tumit terangkat dari lantai.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Goblet Squat</span><span><b>Lebih sukar:</b> Squat berhenti 2 saat di bawah</span></div>
+  </article><article class="sen">
+    <div class="sen-no">02</div>
+    <h3>Goblet Squat</h3>
+    <div class="en">Goblet Squat</div>
+    <div class="cip"><span>🎯 Kuadrisep, gluteus</span><span>🏋 Dumbel atau kettlebel</span></div>
+    <ol><li>Pegang satu dumbel secara menegak di hadapan dada dengan kedua-dua tangan.</li><li>Turunkan badan di antara kedua-dua kaki sehingga siku hampir menyentuh lutut.</li><li>Tolak lantai untuk berdiri semula tanpa membongkokkan belakang.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Dumbel terlalu jauh dari badan; Turun terlalu cetek.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Squat ke kerusi</span><span><b>Lebih sukar:</b> Squat Bar</span></div>
+  </article><article class="sen">
+    <div class="sen-no">03</div>
+    <h3>Romanian Deadlift</h3>
+    <div class="en">Romanian Deadlift (RDL)</div>
+    <div class="cip"><span>🎯 Hamstring, gluteus, belakang bawah</span><span>🏋 Bar atau dumbel</span></div>
+    <ol><li>Berdiri tegak memegang bar di hadapan paha, lutut sedikit bengkok.</li><li>Tolak punggung ke belakang sambil bar meluncur rapat di hadapan kaki sehingga terasa regangan pada hamstring.</li><li>Kepit punggung dan tolak pinggul ke hadapan untuk kembali berdiri.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Belakang membulat; Membengkokkan lutut seperti squat.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Dumbel ringan, julat lebih pendek</span><span><b>Lebih sukar:</b> RDL satu kaki</span></div>
+  </article><article class="sen">
+    <div class="sen-no">04</div>
+    <h3>Deadlift</h3>
+    <div class="en">Conventional Deadlift</div>
+    <div class="cip"><span>🎯 Seluruh rantai belakang, cengkaman</span><span>🏋 Bar</span></div>
+    <ol><li>Berdiri dengan bar di atas bahagian tengah tapak kaki, pegang bar di luar lutut.</li><li>Turunkan pinggul, dada ke atas, belakang lurus dan ketatkan perut.</li><li>Tolak lantai dan angkat bar rapat dengan kaki sehingga berdiri tegak. Turunkan dengan kawalan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Merentap bar dari lantai; Pinggul naik lebih dahulu daripada bahu.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Romanian Deadlift</span><span><b>Lebih sukar:</b> Deadlift berhenti di paras lutut</span></div>
+  </article><article class="sen">
+    <div class="sen-no">05</div>
+    <h3>Hip Thrust</h3>
+    <div class="en">Barbell Hip Thrust</div>
+    <div class="cip"><span>🎯 Gluteus maksimus</span><span>🏋 Bar &amp; bangku</span></div>
+    <ol><li>Sandarkan belakang atas pada bangku, bar di atas pinggul (gunakan pad).</li><li>Tapak kaki rata, lutut bengkok kira-kira 90 darjah di bahagian atas.</li><li>Tolak tumit dan angkat pinggul sehingga badan lurus dari bahu ke lutut, kepit punggung 1 saat.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Melengkungkan belakang bawah di atas; Kaki terlalu jauh atau terlalu dekat.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Glute Bridge</span><span><b>Lebih sukar:</b> Hip thrust satu kaki</span></div>
+  </article><article class="sen">
+    <div class="sen-no">06</div>
+    <h3>Glute Bridge</h3>
+    <div class="en">Glute Bridge</div>
+    <div class="cip"><span>🎯 Gluteus, hamstring</span><span>🏋 Tiada (boleh tambah beban)</span></div>
+    <ol><li>Baring terlentang, lutut bengkok dan tapak kaki rata di lantai.</li><li>Tolak tumit dan angkat pinggul sehingga badan lurus dari bahu ke lutut.</li><li>Kepit punggung 1 saat, kemudian turun perlahan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Menolak dengan hujung kaki; Tergesa-gesa tanpa kepit punggung.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Julat lebih kecil</span><span><b>Lebih sukar:</b> Satu kaki atau dengan beban</span></div>
+  </article></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>34</span></footer></section><section class="hal pust">
+  <header class="pita-kecil"><span>PUSTAKA SENAMAN</span><em>KAKI &amp; PUNGGUNG</em></header>
+  <div class="sen-grid"><article class="sen">
+    <div class="sen-no">07</div>
+    <h3>Bulgarian Split Squat</h3>
+    <div class="en">Bulgarian Split Squat</div>
+    <div class="cip"><span>🎯 Kuadrisep, gluteus, keseimbangan</span><span>🏋 Bangku (dumbel pilihan)</span></div>
+    <ol><li>Letakkan kekura kaki belakang di atas bangku, kaki hadapan kira-kira dua langkah ke hadapan.</li><li>Turunkan badan lurus ke bawah sehingga paha hadapan hampir selari dengan lantai.</li><li>Tolak dengan kaki hadapan untuk naik. Siapkan semua ulangan sebelum tukar kaki.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Kaki hadapan terlalu dekat dengan bangku; Badan condong ke sisi.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Lunges statik tanpa bangku</span><span><b>Lebih sukar:</b> Pegang dumbel di kedua-dua tangan</span></div>
+  </article><article class="sen">
+    <div class="sen-no">08</div>
+    <h3>Lunges Berjalan</h3>
+    <div class="en">Walking Lunges</div>
+    <div class="cip"><span>🎯 Kuadrisep, gluteus</span><span>🏋 Tiada atau dumbel</span></div>
+    <ol><li>Melangkah ke hadapan dan turunkan lutut belakang hampir ke lantai.</li><li>Kedua-dua lutut bengkok kira-kira 90 darjah, badan tegak.</li><li>Tolak kaki hadapan dan teruskan langkah dengan kaki sebelah lagi.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Langkah terlalu pendek; Lutut belakang menghentak lantai.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Lunges ke belakang di tempat</span><span><b>Lebih sukar:</b> Pegang dumbel</span></div>
+  </article><article class="sen">
+    <div class="sen-no">09</div>
+    <h3>Step-up</h3>
+    <div class="en">Step-up</div>
+    <div class="cip"><span>🎯 Kuadrisep, gluteus</span><span>🏋 Bangku atau tangga</span></div>
+    <ol><li>Letakkan seluruh tapak kaki kanan di atas bangku setinggi lutut.</li><li>Tolak dengan kaki di atas bangku (bukan melompat dengan kaki bawah) sehingga berdiri tegak.</li><li>Turun perlahan dan ulang.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Menolak dengan kaki di lantai; Bangku terlalu tinggi.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Bangku lebih rendah</span><span><b>Lebih sukar:</b> Pegang dumbel</span></div>
+  </article><article class="sen">
+    <div class="sen-no">10</div>
+    <h3>Leg Press</h3>
+    <div class="en">Leg Press</div>
+    <div class="cip"><span>🎯 Kuadrisep, gluteus</span><span>🏋 Mesin leg press</span></div>
+    <ol><li>Duduk dengan belakang rapat pada pad, kaki selebar bahu di tengah plat.</li><li>Lepaskan kunci dan turunkan plat sehingga lutut bengkok sekitar 90 darjah.</li><li>Tolak kembali tanpa mengunci lutut sepenuhnya.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Punggung terangkat dari pad di bawah; Mengunci lutut di atas.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Beban ringan, julat separa</span><span><b>Lebih sukar:</b> Satu kaki</span></div>
+  </article><article class="sen">
+    <div class="sen-no">11</div>
+    <h3>Leg Curl</h3>
+    <div class="en">Lying/Seated Leg Curl</div>
+    <div class="cip"><span>🎯 Hamstring</span><span>🏋 Mesin leg curl</span></div>
+    <ol><li>Laraskan mesin supaya lutut sejajar dengan paksi mesin.</li><li>Bengkokkan lutut dan tarik pad ke arah punggung.</li><li>Kembali perlahan-lahan dalam 2 hingga 3 saat.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Pinggul terangkat; Melepaskan beban dengan laju.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Beban ringan</span><span><b>Lebih sukar:</b> Turun 4 saat</span></div>
+  </article><article class="sen">
+    <div class="sen-no">12</div>
+    <h3>Leg Extension</h3>
+    <div class="en">Leg Extension</div>
+    <div class="cip"><span>🎯 Kuadrisep</span><span>🏋 Mesin leg extension</span></div>
+    <ol><li>Duduk dengan lutut sejajar dengan paksi mesin dan pad di atas buku lali.</li><li>Luruskan lutut sehingga kaki hampir lurus, tahan 1 saat.</li><li>Turunkan dengan kawalan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Menghayun beban; Punggung terangkat dari kerusi.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Beban ringan</span><span><b>Lebih sukar:</b> Tahan 2 saat di atas</span></div>
+  </article></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>35</span></footer></section><section class="hal pust">
+  <header class="pita-kecil"><span>PUSTAKA SENAMAN</span><em>KAKI &amp; PUNGGUNG</em></header>
+  <div class="sen-grid"><article class="sen">
+    <div class="sen-no">13</div>
+    <h3>Hip Abduction</h3>
+    <div class="en">Hip Abduction / Band Walk</div>
+    <div class="cip"><span>🎯 Gluteus medius (punggung sisi)</span><span>🏋 Mesin abduction atau band</span></div>
+    <ol><li>Duduk di mesin dengan pad di sisi luar lutut, atau pakai band di atas lutut.</li><li>Tolak lutut ke luar sejauh yang boleh dengan kawalan.</li><li>Tahan 1 saat dan kembali perlahan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Menghayun badan; Julat terlalu pendek.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Band ringan</span><span><b>Lebih sukar:</b> Condong ke hadapan sedikit, tahan 2 saat</span></div>
+  </article><article class="sen">
+    <div class="sen-no">14</div>
+    <h3>Cable Kickback</h3>
+    <div class="en">Cable Glute Kickback</div>
+    <div class="cip"><span>🎯 Gluteus maksimus</span><span>🏋 Kabel dengan tali buku lali</span></div>
+    <ol><li>Pasang tali pada buku lali, pegang mesin dan condong sedikit ke hadapan.</li><li>Tolak kaki ke belakang dengan lutut sedikit bengkok sehingga punggung mengecut.</li><li>Kembali perlahan tanpa melengkungkan belakang.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Melengkungkan belakang bawah; Menghayun kaki.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Kickback di lantai (merangkak)</span><span><b>Lebih sukar:</b> Tahan 2 saat</span></div>
+  </article><article class="sen">
+    <div class="sen-no">15</div>
+    <h3>Calf Raise</h3>
+    <div class="en">Standing Calf Raise</div>
+    <div class="cip"><span>🎯 Betis</span><span>🏋 Mesin, tangga atau dumbel</span></div>
+    <ol><li>Berdiri dengan hujung tapak kaki di tepi tangga, tumit tergantung.</li><li>Turunkan tumit sehingga terasa regangan pada betis.</li><li>Naik setinggi mungkin, tahan 1 saat di atas.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Melantun di bawah; Julat terlalu pendek.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Di lantai rata</span><span><b>Lebih sukar:</b> Satu kaki dengan dumbel</span></div>
+  </article></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>36</span></footer></section><section class="hal pust">
+  <header class="pita-kecil"><span>PUSTAKA SENAMAN</span><em>DADA, BAHU &amp; TRISEP</em></header>
+  <div class="sen-grid"><article class="sen">
+    <div class="sen-no">16</div>
+    <h3>Bench Press</h3>
+    <div class="en">Barbell Bench Press</div>
+    <div class="cip"><span>🎯 Dada, bahu hadapan, trisep</span><span>🏋 Bar &amp; bangku (dengan penyokong)</span></div>
+    <ol><li>Baring dengan mata di bawah bar, kaki rata di lantai dan bilah bahu dirapatkan.</li><li>Pegang bar sedikit lebih lebar daripada bahu, turunkan ke paras dada bawah dengan siku kira-kira 45 darjah dari badan.</li><li>Tolak bar ke atas dalam garis lurus sedikit ke arah muka.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Bar dilantunkan dari dada; Siku terbuka 90 darjah.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Tekan Tubi</span><span><b>Lebih sukar:</b> Berhenti 1 saat di dada</span></div>
+  </article><article class="sen">
+    <div class="sen-no">17</div>
+    <h3>Incline Dumbbell Press</h3>
+    <div class="en">Incline Dumbbell Press</div>
+    <div class="cip"><span>🎯 Dada atas, bahu hadapan</span><span>🏋 Dumbel &amp; bangku condong 30°</span></div>
+    <ol><li>Laraskan bangku pada 30 darjah, duduk dengan dumbel di paras dada.</li><li>Tolak dumbel ke atas sehingga lengan hampir lurus.</li><li>Turunkan perlahan sehingga terasa regangan di dada.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Bangku terlalu tegak; Dumbel berlaga di atas.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Bangku rata</span><span><b>Lebih sukar:</b> Turun 3 saat</span></div>
+  </article><article class="sen">
+    <div class="sen-no">18</div>
+    <h3>Tekan Tubi</h3>
+    <div class="en">Push-up</div>
+    <div class="cip"><span>🎯 Dada, trisep, bahu, teras</span><span>🏋 Tiada</span></div>
+    <ol><li>Tangan sedikit lebih lebar daripada bahu, badan lurus dari kepala ke tumit.</li><li>Turunkan dada hampir ke lantai dengan siku 45 darjah dari badan.</li><li>Tolak lantai untuk kembali ke atas.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Pinggul jatuh; Separuh julat.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Tangan di atas meja atau dinding</span><span><b>Lebih sukar:</b> Kaki di atas kerusi, atau tekan tubi berlian</span></div>
+  </article><article class="sen">
+    <div class="sen-no">19</div>
+    <h3>Dips</h3>
+    <div class="en">Parallel Bar Dips</div>
+    <div class="cip"><span>🎯 Dada bawah, trisep</span><span>🏋 Palang selari atau dua kerusi kukuh</span></div>
+    <ol><li>Sokong badan di atas palang dengan lengan lurus.</li><li>Turunkan badan dengan siku ke belakang sehingga bahu sedikit di bawah siku.</li><li>Tolak naik sehingga lengan lurus.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Turun terlalu dalam sehingga bahu sakit; Bahu terangkat ke telinga.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Dips mesin berbantu atau di kerusi dengan kaki di lantai</span><span><b>Lebih sukar:</b> Tambah beban</span></div>
+  </article><article class="sen">
+    <div class="sen-no">20</div>
+    <h3>Overhead Press</h3>
+    <div class="en">Standing Overhead Press</div>
+    <div class="cip"><span>🎯 Bahu, trisep, teras</span><span>🏋 Bar atau dumbel</span></div>
+    <ol><li>Berdiri, bar di paras bahu, kepit punggung dan ketatkan perut.</li><li>Tolak bar lurus ke atas sambil menarik kepala sedikit ke belakang.</li><li>Kunci lengan di atas kepala, kemudian turunkan dengan kawalan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Melengkungkan belakang bawah; Menolak bar ke hadapan, bukan ke atas.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Dumbel sambil duduk</span><span><b>Lebih sukar:</b> Berdiri satu tangan</span></div>
+  </article><article class="sen">
+    <div class="sen-no">21</div>
+    <h3>Pike Push-up</h3>
+    <div class="en">Pike Push-up</div>
+    <div class="cip"><span>🎯 Bahu, trisep</span><span>🏋 Tiada</span></div>
+    <ol><li>Mula dalam posisi tekan tubi, kemudian angkat pinggul tinggi sehingga badan seperti huruf V terbalik.</li><li>Bengkokkan siku dan turunkan kepala ke arah lantai di antara tangan.</li><li>Tolak kembali ke atas.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Pinggul terlalu rendah; Siku terbuka luas.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Tangan di atas bangku</span><span><b>Lebih sukar:</b> Kaki di atas kerusi</span></div>
+  </article></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>37</span></footer></section><section class="hal pust">
+  <header class="pita-kecil"><span>PUSTAKA SENAMAN</span><em>DADA, BAHU &amp; TRISEP</em></header>
+  <div class="sen-grid"><article class="sen">
+    <div class="sen-no">22</div>
+    <h3>Lateral Raise</h3>
+    <div class="en">Dumbbell Lateral Raise</div>
+    <div class="cip"><span>🎯 Bahu sisi</span><span>🏋 Dumbel ringan atau kabel</span></div>
+    <ol><li>Berdiri dengan dumbel di sisi badan, siku sedikit bengkok.</li><li>Angkat dumbel ke sisi sehingga paras bahu seperti menuang air.</li><li>Turunkan perlahan dalam 2 hingga 3 saat.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Menghayun badan; Mengangkat bahu ke telinga.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Dumbel lebih ringan</span><span><b>Lebih sukar:</b> Kabel satu tangan</span></div>
+  </article><article class="sen">
+    <div class="sen-no">23</div>
+    <h3>Cable Fly</h3>
+    <div class="en">Cable or Dumbbell Fly</div>
+    <div class="cip"><span>🎯 Dada</span><span>🏋 Kabel atau dumbel</span></div>
+    <ol><li>Berdiri di tengah mesin kabel, pegang pemegang dengan lengan terbuka dan siku sedikit bengkok.</li><li>Bawa tangan bertemu di hadapan dada seperti memeluk pokok.</li><li>Kembali perlahan sehingga terasa regangan di dada.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Membengkokkan siku terlalu banyak seperti menekan; Beban terlalu berat.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Beban ringan</span><span><b>Lebih sukar:</b> Tahan 1 saat di tengah</span></div>
+  </article><article class="sen">
+    <div class="sen-no">24</div>
+    <h3>Triceps Pushdown</h3>
+    <div class="en">Cable Triceps Pushdown</div>
+    <div class="cip"><span>🎯 Trisep</span><span>🏋 Kabel dengan tali atau bar</span></div>
+    <ol><li>Berdiri menghadap mesin, siku rapat di sisi badan.</li><li>Tolak pemegang ke bawah sehingga lengan lurus.</li><li>Kembali perlahan tanpa menggerakkan siku.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Siku bergerak ke hadapan; Menggunakan berat badan.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Band elastik</span><span><b>Lebih sukar:</b> Satu tangan</span></div>
+  </article><article class="sen">
+    <div class="sen-no">25</div>
+    <h3>Overhead Triceps Extension</h3>
+    <div class="en">Overhead Triceps Extension</div>
+    <div class="cip"><span>🎯 Trisep (kepala panjang)</span><span>🏋 Dumbel atau kabel</span></div>
+    <ol><li>Pegang satu dumbel dengan kedua-dua tangan di atas kepala.</li><li>Bengkokkan siku dan turunkan dumbel ke belakang kepala.</li><li>Luruskan lengan kembali tanpa membuka siku ke sisi.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Siku terbuka luas; Melengkungkan belakang.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Sambil duduk dengan sandaran</span><span><b>Lebih sukar:</b> Kabel, turun 3 saat</span></div>
+  </article></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>38</span></footer></section><section class="hal pust">
+  <header class="pita-kecil"><span>PUSTAKA SENAMAN</span><em>BELAKANG &amp; BISEP</em></header>
+  <div class="sen-grid"><article class="sen">
+    <div class="sen-no">26</div>
+    <h3>Pull-up</h3>
+    <div class="en">Pull-up / Chin-up</div>
+    <div class="cip"><span>🎯 Belakang (lat), bisep</span><span>🏋 Palang</span></div>
+    <ol><li>Bergantung pada palang dengan genggaman selebar bahu, bahu ditarik ke bawah.</li><li>Tarik badan sehingga dagu melepasi palang sambil membawa siku ke arah rusuk.</li><li>Turun perlahan sehingga lengan lurus sepenuhnya.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Menghayun kaki; Separuh julat.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Pull-up dengan band atau mesin berbantu, atau Lat Pulldown</span><span><b>Lebih sukar:</b> Tambah beban</span></div>
+  </article><article class="sen">
+    <div class="sen-no">27</div>
+    <h3>Lat Pulldown</h3>
+    <div class="en">Lat Pulldown</div>
+    <div class="cip"><span>🎯 Belakang (lat), bisep</span><span>🏋 Mesin pulldown</span></div>
+    <ol><li>Duduk dengan paha dikunci di bawah pad, pegang bar lebih lebar daripada bahu.</li><li>Tarik bar ke dada atas sambil dada diangkat dan siku ke bawah.</li><li>Kembali perlahan sehingga lengan lurus.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Condong terlalu jauh ke belakang; Menarik bar ke belakang leher.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Beban ringan</span><span><b>Lebih sukar:</b> Pull-up</span></div>
+  </article><article class="sen">
+    <div class="sen-no">28</div>
+    <h3>Barbell Row</h3>
+    <div class="en">Bent-over Barbell Row</div>
+    <div class="cip"><span>🎯 Belakang tengah, lat, bahu belakang</span><span>🏋 Bar</span></div>
+    <ol><li>Pegang bar, bongkokkan badan pada pinggul sehingga hampir 45 darjah, belakang lurus.</li><li>Tarik bar ke perut bawah dengan siku ke belakang.</li><li>Turunkan dengan kawalan tanpa mengubah sudut badan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Badan naik turun semasa menarik; Belakang membulat.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Dumbbell Row</span><span><b>Lebih sukar:</b> Berhenti 1 saat di perut</span></div>
+  </article><article class="sen">
+    <div class="sen-no">29</div>
+    <h3>Dumbbell Row</h3>
+    <div class="en">One-arm Dumbbell Row</div>
+    <div class="cip"><span>🎯 Lat, belakang tengah</span><span>🏋 Dumbel &amp; bangku</span></div>
+    <ol><li>Letakkan lutut dan tangan sebelah di atas bangku, belakang rata.</li><li>Tarik dumbel ke arah pinggul dengan siku rapat ke badan.</li><li>Turunkan perlahan sehingga lengan lurus.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Memutar badan untuk mengangkat; Menarik ke arah dada, bukan pinggul.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Dumbel ringan</span><span><b>Lebih sukar:</b> Tahan 1 saat di atas</span></div>
+  </article><article class="sen">
+    <div class="sen-no">30</div>
+    <h3>Seated Cable Row</h3>
+    <div class="en">Seated Cable Row</div>
+    <div class="cip"><span>🎯 Belakang tengah, lat</span><span>🏋 Mesin kabel</span></div>
+    <ol><li>Duduk tegak, kaki di plat, lutut sedikit bengkok.</li><li>Tarik pemegang ke perut sambil merapatkan bilah bahu.</li><li>Kembali perlahan dan biarkan bahu bergerak ke hadapan sedikit.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Menghayun badan ke belakang; Bahu terangkat.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Beban ringan</span><span><b>Lebih sukar:</b> Satu tangan</span></div>
+  </article><article class="sen">
+    <div class="sen-no">31</div>
+    <h3>Inverted Row</h3>
+    <div class="en">Inverted Row</div>
+    <div class="cip"><span>🎯 Belakang, bisep</span><span>🏋 Meja kukuh atau bar rendah</span></div>
+    <ol><li>Baring di bawah meja kukuh atau bar, pegang tepi meja dengan badan lurus.</li><li>Tarik dada ke arah meja sambil merapatkan bilah bahu.</li><li>Turun perlahan sehingga lengan lurus.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Pinggul jatuh; Meja tidak stabil (uji dahulu).</div>
+    <div class="var"><span><b>Lebih mudah:</b> Lutut bengkok</span><span><b>Lebih sukar:</b> Kaki di atas kerusi</span></div>
+  </article></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>39</span></footer></section><section class="hal pust">
+  <header class="pita-kecil"><span>PUSTAKA SENAMAN</span><em>BELAKANG &amp; BISEP</em></header>
+  <div class="sen-grid"><article class="sen">
+    <div class="sen-no">32</div>
+    <h3>Face Pull</h3>
+    <div class="en">Cable Face Pull</div>
+    <div class="cip"><span>🎯 Bahu belakang, otot rotator, postur</span><span>🏋 Kabel dengan tali</span></div>
+    <ol><li>Pasang tali pada paras muka, pegang dengan ibu jari menghala ke belakang.</li><li>Tarik tali ke arah muka sambil membuka siku dan tangan ke sisi kepala.</li><li>Tahan 1 saat dan kembali perlahan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Beban terlalu berat; Siku jatuh ke bawah.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Band elastik</span><span><b>Lebih sukar:</b> Tahan 2 saat</span></div>
+  </article><article class="sen">
+    <div class="sen-no">33</div>
+    <h3>Rear Delt Fly</h3>
+    <div class="en">Reverse Fly</div>
+    <div class="cip"><span>🎯 Bahu belakang</span><span>🏋 Dumbel ringan atau mesin</span></div>
+    <ol><li>Bongkokkan badan pada pinggul dengan dumbel tergantung di bawah dada.</li><li>Angkat dumbel ke sisi dengan siku sedikit bengkok.</li><li>Turunkan perlahan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Menggunakan otot belakang atas dan merapatkan bahu; Menghayun.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Band elastik</span><span><b>Lebih sukar:</b> Mesin, tahan 2 saat</span></div>
+  </article><article class="sen">
+    <div class="sen-no">34</div>
+    <h3>Bicep Curl</h3>
+    <div class="en">Dumbbell Biceps Curl</div>
+    <div class="cip"><span>🎯 Bisep</span><span>🏋 Dumbel atau bar</span></div>
+    <ol><li>Berdiri dengan dumbel di sisi, tapak tangan menghadap ke hadapan.</li><li>Bengkokkan siku dan angkat dumbel tanpa menggerakkan siku ke hadapan.</li><li>Turunkan perlahan dalam 2 hingga 3 saat.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Menghayun badan; Separuh julat.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Dumbel ringan</span><span><b>Lebih sukar:</b> Incline curl</span></div>
+  </article><article class="sen">
+    <div class="sen-no">35</div>
+    <h3>Hammer Curl</h3>
+    <div class="en">Hammer Curl</div>
+    <div class="cip"><span>🎯 Bisep, brakialis, lengan bawah</span><span>🏋 Dumbel</span></div>
+    <ol><li>Pegang dumbel dengan tapak tangan menghadap badan.</li><li>Angkat dumbel sambil siku rapat ke sisi.</li><li>Turunkan perlahan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Menghayun; Siku bergerak.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Dumbel ringan</span><span><b>Lebih sukar:</b> Silih ganti, turun 3 saat</span></div>
+  </article></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>40</span></footer></section><section class="hal pust">
+  <header class="pita-kecil"><span>PUSTAKA SENAMAN</span><em>TERAS (CORE)</em></header>
+  <div class="sen-grid"><article class="sen">
+    <div class="sen-no">36</div>
+    <h3>Plank</h3>
+    <div class="en">Front Plank</div>
+    <div class="cip"><span>🎯 Perut, teras</span><span>🏋 Tiada</span></div>
+    <ol><li>Sokong badan pada lengan bawah dan hujung kaki, siku di bawah bahu.</li><li>Kepit punggung dan tarik pusat ke arah tulang belakang supaya badan lurus.</li><li>Tahan sambil bernafas seperti biasa.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Pinggul jatuh atau terlalu tinggi; Menahan nafas.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Lutut di lantai</span><span><b>Lebih sukar:</b> Angkat satu kaki</span></div>
+  </article><article class="sen">
+    <div class="sen-no">37</div>
+    <h3>Side Plank</h3>
+    <div class="en">Side Plank</div>
+    <div class="cip"><span>🎯 Oblik (pinggang sisi), gluteus sisi</span><span>🏋 Tiada</span></div>
+    <ol><li>Baring mengiring, sokong badan pada satu lengan bawah dengan siku di bawah bahu.</li><li>Angkat pinggul sehingga badan lurus dari kepala ke kaki.</li><li>Tahan, kemudian tukar sisi.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Pinggul jatuh; Badan berpusing ke hadapan.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Lutut di lantai</span><span><b>Lebih sukar:</b> Angkat kaki atas</span></div>
+  </article><article class="sen">
+    <div class="sen-no">38</div>
+    <h3>Dead Bug</h3>
+    <div class="en">Dead Bug</div>
+    <div class="cip"><span>🎯 Perut dalam, kestabilan teras</span><span>🏋 Tiada</span></div>
+    <ol><li>Baring terlentang, lengan lurus ke siling, lutut bengkok 90 darjah di atas pinggul.</li><li>Tekan belakang bawah rapat ke lantai, kemudian luruskan tangan kanan dan kaki kiri perlahan-lahan.</li><li>Kembali ke tengah dan ulang di sisi lain.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Belakang bawah terangkat dari lantai; Bergerak terlalu laju.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Gerakkan kaki sahaja</span><span><b>Lebih sukar:</b> Pegang dumbel ringan</span></div>
+  </article><article class="sen">
+    <div class="sen-no">39</div>
+    <h3>Hanging Knee Raise</h3>
+    <div class="en">Hanging Knee Raise</div>
+    <div class="cip"><span>🎯 Perut bawah, fleksor pinggul</span><span>🏋 Palang</span></div>
+    <ol><li>Bergantung pada palang dengan bahu ditarik ke bawah.</li><li>Angkat lutut ke arah dada sambil membulatkan pinggul sedikit.</li><li>Turunkan perlahan tanpa menghayun.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Menghayun badan; Hanya mengangkat paha tanpa menggulung pinggul.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Lying leg raise di lantai</span><span><b>Lebih sukar:</b> Kaki lurus</span></div>
+  </article><article class="sen">
+    <div class="sen-no">40</div>
+    <h3>Cable Crunch</h3>
+    <div class="en">Kneeling Cable Crunch</div>
+    <div class="cip"><span>🎯 Perut</span><span>🏋 Kabel dengan tali</span></div>
+    <ol><li>Melutut menghadap mesin, pegang tali di sisi kepala.</li><li>Gulung badan ke bawah dengan menggunakan otot perut sehingga siku ke arah paha.</li><li>Kembali perlahan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Menarik dengan tangan; Duduk ke tumit (menggunakan pinggul).</div>
+    <div class="var"><span><b>Lebih mudah:</b> Crunch di lantai</span><span><b>Lebih sukar:</b> Tahan 2 saat di bawah</span></div>
+  </article><article class="sen">
+    <div class="sen-no">41</div>
+    <h3>Pallof Press</h3>
+    <div class="en">Pallof Press</div>
+    <div class="cip"><span>🎯 Oblik, anti-putaran teras</span><span>🏋 Kabel atau band</span></div>
+    <ol><li>Berdiri mengiring kepada mesin, pegang pemegang di hadapan dada.</li><li>Tolak tangan lurus ke hadapan tanpa membiarkan badan berpusing.</li><li>Tahan 2 saat, kembali ke dada. Ulang di sisi lain.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Badan berpusing ke arah mesin; Berdiri terlalu dekat.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Band ringan</span><span><b>Lebih sukar:</b> Melutut separa</span></div>
+  </article></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>41</span></footer></section><section class="hal pust">
+  <header class="pita-kecil"><span>PUSTAKA SENAMAN</span><em>TERAS (CORE)</em></header>
+  <div class="sen-grid"><article class="sen">
+    <div class="sen-no">42</div>
+    <h3>Farmer's Carry</h3>
+    <div class="en">Farmer's Carry</div>
+    <div class="cip"><span>🎯 Cengkaman, teras, trapezius</span><span>🏋 Dua dumbel atau kettlebel berat</span></div>
+    <ol><li>Angkat dumbel berat di kedua-dua tangan.</li><li>Berjalan dengan langkah pendek, badan tegak dan bahu ke belakang.</li><li>Letakkan dumbel dengan kawalan selepas jarak yang ditetapkan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Badan condong ke sisi; Bahu membongkok.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Beban ringan</span><span><b>Lebih sukar:</b> Satu tangan (suitcase carry)</span></div>
+  </article><article class="sen">
+    <div class="sen-no">43</div>
+    <h3>Superman</h3>
+    <div class="en">Superman / Back Extension</div>
+    <div class="cip"><span>🎯 Belakang bawah, gluteus</span><span>🏋 Tiada atau bangku hiperekstensi</span></div>
+    <ol><li>Baring meniarap dengan tangan lurus di hadapan.</li><li>Angkat tangan, dada dan kaki sedikit dari lantai sambil kepit punggung.</li><li>Tahan 2 saat dan turunkan perlahan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Mendongak terlalu tinggi; Menghayun.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Angkat tangan atau kaki sahaja</span><span><b>Lebih sukar:</b> Bangku hiperekstensi</span></div>
+  </article></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>42</span></footer></section><section class="hal pust">
+  <header class="pita-kecil"><span>PUSTAKA SENAMAN</span><em>BERAT BADAN &amp; KARDIO</em></header>
+  <div class="sen-grid"><article class="sen">
+    <div class="sen-no">44</div>
+    <h3>Squat Badan</h3>
+    <div class="en">Bodyweight Squat</div>
+    <div class="cip"><span>🎯 Kuadrisep, gluteus</span><span>🏋 Tiada</span></div>
+    <ol><li>Berdiri dengan kaki selebar bahu, tangan di hadapan dada.</li><li>Duduk ke belakang dan ke bawah serendah yang selesa dengan tumit di lantai.</li><li>Tolak lantai untuk berdiri.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Tumit terangkat; Lutut jatuh ke dalam.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Squat ke kerusi</span><span><b>Lebih sukar:</b> Squat lompat atau squat berhenti 3 saat</span></div>
+  </article><article class="sen">
+    <div class="sen-no">45</div>
+    <h3>Kettlebell Swing</h3>
+    <div class="en">Kettlebell Swing</div>
+    <div class="cip"><span>🎯 Gluteus, hamstring, kardio</span><span>🏋 Kettlebel atau dumbel</span></div>
+    <ol><li>Berdiri dengan kaki lebih lebar daripada bahu, kettlebel di hadapan.</li><li>Ayun kettlebel ke belakang di antara kaki dengan membongkok pada pinggul.</li><li>Tolak pinggul ke hadapan dengan kuat sehingga kettlebel terapung ke paras dada.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Mengangkat dengan tangan; Squat, bukan membongkok pada pinggul.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Glute Bridge</span><span><b>Lebih sukar:</b> Kettlebel lebih berat</span></div>
+  </article><article class="sen">
+    <div class="sen-no">46</div>
+    <h3>Burpee</h3>
+    <div class="en">Burpee</div>
+    <div class="cip"><span>🎯 Seluruh badan, kardio</span><span>🏋 Tiada</span></div>
+    <ol><li>Dari berdiri, letakkan tangan di lantai dan lompat kaki ke belakang ke posisi tekan tubi.</li><li>Lompat kaki kembali ke arah tangan.</li><li>Berdiri dan lompat kecil dengan tangan ke atas.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Pinggul jatuh ketika posisi tekan tubi; Mendarat dengan lutut lurus.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Melangkah ke belakang tanpa lompat</span><span><b>Lebih sukar:</b> Tambah tekan tubi</span></div>
+  </article><article class="sen">
+    <div class="sen-no">47</div>
+    <h3>Mountain Climber</h3>
+    <div class="en">Mountain Climber</div>
+    <div class="cip"><span>🎯 Teras, bahu, kardio</span><span>🏋 Tiada</span></div>
+    <ol><li>Mula dalam posisi tekan tubi.</li><li>Bawa lutut kanan ke arah dada, kemudian tukar kaki dengan pantas.</li><li>Kekalkan pinggul rendah dan bahu di atas tangan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Pinggul terlalu tinggi; Bahu ke belakang tangan.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Perlahan, satu kaki pada satu masa</span><span><b>Lebih sukar:</b> Lebih laju</span></div>
+  </article><article class="sen">
+    <div class="sen-no">48</div>
+    <h3>Jumping Jack</h3>
+    <div class="en">Jumping Jack</div>
+    <div class="cip"><span>🎯 Kardio, betis</span><span>🏋 Tiada</span></div>
+    <ol><li>Berdiri dengan kaki rapat dan tangan di sisi.</li><li>Lompat sambil membuka kaki dan mengangkat tangan ke atas kepala.</li><li>Lompat kembali ke posisi asal.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Mendarat dengan tumit; Tangan separuh jalan.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Melangkah ke sisi tanpa lompat</span><span><b>Lebih sukar:</b> Lebih laju</span></div>
+  </article><article class="sen">
+    <div class="sen-no">49</div>
+    <h3>Kardio Selang (HIIT)</h3>
+    <div class="en">Interval Training</div>
+    <div class="cip"><span>🎯 Jantung, paru-paru</span><span>🏋 Basikal statik, mesin dayung atau berlari</span></div>
+    <ol><li>Panaskan badan 5 minit pada kadar mudah.</li><li>Lakukan selang kuat (contoh 30 saat, hampir maksimum) diikuti selang perlahan (contoh 90 saat).</li><li>Sejukkan badan 5 minit selepas selesai.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Selang kuat terlalu perlahan; Melakukan lebih daripada 2 hingga 3 kali seminggu.</div>
+    <div class="var"><span><b>Lebih mudah:</b> Selang kuat 20 saat</span><span><b>Lebih sukar:</b> Selang kuat 40 saat, rehat 80 saat</span></div>
+  </article></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>43</span></footer></section><section class="hal pust">
+  <header class="pita-kecil"><span>PUSTAKA SENAMAN</span><em>BERAT BADAN &amp; KARDIO</em></header>
+  <div class="sen-grid"><article class="sen">
+    <div class="sen-no">50</div>
+    <h3>Kardio Santai (LISS)</h3>
+    <div class="en">Low-Intensity Steady State</div>
+    <div class="cip"><span>🎯 Jantung, pembakaran lemak</span><span>🏋 Berjalan laju, basikal, berenang</span></div>
+    <ol><li>Pilih aktiviti yang membolehkan anda bercakap tetapi tidak menyanyi.</li><li>Kekalkan kadar sederhana selama 30 hingga 45 minit.</li><li>Boleh dilakukan pada hari rehat atau selepas latihan bebanan.</li></ol>
+    <div class="silap"><b>Elakkan:</b> Terlalu laju sehingga tidak dapat bercakap; Menggantikan latihan bebanan sepenuhnya.</div>
+    <div class="var"><span><b>Lebih mudah:</b> 20 minit</span><span><b>Lebih sukar:</b> Jalan mendaki bukit atau treadmill condong</span></div>
+  </article></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>44</span></footer></section><section class="hal bab"><div class="gambar" style="background-image:url('file:///home/user/ubiquitous-enigma/fitness/buku/gambar/kulit.jpg')"></div>
+  <div class="bil">03</div><h1>LOG &amp; REKOD</h1><p>Catat setiap sesi. Apa yang diukur akan bertambah baik.</p></section><section class="hal teks log">
+  <h1>Log Latihan</h1>
+  <p class="kecil">Salin halaman ini atau cetak berulang kali. Contoh catatan: <b>60 kg × 10, 10, 9</b>.</p>
+  <table class="kosong-log"><thead><tr><th>Tarikh</th><th>Sesi</th><th>Senaman</th><th>Set 1</th><th>Set 2</th><th>Set 3</th><th>Set 4</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>46</span></footer></section><section class="hal teks log">
+  <h1>Rekod Ukuran Badan</h1>
+  <p>Ukur pada waktu pagi sebelum makan, setiap 4 minggu. Ambil gambar dari hadapan, sisi dan belakang di tempat dan cahaya yang sama. Penimbang sahaja tidak menunjukkan perubahan bentuk badan.</p>
+  <table class="kosong-log ukur"><thead><tr><th>Ukuran</th><th>Minggu 0</th><th>Minggu 4</th><th>Minggu 8</th><th>Minggu 12</th><th>Minggu 16</th></tr></thead>
+  <tbody><tr><td>Berat badan (kg)</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Lilit pinggang (cm, paras pusat)</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Lilit pinggul (cm)</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Lilit dada (cm)</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Lilit lengan (cm)</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Lilit paha (cm)</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Langkah purata sehari</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Gambar diambil (✓)</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table>
+  <h2>Matlamat saya</h2>
+  <div class="garis"></div><div class="garis"></div><div class="garis"></div><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>47</span></footer></section><section class="hal teks">
+  <h1>Penafian &amp; Kredit</h1>
+  <p>Kandungan buku ini adalah untuk tujuan pendidikan dan bukan pengganti nasihat perubatan atau jurulatih bertauliah. Dapatkan kebenaran doktor sebelum memulakan program senaman, terutamanya jika anda menghidap penyakit jantung, tekanan darah tinggi, kencing manis, masalah sendi atau tulang belakang, sedang hamil, atau baru bersalin.</p>
+  <p>Hasil setiap individu berbeza bergantung pada genetik, pemakanan, tidur, umur dan konsistensi. Tiada jaminan hasil tertentu dalam tempoh tertentu.</p>
+  <p>Gunakan peralatan dengan betul, mulakan dengan beban ringan, dan gunakan penjaga (spotter) atau penyokong keselamatan untuk senaman berat seperti Squat Bar dan Bench Press.</p>
+  <h2>Kredit foto</h2>
+  <p>Foto kulit dan halaman bab daripada Pexels.com, digunakan di bawah Lesen Pexels. Individu dalam foto tidak berkaitan dengan BentukBadan dan tidak menyokong produk ini.</p><footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>48</span></footer></section>
+</body></html>

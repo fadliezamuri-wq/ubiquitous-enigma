@@ -13,7 +13,8 @@
     "fitness": "node --env-file-if-exists=fitness/.env fitness/server.mjs",
     "fitness:demo": "DEMO_MODE=1 node fitness/server.mjs",
     "test:fitness": "node --test \"fitness/test/*.test.mjs\"",
-    "buku": "node fitness/buku/bina.mjs"
+    "buku": "node fitness/buku/bina.mjs",
+    "buku:latihan": "node fitness/buku/bina-latihan.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

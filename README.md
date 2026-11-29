@@ -61,12 +61,22 @@ hanya dihantar oleh server kepada akaun yang dah bayar, jadi tak boleh dibuka de
 
 ### Buku resepi PDF (100 hidangan Malaysia)
 
-`npm run buku` menjana `fitness/buku/keluaran/BentukBadan-100-Hidangan.pdf` (108 halaman A4):
+`npm run buku` menjana `fitness/buku/keluaran/BentukBadan-100-Hidangan.pdf` (109 halaman A4):
 kulit, cara guna, kandungan, 4 bab (sarapan, makan tengah hari, makan malam, snek) dan 100 resepi
 dengan bahan, kalori, protein, karbohidrat, lemak, masa dan cara penyediaan. Resepi disunting dalam
 `fitness/buku/resepi.mjs`; gambar diletak dalam `fitness/buku/gambar/` (lihat BACA.md di situ).
-Foto semasa ialah foto stok Pexels (lesen komersial percuma); senarai sumber dalam `fitness/buku/gambar/SUMBER.md`.
+Foto resepi daripada Wikimedia Commons (lesen bebas, kredit di hujung buku) dan foto stok Pexels; senarai sumber dalam `fitness/buku/gambar/SUMBER.md`.
 Pembeli muat turun buku ini melalui `/api/premium/buku`.
+
+### Buku latihan PDF (13 program mengikut target bentuk badan)
+
+`npm run buku:latihan` menjana `fitness/buku/keluaran/BentukBadan-Buku-Latihan.pdf` (48 halaman A4):
+panduan memilih program, asas latihan, rutin memanaskan dan menyejukkan badan, 13 program (turun lemak,
+bina otot, rekomposisi, perut rata, bentuk V, dada & lengan, punggung & paha, langsing & tonus wanita,
+kuat & tegap, kurus ke berisi, di rumah tanpa alat, atletik, pemula/40+), pustaka 50 senaman, log latihan
+dan rekod ukuran badan. Program disunting dalam `fitness/buku/latihan/program.mjs` dan senaman dalam
+`fitness/buku/latihan/senaman.mjs`; penjana akan gagal jika program merujuk senaman yang tiada dalam pustaka.
+Pembeli muat turun buku ini melalui `/api/premium/buku-latihan`.
 
 ### Cuba di komputer
 

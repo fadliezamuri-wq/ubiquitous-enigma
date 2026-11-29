@@ -169,6 +169,19 @@ export function createApp(cfg, { fetchImpl = fetch } = {}) {
   const adminUserView = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, paid: !!u.paid, paidAt: u.paidAt || null,
     createdAt: u.createdAt, note: u.note || "" });
 
+  function hantarBuku(req, res, nama) {
+    const user = currentUser(req);
+    if (!user) return json(res, 401, { error: "Sila log masuk." });
+    if (!user.paid) return json(res, 403, { error: "Akses Penuh belum dibeli." });
+    const file = path.join(HERE, "buku", "keluaran", nama);
+    fs.stat(file, (err, st) => {
+      if (err) return json(res, 404, { error: "Buku belum dijana." });
+      res.writeHead(200, { "content-type": "application/pdf", "content-length": st.size, "cache-control": "private, no-store",
+        "content-disposition": `attachment; filename="${nama}"` });
+      fs.createReadStream(file).pipe(res);
+    });
+  }
+
   const routes = {
     "GET /api/config": (req, res) => json(res, 200, {
       priceRm: cfg.priceCents / 100, refundDays: cfg.refundDays,
@@ -275,19 +288,9 @@ export function createApp(cfg, { fetchImpl = fetch } = {}) {
       });
     },
 
-    // Buku resepi PDF (100 hidangan) untuk pembeli sahaja. Jana dengan: npm run buku
-    "GET /api/premium/buku": (req, res) => {
-      const user = currentUser(req);
-      if (!user) return json(res, 401, { error: "Sila log masuk." });
-      if (!user.paid) return json(res, 403, { error: "Akses Penuh belum dibeli." });
-      const file = path.join(HERE, "buku", "keluaran", "BentukBadan-100-Hidangan.pdf");
-      fs.stat(file, (err, st) => {
-        if (err) return json(res, 404, { error: "Buku belum dijana." });
-        res.writeHead(200, { "content-type": "application/pdf", "content-length": st.size, "cache-control": "private, no-store",
-          "content-disposition": 'attachment; filename="BentukBadan-100-Hidangan.pdf"' });
-        fs.createReadStream(file).pipe(res);
-      });
-    },
+    // Buku PDF untuk pembeli sahaja. Jana dengan: npm run buku / npm run buku:latihan
+    "GET /api/premium/buku": (req, res) => hantarBuku(req, res, "BentukBadan-100-Hidangan.pdf"),
+    "GET /api/premium/buku-latihan": (req, res) => hantarBuku(req, res, "BentukBadan-Buku-Latihan.pdf"),
 
     "POST /api/checkout": async (req, res) => {
       await readJson(req); // paksa JSON (perlindungan CSRF)

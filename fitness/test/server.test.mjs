@@ -305,3 +305,16 @@ test("buku PDF hanya untuk pembeli", async () => {
   if (r.status === 200) assert.equal(r.headers.get("content-type"), "application/pdf");
   assert.notEqual((await call("/buku/keluaran/BentukBadan-100-Hidangan.pdf")).status, 200, "PDF tak boleh dicapai secara terus");
 });
+
+test("buku latihan PDF hanya untuk pembeli", async () => {
+  assert.equal((await call("/api/premium/buku-latihan")).status, 401);
+  const unpaid = await call("/api/login", { body: { email: "belum@contoh.my", password: "abcdefgh1" } });
+  assert.equal((await call("/api/premium/buku-latihan", { cookie: unpaid.cookie })).status, 403);
+  const r = await fetch(base + "/api/premium/buku-latihan", { headers: { cookie: sid } });
+  assert.ok([200, 404].includes(r.status));
+  if (r.status === 200) {
+    assert.equal(r.headers.get("content-type"), "application/pdf");
+    assert.match(r.headers.get("content-disposition"), /BentukBadan-Buku-Latihan\.pdf/);
+  }
+  assert.notEqual((await call("/buku/keluaran/BentukBadan-Buku-Latihan.pdf")).status, 200, "PDF tak boleh dicapai secara terus");
+});
