@@ -1,0 +1,6 @@
+{
+  "theme": "obsidian",
+  "accentColor": "#ff2bd6",
+  "baseFontSize": 16,
+  "enabledCssSnippets": ["neon"]
+}

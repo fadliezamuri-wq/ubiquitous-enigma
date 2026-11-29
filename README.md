@@ -43,3 +43,9 @@ mengikut turutan yang betul sebelum masa tamat. Hantu tu hanya hilang selepas su
 | 5 | Hantu Raya | Ayat al-Kursi |
 
 Cara main: buka `game/index.html` dalam pelayar (tak perlu install apa-apa). Pakai fon telinga.
+
+## Vault Obsidian
+
+Folder `vault/` ialah vault Obsidian dengan tema **neon** (CSS snippet `neon`, mod gelap).
+Buka Obsidian → *Open folder as vault* → pilih folder `vault/`. Kalau warna neon tak keluar,
+pergi Settings → Appearance → pastikan mod gelap dan snippet `neon` dihidupkan.

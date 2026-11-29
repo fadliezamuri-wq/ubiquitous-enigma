@@ -1,0 +1,37 @@
+/* Tema neon untuk vault ini. Hidup/matikan di Settings → Appearance → CSS snippets. */
+.theme-dark {
+  --neon-pink: #ff2bd6;
+  --neon-cyan: #00f0ff;
+  --neon-lime: #b6ff00;
+  --neon-purple: #9d4dff;
+  --background-primary: #0a0612;
+  --background-primary-alt: #110a1f;
+  --background-secondary: #0d0818;
+  --background-secondary-alt: #160d28;
+  --text-normal: #e9e4ff;
+  --text-muted: #9a8fc0;
+  --text-accent: var(--neon-cyan);
+  --interactive-accent: var(--neon-pink);
+  --interactive-accent-hover: var(--neon-purple);
+  --text-selection: rgba(255, 43, 214, 0.25);
+  --link-color: var(--neon-cyan);
+  --link-external-color: var(--neon-lime);
+  --tag-color: var(--neon-lime);
+  --tag-background: rgba(182, 255, 0, 0.08);
+  --code-background: #140b24;
+  --blockquote-border-color: var(--neon-purple);
+  --h1-color: var(--neon-pink);
+  --h2-color: var(--neon-cyan);
+  --h3-color: var(--neon-lime);
+  --h4-color: var(--neon-purple);
+}
+.theme-dark h1, .theme-dark .HyperMD-header-1 { text-shadow: 0 0 6px var(--neon-pink), 0 0 18px rgba(255,43,214,.5); }
+.theme-dark h2, .theme-dark .HyperMD-header-2 { text-shadow: 0 0 6px var(--neon-cyan), 0 0 16px rgba(0,240,255,.4); }
+.theme-dark h3, .theme-dark .HyperMD-header-3 { text-shadow: 0 0 5px rgba(182,255,0,.7); }
+.theme-dark a, .theme-dark .cm-hmd-internal-link { text-shadow: 0 0 4px rgba(0,240,255,.6); }
+.theme-dark .workspace-leaf.mod-active .view-header { border-bottom: 1px solid var(--neon-pink); box-shadow: 0 1px 10px rgba(255,43,214,.35); }
+.theme-dark .nav-file-title.is-active { color: var(--neon-pink); text-shadow: 0 0 6px var(--neon-pink); }
+.theme-dark .cm-cursor { border-left-color: var(--neon-cyan) !important; box-shadow: 0 0 6px var(--neon-cyan); }
+.theme-dark .graph-view.color-fill { color: var(--neon-cyan); }
+.theme-dark .graph-view.color-line { color: rgba(157,77,255,.5); }
+.theme-dark .graph-view.color-fill-tag { color: var(--neon-lime); }
