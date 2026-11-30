@@ -11,7 +11,8 @@ const OUT = path.join(HERE, "keluaran");
 const GAMBAR = path.join(HERE, "gambar");
 fs.mkdirSync(OUT, { recursive: true });
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
+  .replace(/_([^_]+)_/g, "<i>$1</i>"); // _teks_ = istilah asing, dicetak condong
 const gambar = fs.existsSync(GAMBAR) ? fs.readdirSync(GAMBAR).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort() : [];
 const kulit = gambar.find((f) => f.startsWith("kulit")) || gambar[0];
 const dalam = gambar.filter((f) => f !== kulit && !f.startsWith("bab"));
@@ -27,10 +28,10 @@ const src = (f) => f ? pathToFileURL(path.join(GAMBAR, f)).href : null;
 const fmt = (n) => n.toLocaleString("ms-MY");
 
 const KATEGORI = [
-  ["sarapan", "Sarapan", "Mulakan hari dengan protein tinggi supaya kenyang lebih lama."],
-  ["tengah-hari", "Makan Tengah Hari", "Hidangan Malaysia yang mengenyangkan dengan sukatan nasi yang jelas."],
-  ["malam", "Makan Malam", "Rendah karbohidrat dan tinggi protein untuk pemulihan otot semasa tidur."],
-  ["snek", "Snek", "Kudapan tradisional dan moden versi sihat apabila lapar di antara waktu makan."],
+  ["sarapan", "Sarapan", "Mulakan hari dengan hidangan tinggi protein yang mengenyangkan lebih lama."],
+  ["tengah-hari", "Makan Tengah Hari", "Hidangan Malaysia yang mengenyangkan, dengan sukatan nasi yang jelas."],
+  ["malam", "Makan Malam", "Hidangan rendah karbohidrat dan tinggi protein bagi membantu pemulihan otot semasa tidur."],
+  ["snek", "Snek", "Kudapan tradisional dan moden dalam versi yang lebih sihat untuk dinikmati antara waktu makan."],
 ];
 
 const jam = `<svg viewBox="0 0 48 48" class="jam" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="3"/>
@@ -63,18 +64,18 @@ function halamanResepi(r, nombor) {
   <header class="pita"><span>${esc(r.label.toUpperCase())}</span></header>
   <div class="isi">
     <div class="no">RESEPI ${nombor} / ${RESEPI.length}</div>
-    <h1>${esc(r.nama)}</h1>
+    <h1><span>${esc(r.nama)}</span></h1>
     <hr>
     <div class="grid">
       <div class="kiri">
         <h2>Bahan-bahan</h2>
         <ul>${r.bahan.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
-        <h2>Kalori &amp; Makronutrien</h2>
+        <h2>Kalori dan Makronutrien</h2>
         <ul class="makro">
           <li><b>Protein:</b> ${r.protein} g</li>
           <li><b>Karbohidrat:</b> ${r.karbo} g</li>
           <li><b>Lemak:</b> ${r.lemak} g</li>
-          <li><b>Jumlah Kalori:</b> ${fmt(r.kalori)} kcal</li>
+          <li><b>Jumlah kalori:</b> ${fmt(r.kalori)} kcal</li>
         </ul>
         <div class="masa">${jam}<span>${typeof r.minit === "number" ? `${r.minit} minit` : esc(r.minit)}</span></div>
       </div>
@@ -187,7 +188,7 @@ const html = `<!doctype html>
 <section class="hal kulit">
   <div class="atas">
     <div class="logo">Bentuk<em>Badan</em></div>
-    <div class="sub">100 HIDANGAN MALAYSIA UNTUK MEMBAKAR LEMAK PERUT, LEMAK DADA DAN LEMAK PINGGANG</div>
+    <div class="sub">100 HIDANGAN MALAYSIA TINGGI PROTEIN UNTUK MENURUNKAN LEMAK DAN MEMBINA OTOT</div>
     <div class="tajuk-kulit">BUKU RESEPI</div>
   </div>
   <div class="gambar" style="${kulit ? `background-image:url('${src(kulit)}')` : ""}"></div>
@@ -196,15 +197,15 @@ const html = `<!doctype html>
 
 <section class="hal teks">
   <h1>Cara Menggunakan Buku Ini</h1>
-  <p>Buku ini mengandungi 100 resepi masakan Malaysia yang telah diubah suai supaya tinggi protein dan sederhana kalori. Setiap resepi disertakan senarai bahan, nilai kalori dan makronutrien, masa penyediaan serta cara penyediaan langkah demi langkah.</p>
+  <p>Buku ini menghimpunkan 100 resepi masakan Malaysia yang telah diubah suai supaya tinggi protein dan sederhana kalori. Setiap resepi dilengkapi senarai bahan, nilai kalori dan makronutrien, tempoh penyediaan serta cara penyediaan langkah demi langkah.</p>
   <h2>Untuk menurunkan lemak</h2>
-  <p>Ambil makanan 300 hingga 500 kcal di bawah keperluan tenaga harian (TDEE) anda. Pilih tiga hidangan dan satu snek daripada buku ini yang jumlahnya hampir dengan sasaran kalori anda. Utamakan protein sebanyak 1.8 hingga 2.2 g bagi setiap kilogram berat badan.</p>
+  <p>Ambil makanan sebanyak 300 hingga 500 kcal di bawah keperluan tenaga harian anda (TDEE). Pilih tiga hidangan dan satu snek daripada buku ini yang jumlah kalorinya hampir dengan sasaran anda. Utamakan protein, iaitu sebanyak 1.8 hingga 2.2 g bagi setiap kilogram berat badan.</p>
   <h2>Untuk membina otot</h2>
-  <p>Ambil makanan 200 hingga 300 kcal melebihi TDEE anda dan lakukan latihan bebanan sekurang-kurangnya tiga kali seminggu. Tambahkan satu snek atau besarkan saiz hidangan nasi untuk mencapai sasaran kalori.</p>
+  <p>Ambil makanan sebanyak 200 hingga 300 kcal melebihi TDEE anda dan lakukan latihan bebanan sekurang-kurangnya tiga kali seminggu. Tambahkan satu snek atau besarkan sukatan nasi untuk mencapai sasaran kalori.</p>
   <h2>Cara membaca nilai nutrisi</h2>
-  <p>Semua nilai adalah bagi <b>satu hidangan</b> dan merupakan anggaran berdasarkan sukatan bahan yang disenaraikan. Jenama bahan dan cara memasak boleh mengubah nilai sebenar. Gunakan penimbang dapur untuk ketepatan yang lebih baik.</p>
-  <div class="kotak"><p><b>Contoh sehari untuk turun lemak:</b> ${contoh.map((i) => `${esc(RESEPI[i].label)} resepi ${i + 1} (${fmt(RESEPI[i].kalori)} kcal)`).join(" + ")} = <b>${fmt(contoh.reduce((t, i) => t + RESEPI[i].kalori, 0))} kcal</b>, protein ${contoh.reduce((t, i) => t + RESEPI[i].protein, 0)} g.</p></div>
-  <p style="margin-top:8mm;font-size:8.5pt;color:#5d6b62">Penafian: Kandungan buku ini adalah untuk tujuan pendidikan dan bukan pengganti nasihat perubatan. Dapatkan nasihat doktor atau pakar dietetik sebelum membuat perubahan besar pada pemakanan, terutamanya jika anda menghidap penyakit kronik, hamil atau sedang menyusu. Foto dalam buku ini diperoleh daripada Pexels.com dan digunakan di bawah Lesen Pexels. Individu dalam foto tidak berkaitan dengan BentukBadan dan tidak menyokong produk ini. Foto digunakan sebagai hiasan dan bukan gambar sebenar resepi.</p>
+  <p>Semua nilai adalah bagi <b>satu hidangan</b> dan merupakan anggaran berdasarkan sukatan bahan yang disenaraikan. Jenama bahan dan kaedah memasak boleh mengubah nilai sebenar. Gunakan penimbang dapur untuk mendapatkan sukatan yang lebih tepat.</p>
+  <div class="kotak"><p><b>Contoh menu sehari untuk menurunkan lemak:</b> ${contoh.map((i) => `${esc(RESEPI[i].label)} resepi ${i + 1} (${fmt(RESEPI[i].kalori)} kcal)`).join(" + ")} = <b>${fmt(contoh.reduce((t, i) => t + RESEPI[i].kalori, 0))} kcal</b>, dengan protein sebanyak ${contoh.reduce((t, i) => t + RESEPI[i].protein, 0)} g.</p></div>
+  <p style="margin-top:8mm;font-size:8.5pt;color:#5d6b62">Penafian: Kandungan buku ini bertujuan untuk pendidikan dan tidak menggantikan nasihat perubatan. Dapatkan nasihat doktor atau pakar dietetik sebelum membuat perubahan besar terhadap pemakanan anda, terutamanya jika anda menghidap penyakit kronik, sedang hamil atau menyusukan anak. Foto dalam buku ini diperoleh daripada Wikimedia Commons dan Pexels.com, dan digunakan di bawah lesen masing-masing seperti yang disenaraikan dalam halaman Kredit Foto. Individu dalam foto tidak mempunyai sebarang kaitan dengan BentukBadan dan tidak menyokong produk ini. Foto ialah hiasan semata-mata dan mungkin berbeza daripada hidangan versi sihat dalam buku ini.</p>
 </section>
 
 <section class="hal kand">
@@ -229,7 +230,7 @@ ${(() => {
   return muka.map((bah, i) => `
 <section class="hal teks kredit">
   <h1>Kredit Foto${muka.length > 1 ? ` (${i + 1}/${muka.length})` : ""}</h1>
-  ${i === 0 ? `<p style="font-size:8.5pt">Foto resepi daripada Wikimedia Commons dan Pexels, digunakan di bawah lesen yang dinyatakan. Foto ialah hiasan dan mungkin berbeza daripada hidangan versi sihat dalam buku ini. Foto lain: Pexels (Lesen Pexels).</p>` : ""}
+  ${i === 0 ? `<p style="font-size:8.5pt">Foto resepi diperoleh daripada Wikimedia Commons dan digunakan di bawah lesen yang dinyatakan. Foto lain diperoleh daripada Pexels.com di bawah Lesen Pexels. Foto ialah hiasan semata-mata dan mungkin berbeza daripada hidangan versi sihat dalam buku ini.</p>` : ""}
   <ol class="kredit-senarai">${bah.map(([n, k]) => `<li value="${n}"><b>${esc(RESEPI[n - 1].nama)}</b>: ${esc(k.artist)}, ${esc(k.license)}${k.page ? `, ${esc(decodeURI(k.page).replace(/^https?:\/\//, ""))}` : ""}</li>`).join("")}</ol>
 </section>`).join("");
 })()}

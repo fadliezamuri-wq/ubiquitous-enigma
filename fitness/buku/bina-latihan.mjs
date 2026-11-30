@@ -12,7 +12,8 @@ const OUT = path.join(HERE, "keluaran");
 const GAMBAR = path.join(HERE, "gambar");
 fs.mkdirSync(OUT, { recursive: true });
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
+  .replace(/_([^_]+)_/g, "<i>$1</i>"); // _teks_ = istilah asing, dicetak condong
 const foto = (f) => (fs.existsSync(path.join(GAMBAR, f)) ? pathToFileURL(path.join(GAMBAR, f)).href : null);
 const dua = (n) => String(n).padStart(2, "0");
 const HARI = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad"];
@@ -26,7 +27,7 @@ for (const p of PROGRAM) {
   const sesi = new Set(p.hari.map((h) => h.tajuk));
   for (const j of p.jadual) for (const bah of j.split(" + ")) {
     const t = bah.replace(/ \(pilihan\)$/, "");
-    if (!sesi.has(t) && !/^(Rehat|Kardio Santai|Jalan \d+ min)$/.test(t)) throw new Error(`Jadual ${p.id}: "${j}" tiada dalam senarai hari`);
+    if (!sesi.has(t) && !/^(Rehat|Kardio Santai|Berjalan \d+ minit)$/.test(t)) throw new Error(`Jadual ${p.id}: "${j}" tiada dalam senarai hari`);
   }
 }
 
@@ -38,10 +39,10 @@ const hal = (kelas, isi, tanpaKaki = false) => { const k = tanpaKaki ? (++muka, 
 function fasa(m) {
   const tengah = Math.floor(m / 2);
   return [
-    ["Minggu 1–2", "Asas", "Beban ringan, 3 hingga 4 ulangan berbaki. Belajar teknik dan catat beban permulaan."],
-    [`Minggu 3–${tengah}`, "Progresi", "Tambah beban atau ulangan setiap minggu. Henti set dengan 1 hingga 2 ulangan berbaki."],
-    [`Minggu ${tengah + 1}${tengah + 2 <= m - 1 ? `, ${tengah + 2}–${m - 1}` : ""}`, "Deload, kemudian sambung", `Minggu ${tengah + 1}: separuh bilangan set untuk pemulihan. Selepas itu sambung progresi.`],
-    [`Minggu ${m}`, "Nilai semula", "Ukur badan dan ambil gambar. Ulang program dengan beban baharu atau pilih program seterusnya."],
+    ["Minggu 1–2", "Asas", "Gunakan beban ringan dengan tiga hingga empat ulangan berbaki. Kuasai teknik dan catat beban permulaan."],
+    [`Minggu 3–${tengah}`, "Peningkatan", "Tambahkan beban atau ulangan setiap minggu. Hentikan setiap set ketika masih berbaki satu hingga dua ulangan."],
+    [`Minggu ${tengah + 1}${tengah + 2 <= m - 1 ? `, ${tengah + 2}–${m - 1}` : ""}`, "Minggu ringan, kemudian sambung", `Minggu ${tengah + 1}: lakukan separuh bilangan set untuk pemulihan. Selepas itu, teruskan peningkatan.`],
+    [`Minggu ${m}`, "Penilaian", "Ukur badan dan ambil gambar. Ulangi program dengan beban baharu atau pilih program seterusnya."],
   ];
 }
 
@@ -58,13 +59,13 @@ function halamanProgram(p, i) {
       <div><b>Tempoh program</b>${p.minggu} minggu</div>
     </div>
     <h2>Jadual Mingguan</h2>
-    <div class="minggu">${p.jadual.map((j, d) => `<div class="${/^Rehat/.test(j) ? "rehat" : /Kardio|Jalan/.test(j) ? "kardio" : "latih"}"><i>${HARI[d]}</i><span>${esc(j)}</span></div>`).join("")}</div>
-    <p class="kecil">Hari boleh dianjak mengikut kesesuaian, asalkan ada sekurang-kurangnya satu hari rehat antara sesi yang melatih otot yang sama.</p>
+    <div class="minggu">${p.jadual.map((j, d) => `<div class="${/^Rehat/.test(j) ? "rehat" : /Kardio|Berjalan/.test(j) ? "kardio" : "latih"}"><i>${HARI[d]}</i><span>${esc(j)}</span></div>`).join("")}</div>
+    <p class="kecil">Hari latihan boleh dianjakkan mengikut kesesuaian, asalkan terdapat sekurang-kurangnya satu hari rehat antara dua sesi yang melatih otot yang sama.</p>
     <div class="dua">
       <div><h2>Pemakanan</h2><p>${esc(p.pemakanan)}</p></div>
-      <div><h2>Kardio &amp; Langkah</h2><p>${esc(p.kardio)}</p></div>
+      <div><h2>Kardio dan Langkah Harian</h2><p>${esc(p.kardio)}</p></div>
     </div>
-    <h2>Cara Maju (Progresi)</h2>
+    <h2>Cara Meningkatkan Prestasi</h2>
     <p>${esc(p.progresi)}</p>
     <div class="kotak">${p.nota.map((n) => `<p>${esc(n)}</p>`).join("")}</div>
     <h2>Fasa Program</h2>
@@ -83,8 +84,8 @@ function halamanProgram(p, i) {
   <header class="pita-kecil"><span>${dua(i + 1)} · ${esc(p.nama.toUpperCase())}</span><em>SESI LATIHAN</em></header>
   <div class="isi">
     <div class="hari-grid n${p.hari.length}">${kad}</div>
-    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak dikira dalam bilangan set di atas.
-    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang baik.</p>
+    <p class="kecil">Sebelum setiap sesi, lakukan Rutin Memanaskan Badan (halaman 4). Set memanaskan badan dengan beban ringan tidak termasuk dalam bilangan set di atas.
+    <b>s/k</b> = setiap kaki atau sisi. <b>maks</b> = sebanyak mungkin dengan teknik yang betul.</p>
   </div>`);
   return ringkas + sesi;
 }
@@ -94,7 +95,7 @@ function kadSenaman(s) {
     <div class="sen-no">${dua(s.no)}</div>
     <h3>${esc(s.nama)}</h3>
     <div class="en">${esc(s.en)}</div>
-    <div class="cip"><span>🎯 ${esc(s.otot)}</span><span>🏋 ${esc(s.alat)}</span></div>
+    <div class="cip"><span><b>Otot:</b> ${esc(s.otot)}</span><span><b>Alatan:</b> ${esc(s.alat)}</span></div>
     <ol>${s.langkah.map((l) => `<li>${esc(l)}</li>`).join("")}</ol>
     <div class="silap"><b>Elakkan:</b> ${s.silap.map(esc).join("; ")}.</div>
     <div class="var"><span><b>Lebih mudah:</b> ${esc(s.mudah)}</span><span><b>Lebih sukar:</b> ${esc(s.sukar)}</span></div>
@@ -120,19 +121,19 @@ function bab(no, tajuk, ayat, gambar) {
 }
 
 const PILIH = [
-  ["Mahu kurus / turun berat badan", 1],
-  ["Mahu badan sado dan otot besar", 2],
-  ["Baru mula, mahu turun lemak dan naik otot", 3],
-  ["Mahu perut rata dan pinggang kecil", 4],
-  ["Mahu bahu dan belakang lebar (bentuk V)", 5],
-  ["Mahu dada bidang dan lengan besar", 6],
-  ["Mahu punggung dan paha berbentuk", 7],
-  ["Wanita, mahu badan langsing dan tegang", 8],
-  ["Mahu lebih kuat dan tegap", 9],
-  ["Kurus, susah naik berat badan", 10],
-  ["Tiada gim, bersenam di rumah", 11],
-  ["Main sukan, mahu stamina dan kecergasan", 12],
-  ["Tidak pernah bersenam atau berumur 40+", 13],
+  ["Menurunkan berat badan dan lemak", 1],
+  ["Membina badan yang sasa dan berotot", 2],
+  ["Baru bermula; ingin menurunkan lemak dan membina otot", 3],
+  ["Perut yang rata dan pinggang yang ramping", 4],
+  ["Bahu dan belakang yang lebar (bentuk V)", 5],
+  ["Dada yang bidang dan lengan yang besar", 6],
+  ["Punggung dan paha yang berbentuk", 7],
+  ["Badan yang langsing dan tegang (wanita)", 8],
+  ["Menjadi lebih kuat dan tegap", 9],
+  ["Bertubuh kurus dan sukar menambah berat badan", 10],
+  ["Bersenam di rumah tanpa ke gimnasium", 11],
+  ["Stamina dan kecergasan untuk bersukan", 12],
+  ["Tidak pernah bersenam atau berusia 40 tahun ke atas", 13],
 ];
 
 // Halaman hadapan dibina dahulu supaya nombor halaman betul.
@@ -140,7 +141,7 @@ const kulit = foto("bab1.jpg") || foto("kulit.jpg");
 const hKulit = hal("kulit", `
   <div class="atas">
     <div class="logo">Bentuk<em>Badan</em></div>
-    <div class="sub">${PROGRAM.length} PROGRAM UNTUK SETIAP TARGET BENTUK BADAN: TURUN LEMAK, SADO, PERUT RATA, BENTUK V, PUNGGUNG &amp; LAIN-LAIN</div>
+    <div class="sub">${PROGRAM.length} PROGRAM LATIHAN MENGIKUT SASARAN BENTUK BADAN: TURUN LEMAK, BINA OTOT, PERUT RATA, BENTUK V, PUNGGUNG DAN PELBAGAI LAGI</div>
     <div class="tajuk-kulit">BUKU LATIHAN</div>
   </div>
   <div class="gambar" style="${kulit ? `background-image:url('${kulit}')` : ""}"></div>
@@ -148,55 +149,55 @@ const hKulit = hal("kulit", `
 
 const hPilih = hal("teks", `
   <h1>Pilih Program Anda</h1>
-  <p>Buku ini mengandungi ${PROGRAM.length} program latihan lengkap dan ${SENAMAN.length} senaman dengan cara melakukannya. Pilih <b>satu</b> program yang paling hampir dengan matlamat utama anda dan ikutinya sehingga tamat sebelum bertukar.</p>
+  <p>Buku ini mengandungi ${PROGRAM.length} program latihan yang lengkap serta ${SENAMAN.length} senaman berserta cara melakukannya. Pilih <b>satu</b> program yang paling hampir dengan matlamat utama anda, kemudian ikutinya sehingga tamat sebelum beralih kepada program lain.</p>
   <table class="pilih">
-    <thead><tr><th>Matlamat saya…</th><th>Program</th><th>Hari/minggu</th><th>Tahap</th></tr></thead>
+    <thead><tr><th>Matlamat saya</th><th>Program</th><th>Hari seminggu</th><th>Tahap</th></tr></thead>
     <tbody>${PILIH.map(([m, n]) => { const p = PROGRAM[n - 1]; return `<tr><td>${esc(m)}</td><td><b>${dua(n)}</b> ${esc(p.nama)}</td><td>${esc(p.kekerapan.match(/^\d+( hingga \d+)?/)[0].replace(" hingga ", "–"))}</td><td>${esc(p.tahap)}</td></tr>`; }).join("")}</tbody>
   </table>
-  <div class="kotak"><p><b>Tidak pasti?</b> Jika anda baru bermula, pilih program 3 (Rekomposisi Badan) atau 13 (Pemula Mutlak). Selepas 8 hingga 16 minggu, beralih kepada program yang lebih khusus.</p></div>`);
+  <div class="kotak"><p><b>Masih belum pasti?</b> Jika anda baru bermula, pilih program 3 (Rekomposisi Badan) atau program 13 (Pemula Mutlak). Selepas 8 hingga 16 minggu, beralihlah kepada program yang lebih khusus.</p></div>`);
 
 const hAsas = hal("teks", `
   <h1>Asas Latihan</h1>
   <div class="istilah">
-    <div><b>Ulangan (rep)</b>Satu pergerakan lengkap, contohnya turun dan naik sekali dalam squat.</div>
-    <div><b>Set</b>Sekumpulan ulangan tanpa henti. "3 × 10" bermaksud 3 set, setiap set 10 ulangan.</div>
-    <div><b>Rehat</b>Masa berehat antara set. Senaman berat perlukan rehat lebih lama.</div>
-    <div><b>RIR</b><i>Reps in reserve</i>: bilangan ulangan yang masih boleh dibuat di akhir set. Sasarkan 1 hingga 3.</div>
-    <div><b>Julat ulangan</b>"8–10" bermaksud pilih beban yang membolehkan 8 hingga 10 ulangan dengan teknik yang baik.</div>
-    <div><b>Deload</b>Minggu ringan (beban atau set dikurangkan separuh) untuk membiarkan badan pulih.</div>
+    <div><b>Ulangan</b>Satu pergerakan yang lengkap, contohnya turun dan naik sekali dalam senaman cangkung.</div>
+    <div><b>Set</b>Sekumpulan ulangan yang dilakukan tanpa henti. "3 × 10" bermaksud tiga set yang setiap satunya mengandungi sepuluh ulangan.</div>
+    <div><b>Rehat</b>Tempoh berehat antara set. Senaman yang berat memerlukan rehat yang lebih panjang.</div>
+    <div><b>RIR</b>Singkatan <i>reps in reserve</i>, iaitu bilangan ulangan yang masih mampu dibuat pada akhir set. Sasarkan satu hingga tiga.</div>
+    <div><b>Julat ulangan</b>"8–10" bermaksud pilih beban yang membolehkan anda membuat lapan hingga sepuluh ulangan dengan teknik yang betul.</div>
+    <div><b>Minggu ringan</b>Juga dikenali sebagai <i>deload</i>, iaitu minggu yang beban atau bilangan setnya dikurangkan separuh untuk memberi peluang kepada badan pulih.</div>
   </div>
-  <h2>Bebanan progresif</h2>
-  <p>Otot hanya berubah jika diberi cabaran yang semakin meningkat. Catat beban dan ulangan setiap sesi dalam Log Latihan di belakang buku ini. Apabila semua set mencapai had atas julat ulangan, tambah beban sedikit pada sesi berikutnya.</p>
-  <h2>Teknik dahulu, beban kemudian</h2>
-  <p>Mulakan dengan beban yang terasa terlalu ringan untuk 1 hingga 2 minggu pertama sambil belajar teknik daripada Pustaka Senaman. Rakam video diri sendiri dari sisi untuk menyemak postur.</p>
+  <h2>Beban progresif</h2>
+  <p>Otot hanya akan berubah jika diberikan cabaran yang semakin meningkat. Catat beban dan ulangan bagi setiap sesi dalam Log Latihan di bahagian belakang buku ini. Apabila semua set mencapai had atas julat ulangan, tambahkan sedikit beban pada sesi berikutnya.</p>
+  <h2>Utamakan teknik, kemudian beban</h2>
+  <p>Mulakan dengan beban yang terasa terlalu ringan selama satu hingga dua minggu pertama sambil mempelajari teknik daripada Pustaka Senaman. Rakam video diri anda dari sisi untuk menyemak postur.</p>
   <h2>Pemulihan</h2>
-  <p>Otot membesar semasa berehat, bukan semasa bersenam. Tidur 7 hingga 9 jam, makan protein yang cukup (rujuk buku resepi BentukBadan) dan minum air sekurang-kurangnya 2 liter sehari. Sakit otot 1 hingga 2 hari selepas bersenam adalah normal; sakit sendi yang tajam tidak normal, jadi berhenti dan dapatkan nasihat.</p>
-  <h2>Bulan puasa</h2>
-  <p>Kurangkan isipadu kepada 2 set setiap senaman dan bersenam selepas berbuka atau selepas tarawih. Utamakan protein ketika sahur dan berbuka.</p>`);
+  <p>Otot membesar semasa berehat, bukan semasa bersenam. Tidurlah selama tujuh hingga sembilan jam, ambil protein yang mencukupi (rujuk buku resepi BentukBadan) dan minum sekurang-kurangnya dua liter air sehari. Sakit otot selama satu hingga dua hari selepas bersenam adalah perkara biasa. Sebaliknya, sakit sendi yang tajam bukan perkara biasa; hentikan latihan dan dapatkan nasihat.</p>
+  <h2>Bulan Ramadan</h2>
+  <p>Kurangkan isi padu latihan kepada dua set bagi setiap senaman, dan bersenamlah selepas berbuka atau selepas solat tarawih. Utamakan pengambilan protein ketika bersahur dan berbuka.</p>`);
 
 const hPanas = hal("teks", `
-  <h1>Memanaskan &amp; Menyejukkan Badan</h1>
+  <h1>Memanaskan dan Menyejukkan Badan</h1>
   <h2>Rutin memanaskan badan (8 minit)</h2>
   <ol class="rutin">
-    <li><b>2 minit</b> kardio ringan: berjalan laju, basikal statik atau Jumping Jack perlahan.</li>
+    <li><b>2 minit</b> kardio ringan: berjalan pantas, mengayuh basikal statik atau Lompat Bintang secara perlahan.</li>
     <li><b>10 ×</b> putaran bahu ke hadapan dan ke belakang.</li>
     <li><b>10 ×</b> hayunan kaki ke hadapan dan ke sisi (setiap kaki).</li>
-    <li><b>10 ×</b> Squat Badan perlahan dengan julat penuh.</li>
-    <li><b>10 ×</b> Glute Bridge.</li>
-    <li><b>8 ×</b> Tekan Tubi (atau di atas meja).</li>
-    <li><b>2 hingga 3 set ringan</b> bagi senaman pertama: 50% beban × 8, kemudian 75% beban × 4.</li>
+    <li><b>10 ×</b> Cangkung Berat Badan secara perlahan dengan julat pergerakan yang penuh.</li>
+    <li><b>10 ×</b> Jambatan Gluteus.</li>
+    <li><b>8 ×</b> Tekan Tubi (atau dengan tangan di atas meja).</li>
+    <li><b>2 hingga 3 set ringan</b> bagi senaman pertama: 50 peratus beban × 8, kemudian 75 peratus beban × 4.</li>
   </ol>
   <h2>Rutin menyejukkan badan (5 minit)</h2>
   <ol class="rutin">
-    <li><b>30 saat</b> regangan paha hadapan (berdiri, tarik kaki ke punggung), setiap kaki.</li>
-    <li><b>30 saat</b> regangan hamstring (duduk, capai hujung kaki).</li>
+    <li><b>30 saat</b> regangan paha hadapan (berdiri dan tarik kaki ke arah punggung) bagi setiap kaki.</li>
+    <li><b>30 saat</b> regangan hamstring (duduk dan capai hujung jari kaki).</li>
     <li><b>30 saat</b> regangan dada di bingkai pintu.</li>
-    <li><b>30 saat</b> regangan lat (pegang tiang, tolak punggung ke belakang).</li>
-    <li><b>1 minit</b> pernafasan perlahan sambil berbaring: tarik 4 saat, hembus 6 saat.</li>
+    <li><b>30 saat</b> regangan latissimus (pegang tiang dan tolak punggung ke belakang).</li>
+    <li><b>1 minit</b> pernafasan perlahan sambil berbaring: tarik nafas selama empat saat dan hembus selama enam saat.</li>
   </ol>
-  <h2>Langkah harian &amp; kardio</h2>
-  <p>Langkah harian ialah cara paling mudah untuk membakar kalori tambahan tanpa mengganggu pemulihan otot. Gunakan telefon atau jam pintar untuk mengira langkah. Kardio Santai (LISS) membantu pembakaran lemak dan kesihatan jantung; Kardio Selang (HIIT) menjimatkan masa tetapi lebih memenatkan, jadi hadkan kepada 1 hingga 2 sesi seminggu.</p>
-  <div class="kotak"><p><b>Tanda untuk berhenti serta-merta:</b> sakit dada, pening teruk, sesak nafas luar biasa, atau sakit sendi yang tajam. Dapatkan rawatan perubatan.</p></div>`);
+  <h2>Langkah harian dan kardio</h2>
+  <p>Langkah harian merupakan cara termudah untuk membakar kalori tambahan tanpa mengganggu pemulihan otot. Gunakan telefon pintar atau jam pintar untuk mengira langkah. Kardio Santai membantu pembakaran lemak dan menjaga kesihatan jantung, manakala Kardio Selang menjimatkan masa tetapi lebih memenatkan. Oleh itu, hadkan Kardio Selang kepada satu hingga dua sesi seminggu.</p>
+  <div class="kotak"><p><b>Hentikan latihan serta-merta</b> jika anda mengalami sakit dada, pening yang teruk, sesak nafas yang luar biasa atau sakit sendi yang tajam, dan dapatkan rawatan perubatan.</p></div>`);
 
 // Nombor halaman bagi kandungan: kira berdasarkan susunan tetap di bawah.
 const mulaProgram = muka + 2 /* kandungan + bab */ + 1;
@@ -210,37 +211,37 @@ const hKand = hal("teks kand", `
     <ol>${PROGRAM.map((p, i) => `<li><span>${esc(p.nama)}</span><i>${esc(p.kekerapan.split(" (")[0])} · hlm. ${mulaProgram + i * 2}</i></li>`).join("")}</ol></div>
   <div class="kand-bah"><div class="kand-tajuk"><span>02</span>Pustaka Senaman<em>hlm. ${mulaPustaka}</em></div>
     <ol>${KUMPULAN.map(([k, l]) => `<li><span>${esc(l)}</span><i>${SENAMAN.filter((s) => s.k === k).length} senaman</i></li>`).join("")}</ol></div>
-  <div class="kand-bah"><div class="kand-tajuk"><span>03</span>Log &amp; Rekod<em>hlm. ${mulaLog}</em></div>
-    <ol><li><span>Log Latihan</span></li><li><span>Rekod Ukuran Badan</span></li><li><span>Penafian &amp; Kredit Foto</span></li></ol></div>`);
+  <div class="kand-bah"><div class="kand-tajuk"><span>03</span>Log dan Rekod<em>hlm. ${mulaLog}</em></div>
+    <ol><li><span>Log Latihan</span></li><li><span>Rekod Ukuran Badan</span></li><li><span>Penafian dan Kredit Foto</span></li></ol></div>`);
 
-const hBab1 = bab(1, "PROGRAM LATIHAN", `${PROGRAM.length} program mengikut target bentuk badan. Setiap program mengandungi jadual mingguan, panduan pemakanan dan sesi latihan lengkap.`, "01.jpg");
+const hBab1 = bab(1, "PROGRAM LATIHAN", `${PROGRAM.length} program mengikut sasaran bentuk badan. Setiap program dilengkapi jadual mingguan, panduan pemakanan dan sesi latihan yang terperinci.`, "01.jpg");
 const hProg = PROGRAM.map(halamanProgram).join("");
-const hBab2 = bab(2, "PUSTAKA SENAMAN", `${SENAMAN.length} senaman dengan langkah, kesilapan biasa, dan versi lebih mudah atau lebih sukar.`, "04.jpg");
+const hBab2 = bab(2, "PUSTAKA SENAMAN", `${SENAMAN.length} senaman berserta langkah, kesilapan lazim, serta variasi yang lebih mudah dan lebih sukar.`, "04.jpg");
 const hPust = pustakaHal();
-const hBab3 = bab(3, "LOG & REKOD", "Catat setiap sesi. Apa yang diukur akan bertambah baik.", "kulit.jpg");
+const hBab3 = bab(3, "LOG DAN REKOD", "Catat setiap sesi latihan. Perkara yang diukur dapat diperbaik.", "kulit.jpg");
 
 const barisLog = Array.from({ length: 22 }, () => `<tr>${"<td></td>".repeat(7)}</tr>`).join("");
 const hLog = hal("teks log", `
   <h1>Log Latihan</h1>
-  <p class="kecil">Salin halaman ini atau cetak berulang kali. Contoh catatan: <b>60 kg × 10, 10, 9</b>.</p>
+  <p class="kecil">Fotokopi atau cetak halaman ini mengikut keperluan. Contoh catatan: <b>60 kg × 10, 10, 9</b>.</p>
   <table class="kosong-log"><thead><tr><th>Tarikh</th><th>Sesi</th><th>Senaman</th><th>Set 1</th><th>Set 2</th><th>Set 3</th><th>Set 4</th></tr></thead><tbody>${barisLog}</tbody></table>`);
 
-const UKUR = ["Berat badan (kg)", "Lilit pinggang (cm, paras pusat)", "Lilit pinggul (cm)", "Lilit dada (cm)", "Lilit lengan (cm)", "Lilit paha (cm)", "Langkah purata sehari", "Gambar diambil (✓)"];
+const UKUR = ["Berat badan (kg)", "Lilitan pinggang (cm, paras pusat)", "Lilitan pinggul (cm)", "Lilitan dada (cm)", "Lilitan lengan (cm)", "Lilitan paha (cm)", "Purata langkah sehari", "Gambar diambil (✓)"];
 const hUkur = hal("teks log", `
   <h1>Rekod Ukuran Badan</h1>
-  <p>Ukur pada waktu pagi sebelum makan, setiap 4 minggu. Ambil gambar dari hadapan, sisi dan belakang di tempat dan cahaya yang sama. Penimbang sahaja tidak menunjukkan perubahan bentuk badan.</p>
+  <p>Ambil ukuran pada waktu pagi sebelum makan, setiap empat minggu. Ambil gambar dari hadapan, sisi dan belakang di lokasi dan pencahayaan yang sama. Bacaan penimbang sahaja tidak menggambarkan perubahan bentuk badan.</p>
   <table class="kosong-log ukur"><thead><tr><th>Ukuran</th><th>Minggu 0</th><th>Minggu 4</th><th>Minggu 8</th><th>Minggu 12</th><th>Minggu 16</th></tr></thead>
   <tbody>${UKUR.map((u) => `<tr><td>${esc(u)}</td>${"<td></td>".repeat(5)}</tr>`).join("")}</tbody></table>
   <h2>Matlamat saya</h2>
   <div class="garis"></div><div class="garis"></div><div class="garis"></div>`);
 
 const hPenafian = hal("teks", `
-  <h1>Penafian &amp; Kredit</h1>
-  <p>Kandungan buku ini adalah untuk tujuan pendidikan dan bukan pengganti nasihat perubatan atau jurulatih bertauliah. Dapatkan kebenaran doktor sebelum memulakan program senaman, terutamanya jika anda menghidap penyakit jantung, tekanan darah tinggi, kencing manis, masalah sendi atau tulang belakang, sedang hamil, atau baru bersalin.</p>
-  <p>Hasil setiap individu berbeza bergantung pada genetik, pemakanan, tidur, umur dan konsistensi. Tiada jaminan hasil tertentu dalam tempoh tertentu.</p>
-  <p>Gunakan peralatan dengan betul, mulakan dengan beban ringan, dan gunakan penjaga (spotter) atau penyokong keselamatan untuk senaman berat seperti Squat Bar dan Bench Press.</p>
+  <h1>Penafian dan Kredit</h1>
+  <p>Kandungan buku ini bertujuan untuk pendidikan dan tidak menggantikan nasihat perubatan atau bimbingan jurulatih bertauliah. Dapatkan kebenaran doktor sebelum memulakan sebarang program senaman, terutamanya jika anda menghidap penyakit jantung, tekanan darah tinggi, diabetes, masalah sendi atau tulang belakang, sedang hamil atau baru bersalin.</p>
+  <p>Hasil yang diperoleh berbeza antara individu, bergantung pada faktor genetik, pemakanan, tidur, usia dan konsistensi. Tiada jaminan bahawa hasil tertentu akan dicapai dalam tempoh tertentu.</p>
+  <p>Gunakan peralatan dengan betul, mulakan dengan beban yang ringan, dan dapatkan bantuan penjaga (<i>spotter</i>) atau gunakan penyokong keselamatan bagi senaman berat seperti Cangkung Bar dan Tekan Baring.</p>
   <h2>Kredit foto</h2>
-  <p>Foto kulit dan halaman bab daripada Pexels.com, digunakan di bawah Lesen Pexels. Individu dalam foto tidak berkaitan dengan BentukBadan dan tidak menyokong produk ini.</p>`);
+  <p>Foto kulit dan halaman bab diperoleh daripada Pexels.com dan digunakan di bawah Lesen Pexels. Individu dalam foto tidak mempunyai sebarang kaitan dengan BentukBadan dan tidak menyokong produk ini.</p>`);
 
 const html = `<!doctype html>
 <html lang="ms"><head><meta charset="utf-8">
@@ -273,7 +274,7 @@ const html = `<!doctype html>
   .teks h2, .prog h2 { font-family: Kalam, cursive; font-size: 17pt; margin: 5mm 0 1mm; }
   .prog h2 { margin-top: 3.5mm; }
   .kotak { background: var(--kuning); padding: 4mm 6mm; margin-top: 5mm; }
-  .kotak p { margin: 1mm 0; font-size: 9.3pt !important; line-height: 1.5 !important; }
+  .kotak p { margin: .8mm 0; font-size: 8.8pt !important; line-height: 1.45 !important; }
 
   table { width: 100%; border-collapse: collapse; }
   .pilih { margin-top: 4mm; }
@@ -308,7 +309,7 @@ const html = `<!doctype html>
   .plabel { font-size: 8pt; font-weight: 700; letter-spacing: .1em; }
   .pita-prog h1 { font-size: 28pt; line-height: 1.05; margin: 1mm 0 0; text-transform: uppercase; }
   .prog .isi { padding: 6mm 14mm 0; }
-  .prog p { font-size: 10pt; line-height: 1.55; margin: 1mm 0; }
+  .prog p { font-size: 9.4pt; line-height: 1.5; margin: 1mm 0; }
   .tagline { font-family: Kalam, cursive; font-size: 17pt !important; margin: 0 0 3mm !important; }
   .fakta { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2mm; }
   .fakta div { background: var(--krim); padding: 2.5mm 3.5mm; font-size: 8.8pt; line-height: 1.4; }
@@ -321,7 +322,7 @@ const html = `<!doctype html>
   .minggu .kardio { background: #d9efe1; }
   .minggu .rehat { background: #eee; color: #888; }
   .fasa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin-top: 1mm; }
-  .fasa div { border-top: 3px solid var(--hitam); background: var(--krim); padding: 2.5mm 3mm; font-size: 8pt; line-height: 1.4; }
+  .fasa div { border-top: 3px solid var(--hitam); background: var(--krim); padding: 2mm 2.5mm; font-size: 7.6pt; line-height: 1.35; }
   .fasa i { display: block; font-style: normal; font-size: 7pt; font-weight: 700; color: var(--kelabu); text-transform: uppercase; letter-spacing: .05em; }
   .fasa b { display: block; font-family: "Archivo Black"; font-weight: 400; font-size: 10pt; margin: .5mm 0 1mm; }
   .dua { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
@@ -348,9 +349,9 @@ const html = `<!doctype html>
   .cip { display: flex; flex-wrap: wrap; gap: 1mm; margin-bottom: 1.5mm; }
   .cip span { background: var(--krim); font-size: 7.3pt; padding: 1mm 2mm; font-weight: 600; }
   .sen ol { padding-left: 4.5mm; margin: 0 0 2mm; }
-  .sen li { font-size: 7.9pt; line-height: 1.38; margin-bottom: .5mm; }
-  .silap { font-size: 7.6pt; line-height: 1.4; background: #fde8e4; padding: 1.5mm 2mm; margin-bottom: 1.5mm; }
-  .var { display: flex; flex-direction: column; gap: .8mm; font-size: 7.6pt; line-height: 1.35; }
+  .sen li { font-size: 7.6pt; line-height: 1.34; margin-bottom: .4mm; }
+  .silap { font-size: 7.4pt; line-height: 1.4; background: #fde8e4; padding: 1.5mm 2mm; margin-bottom: 1.5mm; }
+  .var { display: flex; flex-direction: column; gap: .6mm; font-size: 7.4pt; line-height: 1.35; }
 
   .kosong-log th { background: var(--hitam); color: #fff; font-size: 8pt; padding: 2mm; text-align: left; }
   .kosong-log td { border: 1px solid #bbb; height: 9.3mm; font-size: 9pt; padding: 0 2mm; }
