@@ -31,6 +31,15 @@ for (const p of PROGRAM) {
   }
 }
 
+// Tambah nama Inggeris (condong) selepas setiap nama senaman dalam teks: "Cangkung Bar (_Barbell Back Squat_)".
+const reNama = new RegExp("(?<![\\p{L}_])(" + [...pustaka.keys()].sort((a, b) => b.length - a.length)
+  .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\p{L}_])(?! \\(_)", "gu");
+// Nama Inggeris hanya pada sebutan pertama dalam setiap blok teks supaya tidak berulang.
+const sekali = (f) => (t) => { const ada = new Set(); return String(t).replace(reNama, (n) => (ada.has(n) ? n : (ada.add(n), f(n)))); };
+const denganEn = sekali((n) => `${n} (_${pustaka.get(n).en}_)`);
+
+const denganEnHtml = sekali((n) => `${n} (<i>${esc(pustaka.get(n).en)}</i>)`);
+
 let muka = 0;
 const kaki = () => `<footer class="kaki"><span class="logo">Bentuk<em>Badan</em></span><span>${++muka}</span></footer>`;
 const hal = (kelas, isi, tanpaKaki = false) => { const k = tanpaKaki ? (++muka, "") : kaki(); return `<section class="hal ${kelas}">${isi}${k}</section>`; };
@@ -62,12 +71,12 @@ function halamanProgram(p, i) {
     <div class="minggu">${p.jadual.map((j, d) => `<div class="${/^Rehat/.test(j) ? "rehat" : /Kardio|Berjalan/.test(j) ? "kardio" : "latih"}"><i>${HARI[d]}</i><span>${esc(j)}</span></div>`).join("")}</div>
     <p class="kecil">Hari latihan boleh dianjakkan mengikut kesesuaian, asalkan terdapat sekurang-kurangnya satu hari rehat antara dua sesi yang melatih otot yang sama.</p>
     <div class="dua">
-      <div><h2>Pemakanan</h2><p>${esc(p.pemakanan)}</p></div>
-      <div><h2>Kardio dan Langkah Harian</h2><p>${esc(p.kardio)}</p></div>
+      <div><h2>Pemakanan</h2><p>${esc(denganEn(p.pemakanan))}</p></div>
+      <div><h2>Kardio dan Langkah Harian</h2><p>${esc(denganEn(p.kardio))}</p></div>
     </div>
     <h2>Cara Meningkatkan Prestasi</h2>
-    <p>${esc(p.progresi)}</p>
-    <div class="kotak">${p.nota.map((n) => `<p>${esc(n)}</p>`).join("")}</div>
+    <p>${esc(denganEn(p.progresi))}</p>
+    <div class="kotak">${p.nota.map((n) => `<p>${esc(denganEn(n))}</p>`).join("")}</div>
     <h2>Fasa Program</h2>
     <div class="fasa">${fasa(p.minggu).map(([m, t, d]) => `<div><i>${esc(m)}</i><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join("")}</div>
   </div>`);
@@ -77,7 +86,7 @@ function halamanProgram(p, i) {
       <div class="hari-tajuk"><b>${esc(h.tajuk)}</b><span>${esc(h.fokus)}</span></div>
       <table>
         <thead><tr><th>Senaman</th><th>Set</th><th>Ulangan</th><th>Rehat</th></tr></thead>
-        <tbody>${h.senaman.map(([n, set, ul, re]) => `<tr><td>${esc(n)}<small>Rujuk no. ${pustaka.get(n).no}</small></td><td>${set}</td><td>${esc(ul)}</td><td>${esc(re)}</td></tr>`).join("")}</tbody>
+        <tbody>${h.senaman.map(([n, set, ul, re]) => `<tr><td>${esc(n)}<em class="en-jad">${esc(pustaka.get(n).en)}</em><small>Rujuk no. ${pustaka.get(n).no}</small></td><td>${set}</td><td>${esc(ul)}</td><td>${esc(re)}</td></tr>`).join("")}</tbody>
       </table>
     </div>`).join("");
   const sesi = hal("prog", `
@@ -98,7 +107,7 @@ function kadSenaman(s) {
     <div class="cip"><span><b>Otot:</b> ${esc(s.otot)}</span><span><b>Alatan:</b> ${esc(s.alat)}</span></div>
     <ol>${s.langkah.map((l) => `<li>${esc(l)}</li>`).join("")}</ol>
     <div class="silap"><b>Elakkan:</b> ${s.silap.map(esc).join("; ")}.</div>
-    <div class="var"><span><b>Lebih mudah:</b> ${esc(s.mudah)}</span><span><b>Lebih sukar:</b> ${esc(s.sukar)}</span></div>
+    <div class="var"><span><b>Lebih mudah:</b> ${esc(denganEn(s.mudah))}</span><span><b>Lebih sukar:</b> ${esc(denganEn(s.sukar))}</span></div>
   </article>`;
 }
 
@@ -175,7 +184,7 @@ const hAsas = hal("teks", `
   <h2>Bulan Ramadan</h2>
   <p>Kurangkan isi padu latihan kepada dua set bagi setiap senaman, dan bersenamlah selepas berbuka atau selepas solat tarawih. Utamakan pengambilan protein ketika bersahur dan berbuka.</p>`);
 
-const hPanas = hal("teks", `
+const hPanas = hal("teks", denganEnHtml(`
   <h1>Memanaskan dan Menyejukkan Badan</h1>
   <h2>Rutin memanaskan badan (8 minit)</h2>
   <ol class="rutin">
@@ -184,7 +193,7 @@ const hPanas = hal("teks", `
     <li><b>10 ×</b> hayunan kaki ke hadapan dan ke sisi (setiap kaki).</li>
     <li><b>10 ×</b> Cangkung Berat Badan secara perlahan dengan julat pergerakan yang penuh.</li>
     <li><b>10 ×</b> Jambatan Gluteus.</li>
-    <li><b>8 ×</b> Tekan Tubi (atau dengan tangan di atas meja).</li>
+    <li><b>8 ×</b> Tekan Tubi; boleh dilakukan dengan tangan di atas meja.</li>
     <li><b>2 hingga 3 set ringan</b> bagi senaman pertama: 50 peratus beban × 8, kemudian 75 peratus beban × 4.</li>
   </ol>
   <h2>Rutin menyejukkan badan (5 minit)</h2>
@@ -197,7 +206,7 @@ const hPanas = hal("teks", `
   </ol>
   <h2>Langkah harian dan kardio</h2>
   <p>Langkah harian merupakan cara termudah untuk membakar kalori tambahan tanpa mengganggu pemulihan otot. Gunakan telefon pintar atau jam pintar untuk mengira langkah. Kardio Santai membantu pembakaran lemak dan menjaga kesihatan jantung, manakala Kardio Selang menjimatkan masa tetapi lebih memenatkan. Oleh itu, hadkan Kardio Selang kepada satu hingga dua sesi seminggu.</p>
-  <div class="kotak"><p><b>Hentikan latihan serta-merta</b> jika anda mengalami sakit dada, pening yang teruk, sesak nafas yang luar biasa atau sakit sendi yang tajam, dan dapatkan rawatan perubatan.</p></div>`);
+  <div class="kotak"><p><b>Hentikan latihan serta-merta</b> jika anda mengalami sakit dada, pening yang teruk, sesak nafas yang luar biasa atau sakit sendi yang tajam, dan dapatkan rawatan perubatan.</p></div>`));
 
 // Nombor halaman bagi kandungan: kira berdasarkan susunan tetap di bawah.
 const mulaProgram = muka + 2 /* kandungan + bab */ + 1;
@@ -235,13 +244,13 @@ const hUkur = hal("teks log", `
   <h2>Matlamat saya</h2>
   <div class="garis"></div><div class="garis"></div><div class="garis"></div>`);
 
-const hPenafian = hal("teks", `
+const hPenafian = hal("teks", denganEnHtml(`
   <h1>Penafian dan Kredit</h1>
   <p>Kandungan buku ini bertujuan untuk pendidikan dan tidak menggantikan nasihat perubatan atau bimbingan jurulatih bertauliah. Dapatkan kebenaran doktor sebelum memulakan sebarang program senaman, terutamanya jika anda menghidap penyakit jantung, tekanan darah tinggi, diabetes, masalah sendi atau tulang belakang, sedang hamil atau baru bersalin.</p>
   <p>Hasil yang diperoleh berbeza antara individu, bergantung pada faktor genetik, pemakanan, tidur, usia dan konsistensi. Tiada jaminan bahawa hasil tertentu akan dicapai dalam tempoh tertentu.</p>
   <p>Gunakan peralatan dengan betul, mulakan dengan beban yang ringan, dan dapatkan bantuan penjaga (<i>spotter</i>) atau gunakan penyokong keselamatan bagi senaman berat seperti Cangkung Bar dan Tekan Baring.</p>
   <h2>Kredit foto</h2>
-  <p>Foto kulit dan halaman bab diperoleh daripada Pexels.com dan digunakan di bawah Lesen Pexels. Individu dalam foto tidak mempunyai sebarang kaitan dengan BentukBadan dan tidak menyokong produk ini.</p>`);
+  <p>Foto kulit dan halaman bab diperoleh daripada Pexels.com dan digunakan di bawah Lesen Pexels. Individu dalam foto tidak mempunyai sebarang kaitan dengan BentukBadan dan tidak menyokong produk ini.</p>`));
 
 const html = `<!doctype html>
 <html lang="ms"><head><meta charset="utf-8">
@@ -338,6 +347,7 @@ const html = `<!doctype html>
   .hari-tajuk span { font-size: 7.8pt; opacity: .85; }
   .hari th { font-size: 7pt; text-transform: uppercase; letter-spacing: .05em; text-align: left; padding: 1.8mm 2.5mm; background: var(--krim); }
   .hari td { font-size: 8.6pt; padding: 1.9mm 2.5mm; border-top: 1px solid #e6e6e6; vertical-align: top; font-weight: 600; }
+  .hari td .en-jad { display: block; font-size: 7pt; font-weight: 500; font-style: italic; color: #333; }
   .hari td small { display: block; font-size: 6.5pt; color: var(--kelabu); font-weight: 500; }
   .hari td:nth-child(n+2), .hari th:nth-child(n+2) { text-align: center; white-space: nowrap; }
 

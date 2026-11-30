@@ -165,10 +165,10 @@ export const SENAMAN = [
   { k: "badan", nama: "Lompat Bintang", en: "Jumping Jack", otot: "Kardio, betis", alat: "Tiada",
     langkah: ["Berdiri dengan kaki rapat dan tangan di sisi badan.", "Lompat sambil membuka kaki dan mengangkat tangan ke atas kepala.", "Lompat semula ke posisi asal."],
     silap: ["mendarat dengan tumit", "tangan diangkat separuh jalan"], mudah: "Melangkah ke sisi tanpa melompat", sukar: "Lebih pantas" },
-  { k: "badan", nama: "Kardio Selang", en: "High-Intensity Interval Training (HIIT)", otot: "Jantung, paru-paru", alat: "Basikal statik, mesin dayung atau larian",
+  { k: "badan", nama: "Kardio Selang", en: "HIIT, High-Intensity Interval Training", otot: "Jantung, paru-paru", alat: "Basikal statik, mesin dayung atau larian",
     langkah: ["Panaskan badan selama lima minit pada kadar yang mudah.", "Lakukan selang kuat (contohnya 30 saat pada kadar hampir maksimum), diikuti selang perlahan (contohnya 90 saat).", "Sejukkan badan selama lima minit selepas sesi tamat."],
     silap: ["selang kuat dilakukan terlalu perlahan", "dilakukan lebih daripada dua kali seminggu"], mudah: "Selang kuat 20 saat", sukar: "Selang kuat 40 saat dan rehat 80 saat" },
-  { k: "badan", nama: "Kardio Santai", en: "Low-Intensity Steady State (LISS)", otot: "Jantung, pembakaran lemak", alat: "Berjalan pantas, berbasikal atau berenang",
+  { k: "badan", nama: "Kardio Santai", en: "LISS, Low-Intensity Steady State", otot: "Jantung, pembakaran lemak", alat: "Berjalan pantas, berbasikal atau berenang",
     langkah: ["Pilih aktiviti yang membolehkan anda bercakap tetapi tidak menyanyi.", "Kekalkan kadar yang sederhana selama 30 hingga 45 minit.", "Lakukan pada hari rehat atau selepas latihan bebanan."],
     silap: ["terlalu pantas sehingga tidak dapat bercakap", "menggantikan latihan bebanan sepenuhnya"], mudah: "20 minit", sukar: "Berjalan mendaki bukit atau di atas _treadmill_ yang dicondongkan" },
 ];
