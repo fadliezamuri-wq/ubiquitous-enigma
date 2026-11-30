@@ -13,17 +13,17 @@ export const PROGRAM = [
     pemakanan: "Kurangkan pengambilan sebanyak 300 hingga 500 kcal sehari di bawah keperluan tenaga harian anda, dan ambil protein sebanyak 1.8 hingga 2.2 g bagi setiap kilogram berat badan. Sasarkan penurunan 0.5 hingga 1 peratus berat badan seminggu.",
     kardio: "Capai 8,000 hingga 10,000 langkah sehari, ditambah dua sesi Kardio Santai selama 30 hingga 45 minit.",
     progresi: "Apabila semua set mencapai had atas julat ulangan, tambahkan 2.5 kg (bahagian bawah badan) atau 1 hingga 2 kg (bahagian atas badan) pada sesi berikutnya. Kekalkan beban walaupun berat badan menurun kerana inilah yang memelihara otot.",
-    nota: ["Latihan bebanan memberikan isyarat kepada badan supaya mengekalkan otot ketika anda mengurangkan kalori.", "Senaman penamat di hujung sesi adalah pilihan. Langkau sahaja jika anda terlalu letih."],
+    nota: ["Latihan bebanan memberikan isyarat kepada badan supaya mengekalkan otot ketika anda mengurangkan kalori.", "Senaman terakhir bagi setiap hari (Hayunan _Kettlebell_, Pendaki Gunung dan _Burpee_) ialah senaman penamat. Senaman ini boleh dilangkau jika anda terlalu letih."],
     hari: [
       { tajuk: "Hari A", fokus: "Seluruh badan", senaman: [
         ["Cangkung Goblet", 3, "10–12", "90 s"], ["Tekan Tubi", 3, "8–15", "60 s"], ["Dayung Dumbel Sebelah Tangan", 3, "10–12 s/k", "60 s"],
-        ["Angkat Mati Romania", 3, "10–12", "90 s"], ["Papan Hadapan", 3, "30–45 s", "45 s"], ["Hayunan Kettlebell", 5, "15", "30 s"]] },
+        ["Angkat Mati Romania", 3, "10–12", "90 s"], ["Papan Hadapan", 3, "30–45 s", "45 s"], ["Hayunan _Kettlebell_", 5, "15", "30 s"]] },
       { tajuk: "Hari B", fokus: "Seluruh badan", senaman: [
         ["Tekan Kaki", 3, "12–15", "90 s"], ["Tekan Dumbel Condong", 3, "10–12", "75 s"], ["Tarik Turun Lat", 3, "10–12", "75 s"],
         ["Terjahan Berjalan", 3, "10 s/k", "75 s"], ["Lunjur Silang Terlentang", 3, "8 s/k", "45 s"], ["Pendaki Gunung", 6, "20 s", "40 s"]] },
       { tajuk: "Hari C", fokus: "Seluruh badan", senaman: [
         ["Cangkung Bar", 3, "8–10", "2 min"], ["Tekan Atas Kepala", 3, "8–10", "90 s"], ["Dayung Kabel Duduk", 3, "10–12", "75 s"],
-        ["Tujahan Pinggul", 3, "10–12", "90 s"], ["Papan Sisi", 3, "30 s s/k", "30 s"], ["Burpee", 5, "8–10", "45 s"]] },
+        ["Tujahan Pinggul", 3, "10–12", "90 s"], ["Papan Sisi", 3, "30 s s/k", "30 s"], ["_Burpee_", 5, "8–10", "45 s"]] },
     ],
   },
   {
@@ -86,7 +86,7 @@ export const PROGRAM = [
         ["Angkat Mati Romania", 3, "10–12", "90 s"], ["Jinjing Petani", 3, "30 m", "60 s"]] },
       { tajuk: "Hari B", fokus: "Seluruh badan", senaman: [
         ["Tekan Kaki", 3, "12–15", "90 s"], ["Tarik Turun Lat", 3, "10–12", "75 s"], ["Tekan Dumbel Condong", 3, "10–12", "75 s"],
-        ["Tujahan Pinggul", 3, "10–12", "90 s"], ["Hayunan Kettlebell", 4, "15", "45 s"]] },
+        ["Tujahan Pinggul", 3, "10–12", "90 s"], ["Hayunan _Kettlebell_", 4, "15", "45 s"]] },
       { tajuk: "Hari C", fokus: "Seluruh badan", senaman: [
         ["Cangkung Bar", 3, "8–10", "2 min"], ["Dayung Kabel Duduk", 3, "10–12", "75 s"], ["Tekan Atas Kepala", 3, "8–10", "90 s"],
         ["Terjahan Berjalan", 3, "10 s/k", "75 s"], ["Pendaki Gunung", 5, "20 s", "40 s"]] },
@@ -248,7 +248,7 @@ export const PROGRAM = [
         ["Tekan Tubi", 4, "maks", "90 s"], ["Dayung Songsang", 4, "8–12", "90 s"], ["Tekan Tubi Pinggul Tinggi", 3, "6–10", "90 s"],
         ["Angkat Meniarap", 3, "12", "45 s"], ["Lunjur Silang Terlentang", 3, "8 s/k", "45 s"]] },
       { tajuk: "Litar", fokus: "40 s bersenam, 20 s rehat; 4 pusingan", senaman: [
-        ["Burpee", 1, "40 s", "20 s"], ["Cangkung Berat Badan", 1, "40 s", "20 s"], ["Pendaki Gunung", 1, "40 s", "20 s"],
+        ["_Burpee_", 1, "40 s", "20 s"], ["Cangkung Berat Badan", 1, "40 s", "20 s"], ["Pendaki Gunung", 1, "40 s", "20 s"],
         ["Tekan Tubi", 1, "40 s", "20 s"], ["Lompat Bintang", 1, "40 s", "90 s"]] },
     ],
   },
@@ -270,9 +270,9 @@ export const PROGRAM = [
         ["Kardio Selang", 8, "30 s pantas", "90 s perlahan"]] },
       { tajuk: "Kekuatan B", fokus: "Bongkok pinggul dan tolakan", senaman: [
         ["Angkat Mati", 3, "5", "3 min"], ["Tekan Baring", 4, "6", "2 min"], ["Dayung Dumbel Sebelah Tangan", 3, "10 s/k", "75 s"],
-        ["Hayunan Kettlebell", 4, "15", "60 s"]] },
+        ["Hayunan _Kettlebell_", 4, "15", "60 s"]] },
       { tajuk: "Litar", fokus: "5 pusingan; rehat 90 s antara pusingan", senaman: [
-        ["Burpee", 1, "10", "–"], ["Hayunan Kettlebell", 1, "15", "–"], ["Pendaki Gunung", 1, "20 s/k", "–"],
+        ["_Burpee_", 1, "10", "–"], ["Hayunan _Kettlebell_", 1, "15", "–"], ["Pendaki Gunung", 1, "20 s/k", "–"],
         ["Langkah Naik Bangku", 1, "10 s/k", "–"], ["Jinjing Petani", 1, "30 m", "90 s"]] },
     ],
   },
