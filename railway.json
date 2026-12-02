@@ -1,0 +1,11 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "buildCommand": "echo 'Laman BentukBadan tidak memerlukan langkah binaan'"
+  },
+  "deploy": {
+    "startCommand": "npm run fitness",
+    "healthcheckPath": "/api/ebook/config",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

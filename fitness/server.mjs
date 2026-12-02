@@ -29,6 +29,7 @@ export function loadConfig(env = process.env) {
     port,
     baseUrl: (env.BASE_URL || `http://localhost:${port}`).replace(/\/+$/, ""),
     dataDir: env.DATA_DIR || path.join(HERE, "data"),
+    lamanUtamaEbook: env.LAMAN_UTAMA === "ebook", // "/" terus ke laman jualan ebook
     sessionSecret,
     priceCents: Math.round(Number(env.PRICE_RM || 49) * 100),
     refundDays: Number(env.REFUND_DAYS ?? 14),
@@ -43,9 +44,9 @@ export function loadConfig(env = process.env) {
     mail: { apiKey: env.RESEND_API_KEY, from: env.MAIL_FROM, base: env.RESEND_BASE || "https://api.resend.com" },
     ebook: {
       pakej: senaraiPakej(env),
-      bank: { nama: env.BANK_NAMA || "Maybank", akaun: env.BANK_NO_AKAUN || "165125151114", pemilik: env.BANK_NAMA_PEMILIK || "" },
+      bank: { nama: env.BANK_NAMA || "Maybank", akaun: env.BANK_NO_AKAUN || "165125151114", pemilik: env.BANK_NAMA_PEMILIK ?? "FADLIE BIN ZAMURI" },
       lampir: env.EBOOK_LAMPIR !== "0", // lampirkan PDF dalam e-mel (selain pautan muat turun)
-      whatsapp: String(env.WHATSAPP_NO || "").replace(/\D/g, ""),
+      whatsapp: String(env.WHATSAPP_NO ?? "60128468912").replace(/\D/g, "").replace(/^0/, "60"),
       dir: env.EBOOK_DIR || path.join(HERE, "buku", "keluaran"),
     },
     adminEmails: String(env.ADMIN_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
@@ -306,6 +307,7 @@ export function createApp(cfg, { fetchImpl = fetch } = {}) {
 
     /* ---------- Jualan ebook (tanpa akaun) ---------- */
     "GET /ebook": (req, res, url) => serveStatic(req, res, new URL("/ebook.html", url)),
+    "GET /": (req, res, url) => serveStatic(req, res, new URL(cfg.lamanUtamaEbook ? "/ebook.html" : "/index.html", url)),
 
     "GET /api/ebook/config": (req, res) => json(res, 200, {
       pakej: Object.values(EB.pakej).map((p) => ({ id: p.id, nama: p.nama, harga: p.sen / 100, buku: p.buku })),
