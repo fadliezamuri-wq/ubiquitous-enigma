@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { createStore } from "./lib/store.mjs";
 import { createToyyibPay } from "./lib/toyyibpay.mjs";
 import { createMailer, resetEmail, welcomeEmail } from "./lib/mail.mjs";
+import { FAIL, senaraiPakej, emelEbook, emelPesananDiterima, emelAdminPesananBaru } from "./lib/ebook.mjs";
 import { RECIPES, publicRecipe } from "./content/recipes.mjs";
 import { MODULES, publicModule } from "./content/modules.mjs";
 
@@ -40,6 +41,13 @@ export function loadConfig(env = process.env) {
     } : null,
     demoMode: env.DEMO_MODE === "1",
     mail: { apiKey: env.RESEND_API_KEY, from: env.MAIL_FROM, base: env.RESEND_BASE || "https://api.resend.com" },
+    ebook: {
+      pakej: senaraiPakej(env),
+      bank: { nama: env.BANK_NAMA || "Maybank", akaun: env.BANK_NO_AKAUN || "165125151114", pemilik: env.BANK_NAMA_PEMILIK || "" },
+      lampir: env.EBOOK_LAMPIR !== "0", // lampirkan PDF dalam e-mel (selain pautan muat turun)
+      whatsapp: String(env.WHATSAPP_NO || "").replace(/\D/g, ""),
+      dir: env.EBOOK_DIR || path.join(HERE, "buku", "keluaran"),
+    },
     adminEmails: String(env.ADMIN_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
   };
   if (cfg.toyyib && cfg.demoMode) cfg.demoMode = false; // gateway sebenar sentiasa diutamakan
@@ -103,7 +111,7 @@ function rateLimiter(limit, windowMs) {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const STATIC_TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
+const STATIC_TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon" };
 
 /* ---------- app ---------- */
 export function createApp(cfg, { fetchImpl = fetch } = {}) {
@@ -114,6 +122,8 @@ export function createApp(cfg, { fetchImpl = fetch } = {}) {
   const loginLimit = rateLimiter(10, 15 * 60 * 1000);
   const registerLimit = rateLimiter(10, 60 * 60 * 1000);
   const forgotLimit = rateLimiter(5, 60 * 60 * 1000);
+  const ebookLimit = rateLimiter(10, 60 * 60 * 1000);
+  const EB = cfg.ebook;
 
   function sign(v) { return crypto.createHmac("sha256", cfg.sessionSecret).update(v).digest("base64url"); }
   // `sv` (versi sesi) dinaikkan bila kata laluan ditukar, jadi semua sesi lama terbatal.
@@ -158,6 +168,53 @@ export function createApp(cfg, { fetchImpl = fetch } = {}) {
       if (user) sendMail(user.email, welcomeEmail({ name: user.name, link: `${cfg.baseUrl}/#panduan` }));
     }
     return paid;
+  }
+
+  /* ---------- Ebook ---------- */
+  const TOKEN_HARI = 30, HAD_MUAT_TURUN = 30;
+  const ebookView = ({ tokenHash, ...o }) => ({ ...o, pakejNama: EB.pakej[o.pakej]?.nama || o.pakej });
+
+  // Jana pautan muat turun baharu (pautan lama terbatal) dan hantar ebook ke e-mel pembeli.
+  async function kirimEbook(order) {
+    const pakej = EB.pakej[order.pakej];
+    const token = crypto.randomBytes(24).toString("base64url");
+    store.updateEbook(order, { tokenHash: sha256(token), tokenExp: Date.now() + TOKEN_HARI * 864e5, muatTurun: 0 });
+    const pautan = pakej.buku.map((b) => `${cfg.baseUrl}/muat-turun/${token}/${b}`);
+    let emailed = false, error = null;
+    try {
+      emailed = await mailer.send({ to: order.emel, ...emelEbook({ nama: order.nama, idPesanan: order.id, pakej, pautan, lampir: EB.lampir, dir: EB.dir }) });
+      if (!emailed) error = "E-mel belum disambung (RESEND_API_KEY). Hantar pautan secara manual.";
+    } catch (e) {
+      console.error("[e-mel ebook gagal]", e.message);
+      error = e.message.slice(0, 200);
+    }
+    store.updateEbook(order, emailed ? { emailedAt: new Date().toISOString(), emailError: null } : { emailError: error });
+    return { emailed, error, pautan };
+  }
+
+  // Sahkan bayaran FPX terus dengan ToyyibPay (parameter callback tidak dipercayai).
+  async function verifyEbook(order) {
+    if (!order) return false;
+    if (order.status === "paid") return true;
+    if (order.status !== "pending" || !pay || !order.billCode) return false;
+    const paid = await pay.isBillPaid(order.billCode, { orderId: order.id, amountCents: order.sen });
+    if (paid && order.status === "pending") { // semak semula: callback dan pautan kembali mungkin tiba serentak
+      store.updateEbook(order, { status: "paid", paidAt: new Date().toISOString() });
+      await kirimEbook(order);
+    }
+    return paid;
+  }
+
+  function hantarFail(res, order, buku) {
+    const f = FAIL[buku];
+    const file = path.join(EB.dir, f.fail);
+    fs.stat(file, (err, st) => {
+      if (err) return json(res, 404, { error: "Fail belum tersedia. Sila hubungi kami." });
+      store.updateEbook(order, { muatTurun: (order.muatTurun || 0) + 1 });
+      res.writeHead(200, { "content-type": "application/pdf", "content-length": st.size, "cache-control": "private, no-store",
+        "content-disposition": `attachment; filename="${f.fail}"` });
+      fs.createReadStream(file).pipe(res);
+    });
   }
 
   function requireAdmin(req, res) {
@@ -247,6 +304,87 @@ export function createApp(cfg, { fetchImpl = fetch } = {}) {
       json(res, 200, { user: userView(user) }, { "set-cookie": sessionCookie(user) });
     },
 
+    /* ---------- Jualan ebook (tanpa akaun) ---------- */
+    "GET /ebook": (req, res, url) => serveStatic(req, res, new URL("/ebook.html", url)),
+
+    "GET /api/ebook/config": (req, res) => json(res, 200, {
+      pakej: Object.values(EB.pakej).map((p) => ({ id: p.id, nama: p.nama, harga: p.sen / 100, buku: p.buku })),
+      bank: EB.bank, fpx: !!pay, whatsapp: EB.whatsapp,
+    }),
+
+    "POST /api/ebook/pesan": async (req, res) => {
+      const b = await readJson(req);
+      if (!ebookLimit(clientIp(req))) return json(res, 429, { error: "Terlalu banyak pesanan. Cuba lagi dalam sejam." });
+      const nama = String(b.nama || "").trim().slice(0, 80);
+      const emel = String(b.emel || "").trim().toLowerCase();
+      const telefon = String(b.telefon || "").replace(/[^\d+]/g, "");
+      const pakej = EB.pakej[b.pakej];
+      const kaedah = b.kaedah === "fpx" ? "fpx" : b.kaedah === "bank" ? "bank" : null;
+      if (nama.length < 2) return json(res, 400, { error: "Sila isi nama penuh." });
+      if (!EMAIL_RE.test(emel) || emel.length > 200) return json(res, 400, { error: "Alamat e-mel tidak sah. Ebook akan dihantar ke e-mel ini." });
+      if (!/^\+?\d{9,15}$/.test(telefon)) return json(res, 400, { error: "Nombor telefon tidak sah (contoh 0123456789)." });
+      if (!pakej) return json(res, 400, { error: "Sila pilih pakej." });
+      if (!kaedah) return json(res, 400, { error: "Sila pilih kaedah bayaran." });
+
+      if (kaedah === "fpx") {
+        if (!pay) return json(res, 503, { error: "Bayaran FPX belum tersedia. Sila guna pindahan bank." });
+        const order = store.addEbook({ nama, emel, telefon, pakej: pakej.id, sen: pakej.sen, kaedah, status: "pending" });
+        let billCode;
+        try {
+          billCode = await pay.createBill({
+            orderId: order.id, amountCents: pakej.sen, name: nama, email: emel, phone: telefon,
+            billName: "Ebook BentukBadan", description: pakej.nama,
+            contentEmail: "Terima kasih! Ebook anda akan dihantar ke e-mel ini oleh BentukBadan dalam beberapa minit.",
+            returnUrl: `${cfg.baseUrl}/ebook/kembali`, callbackUrl: `${cfg.baseUrl}/api/ebook/toyyibpay`,
+          });
+        } catch (e) {
+          console.error(e);
+          store.updateEbook(order, { status: "gagal" });
+          return json(res, 502, { error: "Gateway bayaran tidak dapat dihubungi. Cuba lagi sebentar atau guna pindahan bank." });
+        }
+        store.updateEbook(order, { billCode });
+        return json(res, 200, { id: order.id, url: pay.paymentUrl(billCode) });
+      }
+
+      // Pindahan bank: pembeli isi butiran pembayaran; pemilik semak akaun bank, kemudian sahkan di /admin.
+      const p = b.pembayar || {};
+      const pembayar = {
+        nama: String(p.nama || "").trim().slice(0, 80),
+        bank: String(p.bank || "").trim().slice(0, 60),
+        rujukan: String(p.rujukan || "").trim().slice(0, 60),
+        masa: String(p.masa || "").trim().slice(0, 40),
+        nota: String(p.nota || "").trim().slice(0, 200),
+      };
+      if (pembayar.nama.length < 2) return json(res, 400, { error: "Sila isi nama pemilik akaun yang membuat bayaran." });
+      if (pembayar.bank.length < 2) return json(res, 400, { error: "Sila pilih bank yang digunakan untuk membayar." });
+      if (pembayar.rujukan.length < 3) return json(res, 400, { error: "Sila isi nombor rujukan transaksi daripada resit bank." });
+      if (!pembayar.masa) return json(res, 400, { error: "Sila isi tarikh dan masa bayaran." });
+      const order = store.addEbook({ nama, emel, telefon, pakej: pakej.id, sen: pakej.sen, kaedah, status: "semakan", pembayar });
+      sendMail(emel, emelPesananDiterima({ nama, idPesanan: order.id, pakej }));
+      for (const a of cfg.adminEmails) sendMail(a, emelAdminPesananBaru({ o: order, pakej, pautanAdmin: `${cfg.baseUrl}/admin` }));
+      json(res, 201, { id: order.id, status: order.status });
+    },
+
+    "GET /api/ebook/status": (req, res, url) => {
+      const o = store.ebookById(String(url.searchParams.get("id") || ""));
+      if (!o) return json(res, 404, { error: "Pesanan tidak dijumpai." });
+      json(res, 200, { id: o.id, status: o.status, emel: o.emel.replace(/^(.).*(@.*)$/, "$1***$2") });
+    },
+
+    "POST /api/ebook/toyyibpay": async (req, res) => {
+      const form = new URLSearchParams(await readBody(req));
+      try { await verifyEbook(store.ebookByBillCode(form.get("billcode") || "")); } catch (e) { console.error(e); }
+      res.writeHead(200, { "content-type": "text/plain" }); res.end("OK");
+    },
+
+    "GET /ebook/kembali": async (req, res, url) => {
+      const order = store.ebookByBillCode(url.searchParams.get("billcode") || "");
+      let paid = false;
+      try { paid = await verifyEbook(order); } catch (e) { console.error(e); }
+      const id = order ? `&id=${encodeURIComponent(order.id)}` : "";
+      redirect(res, `/ebook?status=${paid ? "berjaya" : url.searchParams.get("status_id") === "2" ? "menunggu" : "gagal"}${id}#pesan`);
+    },
+
     /* ---------- Admin (akaun dalam ADMIN_EMAILS) ---------- */
     "GET /admin": (req, res, url) => serveStatic(req, res, new URL("/admin.html", url)),
 
@@ -263,6 +401,13 @@ export function createApp(cfg, { fetchImpl = fetch } = {}) {
         },
         payment: pay ? "toyyibpay" : cfg.demoMode ? "demo" : "none",
         mail: mailer.enabled,
+        ebook: store.allEbook().map(ebookView).reverse(),
+        ebookStats: {
+          jualanRm: store.allEbook().filter((o) => o.status === "paid").reduce((t, o) => t + o.sen, 0) / 100,
+          semakan: store.allEbook().filter((o) => o.status === "semakan").length,
+          gagalEmel: store.allEbook().filter((o) => o.status === "paid" && !o.emailedAt).length,
+        },
+        bank: EB.bank,
         users: users.map(adminUserView).reverse(),
         orders: orders.map((o) => ({ ...o, email: store.userById(o.userId)?.email || "" })).reverse(),
       });
@@ -340,6 +485,38 @@ export function createApp(cfg, { fetchImpl = fetch } = {}) {
   };
 
   const paramRoutes = [
+    // Pautan muat turun ebook dalam e-mel pembeli.
+    ["GET", /^\/muat-turun\/([\w-]{20,64})\/(resepi|latihan)$/, async (req, res, [token, buku]) => {
+      const order = store.ebookByTokenHash(sha256(token));
+      const halaman = (tajuk, isi) => { res.writeHead(410, { "content-type": "text/html; charset=utf-8" });
+        res.end(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${tajuk}</title><body style="font-family:sans-serif;max-width:480px;margin:60px auto;padding:0 16px"><h1>${tajuk}</h1><p>${isi}</p><p><a href="/ebook">Kembali ke BentukBadan</a></p>`); };
+      if (!order || order.status !== "paid" || !EB.pakej[order.pakej].buku.includes(buku))
+        return halaman("Pautan tidak sah", "Pautan muat turun ini tidak sah. Sila semak e-mel terkini daripada kami.");
+      if (order.tokenExp < Date.now()) return halaman("Pautan tamat tempoh", "Pautan ini telah tamat tempoh. Hubungi kami dengan nombor pesanan anda untuk mendapatkan pautan baharu.");
+      if ((order.muatTurun || 0) >= HAD_MUAT_TURUN) return halaman("Had muat turun dicapai", "Had muat turun bagi pautan ini telah dicapai. Hubungi kami untuk mendapatkan pautan baharu.");
+      hantarFail(res, order, buku);
+    }],
+    ["POST", /^\/api\/admin\/ebook\/([\w-]+)\/(sahkan|hantar|tolak|semak)$/, async (req, res, [id, tindakan]) => {
+      const b = await readJson(req);
+      if (!requireAdmin(req, res)) return;
+      const order = store.ebookById(id);
+      if (!order) return json(res, 404, { error: "Pesanan tidak dijumpai." });
+      if (tindakan === "tolak") {
+        if (order.status === "paid") return json(res, 409, { error: "Pesanan ini sudah dibayar." });
+        store.updateEbook(order, { status: "ditolak", sebab: String(b.sebab || "").slice(0, 200) });
+        return json(res, 200, { order: ebookView(order) });
+      }
+      if (tindakan === "semak") {
+        try { await verifyEbook(order); } catch (e) { return json(res, 502, { error: "Tak dapat hubungi ToyyibPay: " + e.message }); }
+        return json(res, 200, { order: ebookView(order) });
+      }
+      if (tindakan === "sahkan") {
+        if (order.status === "paid") return json(res, 409, { error: "Pesanan ini sudah disahkan." });
+        store.updateEbook(order, { status: "paid", paidAt: new Date().toISOString(), disahkanManual: true });
+      } else if (order.status !== "paid") return json(res, 409, { error: "Sahkan bayaran dahulu." });
+      const r = await kirimEbook(order);
+      json(res, 200, { order: ebookView(order), emailed: r.emailed, error: r.error, pautan: r.pautan });
+    }],
     // Beri / tarik balik akses secara manual (contoh: bayar melalui pindahan bank, atau pulang wang).
     ["POST", /^\/api\/admin\/users\/([\w-]+)\/access$/, async (req, res, [id]) => {
       const b = await readJson(req);

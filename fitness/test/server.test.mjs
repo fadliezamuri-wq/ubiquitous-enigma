@@ -40,9 +40,14 @@ const listen = (srv) => new Promise((r) => srv.listen(0, "127.0.0.1", () => r(`h
 before(async () => {
   const gw = await listen(gateway);
   dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "bb-"));
+  const ebookDir = path.join(dataDir, "ebook");
+  fs.mkdirSync(ebookDir);
+  fs.writeFileSync(path.join(ebookDir, "BentukBadan-100-Hidangan.pdf"), "%PDF-resepi");
+  fs.writeFileSync(path.join(ebookDir, "BentukBadan-Buku-Latihan.pdf"), "%PDF-latihan");
   const cfg = loadConfig({ SESSION_SECRET: "x".repeat(32), DATA_DIR: dataDir, PRICE_RM: "49", BASE_URL: "https://contoh.my",
     TOYYIBPAY_BASE: gw, TOYYIBPAY_SECRET_KEY: "rahsia", TOYYIBPAY_CATEGORY_CODE: "kat1",
-    RESEND_API_KEY: "re_test", MAIL_FROM: "BentukBadan <hai@contoh.my>", RESEND_BASE: gw, ADMIN_EMAILS: "Admin@Contoh.my, bos@contoh.my" });
+    RESEND_API_KEY: "re_test", MAIL_FROM: "BentukBadan <hai@contoh.my>", RESEND_BASE: gw, ADMIN_EMAILS: "Admin@Contoh.my, bos@contoh.my",
+    EBOOK_DIR: path.join(dataDir, "ebook"), BANK_NAMA_PEMILIK: "Pemilik Ujian", EBOOK_HARGA_KOMBO: "49" });
   app = createApp(cfg);
   base = await listen(app);
 });
@@ -317,4 +322,110 @@ test("buku latihan PDF hanya untuk pembeli", async () => {
     assert.match(r.headers.get("content-disposition"), /BentukBadan-Buku-Latihan\.pdf/);
   }
   assert.notEqual((await call("/buku/keluaran/BentukBadan-Buku-Latihan.pdf")).status, 200, "PDF tak boleh dicapai secara terus");
+});
+
+/* ---------- Jualan ebook ---------- */
+const pembeli = { nama: "Siti Aminah", emel: "siti@contoh.my", telefon: "013-999 8888" };
+const pembayar = { nama: "SITI AMINAH", bank: "CIMB Bank", rujukan: "987654321", masa: "2/12/2026, 10:15" };
+const emelKe = (to) => fake.emails.filter((e) => e.to[0] === to);
+const tokenDari = (e) => e.text.match(/\/muat-turun\/([\w-]+)\/(resepi|latihan)/);
+
+test("ebook: konfigurasi awam memaparkan pakej, harga dan akaun bank", async () => {
+  const { data } = await call("/api/ebook/config");
+  assert.deepEqual(data.pakej.map((p) => [p.id, p.harga]), [["resepi", 29], ["latihan", 29], ["kombo", 49]]);
+  assert.equal(data.bank.akaun, "165125151114");
+  assert.equal(data.bank.nama, "Maybank");
+  assert.equal(data.fpx, true);
+  assert.equal((await call("/ebook")).status, 200);
+});
+
+test("ebook: pindahan bank perlukan butiran pembayar yang lengkap", async () => {
+  const r = await call("/api/ebook/pesan", { body: { ...pembeli, pakej: "kombo", kaedah: "bank", pembayar: { ...pembayar, rujukan: "" } } });
+  assert.equal(r.status, 400);
+  assert.match(r.data.error, /rujukan/);
+  assert.equal((await call("/api/ebook/pesan", { body: { ...pembeli, emel: "bukan-emel", pakej: "kombo", kaedah: "bank", pembayar } })).status, 400);
+  assert.equal((await call("/api/ebook/pesan", { body: { ...pembeli, pakej: "tiada", kaedah: "bank", pembayar } })).status, 400);
+});
+
+let idBank;
+test("ebook: pesanan pindahan bank → status semakan, pembeli dan admin dimaklumkan, tiada ebook lagi", async () => {
+  const sebelum = fake.emails.length;
+  const r = await call("/api/ebook/pesan", { body: { ...pembeli, pakej: "kombo", kaedah: "bank", pembayar } });
+  assert.equal(r.status, 201);
+  assert.equal(r.data.status, "semakan");
+  idBank = r.data.id;
+  await new Promise((ok) => setTimeout(ok, 100));
+  const baru = fake.emails.slice(sebelum);
+  assert.ok(baru.some((e) => e.to[0] === "siti@contoh.my" && /disemak/.test(e.subject)));
+  assert.ok(baru.some((e) => e.to[0] === "admin@contoh.my" && e.text.includes("987654321") && e.text.includes("SITI AMINAH")));
+  assert.ok(!baru.some((e) => e.attachments), "ebook belum dihantar sebelum disahkan");
+});
+
+test("ebook: hanya admin boleh sahkan; pengesahan menghantar ebook sebagai lampiran + pautan", async () => {
+  assert.equal((await call(`/api/admin/ebook/${idBank}/sahkan`, { body: {} })).status, 401);
+  const adminCookie = (await call("/api/login", { body: { email: "admin@contoh.my", password: "adminkuat123" } })).cookie;
+  const r = await call(`/api/admin/ebook/${idBank}/sahkan`, { body: {}, cookie: adminCookie });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.emailed, true);
+  assert.equal(r.data.order.status, "paid");
+  assert.equal(r.data.order.tokenHash, undefined, "hash token tak didedahkan");
+  const e = emelKe("siti@contoh.my").at(-1);
+  assert.deepEqual(e.attachments.map((a) => a.filename), ["BentukBadan-100-Hidangan.pdf", "BentukBadan-Buku-Latihan.pdf"]);
+  assert.equal(Buffer.from(e.attachments[0].content, "base64").toString(), "%PDF-resepi");
+  // Pautan muat turun dalam e-mel berfungsi
+  const m = tokenDari(e);
+  const dl = await fetch(`${base}/muat-turun/${m[1]}/latihan`);
+  assert.equal(dl.status, 200);
+  assert.equal(dl.headers.get("content-type"), "application/pdf");
+  assert.equal(await dl.text(), "%PDF-latihan");
+  // Tak boleh disahkan dua kali
+  assert.equal((await call(`/api/admin/ebook/${idBank}/sahkan`, { body: {}, cookie: adminCookie })).status, 409);
+  // Hantar semula: token baharu, token lama terbatal
+  const r2 = await call(`/api/admin/ebook/${idBank}/hantar`, { body: {}, cookie: adminCookie });
+  assert.equal(r2.data.emailed, true);
+  assert.equal((await fetch(`${base}/muat-turun/${m[1]}/latihan`)).status, 410);
+});
+
+test("ebook: pautan muat turun palsu atau buku di luar pakej ditolak", async () => {
+  assert.equal((await fetch(`${base}/muat-turun/${"a".repeat(32)}/resepi`)).status, 410);
+  const adminCookie = (await call("/api/login", { body: { email: "admin@contoh.my", password: "adminkuat123" } })).cookie;
+  const r = await call("/api/ebook/pesan", { body: { ...pembeli, pakej: "resepi", kaedah: "bank", pembayar } });
+  const s = await call(`/api/admin/ebook/${r.data.id}/sahkan`, { body: {}, cookie: adminCookie });
+  const token = s.data.pautan[0].match(/muat-turun\/([\w-]+)\//)[1];
+  assert.equal(s.data.pautan.length, 1);
+  assert.equal((await fetch(`${base}/muat-turun/${token}/resepi`)).status, 200);
+  assert.equal((await fetch(`${base}/muat-turun/${token}/latihan`)).status, 410, "Buku Latihan tiada dalam pakej Resepi");
+});
+
+test("ebook: admin boleh tolak pesanan; pesanan ditolak tidak boleh muat turun", async () => {
+  const adminCookie = (await call("/api/login", { body: { email: "admin@contoh.my", password: "adminkuat123" } })).cookie;
+  const r = await call("/api/ebook/pesan", { body: { ...pembeli, pakej: "latihan", kaedah: "bank", pembayar } });
+  const t = await call(`/api/admin/ebook/${r.data.id}/tolak`, { body: { sebab: "Tiada dalam penyata" }, cookie: adminCookie });
+  assert.equal(t.data.order.status, "ditolak");
+  assert.equal((await call(`/api/ebook/status?id=${r.data.id}`)).data.status, "ditolak");
+});
+
+test("ebook: FPX → callback palsu tak menghantar ebook; bayaran sah dihantar automatik sekali sahaja", async () => {
+  const r = await call("/api/ebook/pesan", { body: { nama: "Ahmad FPX", emel: "ahmad@contoh.my", telefon: "0112223333", pakej: "kombo", kaedah: "fpx" } });
+  assert.equal(r.status, 200);
+  assert.match(r.data.url, /\/bill\d+$/);
+  const bill = fake.bills.at(-1);
+  assert.equal(bill.billAmount, "4900");
+  assert.equal(bill.billEmail, "ahmad@contoh.my");
+  assert.equal(bill.billCallbackUrl, "https://contoh.my/api/ebook/toyyibpay");
+  // callback palsu
+  await call("/api/ebook/toyyibpay", { form: { billcode: bill.code, status: "1" } });
+  assert.equal(emelKe("ahmad@contoh.my").length, 0);
+  assert.equal((await call(`/api/ebook/status?id=${r.data.id}`)).data.status, "pending");
+  // bayaran sebenar
+  fake.paid.set(bill.code, "49.00");
+  await Promise.all([
+    call("/api/ebook/toyyibpay", { form: { billcode: bill.code, status: "1" } }),
+    call(`/ebook/kembali?status_id=1&billcode=${bill.code}`),
+  ]);
+  const k = await call(`/ebook/kembali?status_id=1&billcode=${bill.code}`);
+  assert.match(k.location, /^\/ebook\?status=berjaya&id=EB/);
+  const e = emelKe("ahmad@contoh.my");
+  assert.equal(e.length, 1, "ebook dihantar sekali sahaja");
+  assert.equal(e[0].attachments.length, 2);
 });

@@ -9,6 +9,7 @@ export function createStore(dir) {
   const file = path.join(dir, "db.json");
   let db = { users: [], orders: [] };
   if (fs.existsSync(file)) db = JSON.parse(fs.readFileSync(file, "utf8"));
+  db.ebook ||= [];
 
   function save() {
     const tmp = `${file}.${process.pid}.tmp`;
@@ -35,6 +36,17 @@ export function createStore(dir) {
     updateOrder(order, patch) { Object.assign(order, patch); save(); return order; },
     orderByBillCode: (code) => db.orders.find((o) => o.billCode === code),
     orderById: (id) => db.orders.find((o) => o.id === id),
+    // Pesanan ebook (tanpa akaun): pembeli hanya beri nama, e-mel dan telefon.
+    allEbook: () => db.ebook,
+    addEbook(o) {
+      const order = { id: "EB" + Date.now().toString(36).toUpperCase() + crypto.randomBytes(2).toString("hex").toUpperCase(),
+        createdAt: new Date().toISOString(), muatTurun: 0, ...o };
+      db.ebook.push(order); save(); return order;
+    },
+    ebookById: (id) => db.ebook.find((o) => o.id === id),
+    ebookByBillCode: (code) => db.ebook.find((o) => o.billCode && o.billCode === code),
+    ebookByTokenHash: (h) => db.ebook.find((o) => o.tokenHash === h),
+    updateEbook(order, patch) { Object.assign(order, patch); save(); return order; },
     markPaid(order) {
       if (order.status === "paid") return false;
       const now = new Date().toISOString();

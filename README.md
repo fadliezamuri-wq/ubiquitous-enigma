@@ -68,6 +68,20 @@ dengan bahan, kalori, protein, karbohidrat, lemak, masa dan cara penyediaan. Res
 Foto resepi daripada Wikimedia Commons (lesen bebas, kredit di hujung buku) dan foto stok Pexels; senarai sumber dalam `fitness/buku/gambar/SUMBER.md`.
 Pembeli muat turun buku ini melalui `/api/premium/buku`.
 
+### Laman jualan ebook (`/ebook`)
+
+Laman jualan tanpa akaun: cerita jenama, sebab perlu membeli, contoh isi buku, tiga pakej harga
+(Resepi RM29, Latihan RM29, Kombo RM49; tukar melalui `EBOOK_HARGA_*`) dan borang pesanan.
+
+- **FPX (ToyyibPay):** pembeli dibawa ke FPX. Selepas bayaran disahkan terus dengan ToyyibPay, ebook dihantar
+  ke e-mel pembeli secara automatik.
+- **Pindahan bank / DuitNow ke Maybank:** pembeli isi butiran pembayar (nama, bank, no. rujukan, masa).
+  Pemilik menerima e-mel makluman, menyemak akaun bank, kemudian menekan **Sahkan & hantar ebook** di `/admin`.
+- **Penghantaran:** PDF dilampirkan dalam e-mel (melalui Resend) bersama pautan muat turun peribadi yang sah
+  30 hari. Admin boleh menghantar semula, atau menyalin pautan untuk WhatsApp jika e-mel gagal.
+
+E-mel hanya dihantar jika `RESEND_API_KEY` dan `MAIL_FROM` (domain yang disahkan di Resend) ditetapkan.
+
 ### Buku latihan PDF (13 program mengikut target bentuk badan)
 
 `npm run buku:latihan` menjana `fitness/buku/keluaran/BentukBadan-Buku-Latihan.pdf` (48 halaman A4):

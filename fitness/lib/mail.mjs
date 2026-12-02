@@ -5,7 +5,8 @@ export function createMailer({ apiKey, from, base = "https://api.resend.com", fe
   const enabled = Boolean(apiKey && from);
   return {
     enabled,
-    async send({ to, subject, html, text }) {
+    // attachments: [{ filename, content (base64) }], had Resend 40 MB bagi setiap e-mel.
+    async send({ to, subject, html, text, attachments }) {
       if (!enabled) {
         log.log(`[e-mel tidak dihantar: RESEND_API_KEY tiada]\n  Kepada: ${to}\n  Tajuk: ${subject}\n  ${text}`);
         return false;
@@ -13,7 +14,7 @@ export function createMailer({ apiKey, from, base = "https://api.resend.com", fe
       const res = await fetchImpl(`${base.replace(/\/+$/, "")}/emails`, {
         method: "POST",
         headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-        body: JSON.stringify({ from, to: [to], subject, html, text }),
+        body: JSON.stringify({ from, to: [to], subject, html, text, ...(attachments?.length ? { attachments } : {}) }),
       });
       if (!res.ok) throw new Error(`Resend HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
       return true;

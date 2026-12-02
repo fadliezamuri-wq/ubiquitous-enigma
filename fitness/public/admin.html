@@ -33,7 +33,7 @@
   main { padding: 28px 0 60px; }
   h1 { font-size: 28px; margin: 0 0 18px; letter-spacing: -.02em; }
   h2 { font-size: 20px; margin: 32px 0 12px; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
   @media (max-width: 760px) { .stats { grid-template-columns: 1fr 1fr; } }
   .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
   .stat b { display: block; font-size: 30px; letter-spacing: -.02em; }
@@ -99,6 +99,13 @@
     <div id="notices"></div>
     <div class="stats" id="stats"></div>
 
+    <h2>Pesanan ebook</h2>
+    <div class="toolbar">
+      <select id="fEbook"><option value="all">Semua</option><option value="semakan">Perlu disemak</option><option value="paid">Berjaya</option><option value="pending">Menunggu FPX</option><option value="ditolak">Ditolak</option></select>
+      <a class="btn ghost" href="/ebook" target="_blank" rel="noopener">Buka laman jualan</a>
+    </div>
+    <div class="card"><table><thead><tr><th>Pesanan</th><th>Pembeli</th><th>Pakej</th><th>Bayaran</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="ebook"></tbody></table></div>
+
     <h2>Pelanggan</h2>
     <div class="toolbar">
       <input id="q" type="search" placeholder="Cari nama, e-mel atau telefon…">
@@ -147,13 +154,46 @@ async function load() {
 function render() {
   const s = data.stats;
   $("#stats").innerHTML = [
-    [rm(s.revenueRm), "Jumlah jualan"], [s.paidUsers, "Pelanggan berbayar"], [s.users, "Akaun berdaftar"], [s.pendingOrders, "Pesanan belum selesai"],
+    [rm(data.ebookStats.jualanRm), "Jualan ebook"], [data.ebookStats.semakan, "Ebook perlu disemak"],
+    [rm(s.revenueRm), "Jualan langganan"], [s.paidUsers, "Pelanggan berbayar"], [s.users, "Akaun berdaftar"],
   ].map(([b, t]) => `<div class="stat"><b>${esc(b)}</b><span>${t}</span></div>`).join("");
   const n = [];
+  if (data.ebookStats.semakan) n.push(`🧾 ${data.ebookStats.semakan} pesanan ebook menunggu semakan pindahan bank. Semak akaun ${data.bank.nama} ${data.bank.akaun}, kemudian tekan “Sahkan & hantar ebook”.`);
+  if (data.ebookStats.gagalEmel) n.push(`✉️ ${data.ebookStats.gagalEmel} pesanan ebook berjaya tetapi e-mel belum sampai. Tekan “Hantar semula” atau “Pautan manual”.`);
+  if (!data.bank.pemilik) n.push("🏦 Nama pemilik akaun bank belum ditetapkan (BANK_NAMA_PEMILIK dalam .env). Pembeli lebih yakin jika nama akaun dipaparkan.");
   if (data.payment !== "toyyibpay") n.push(data.payment === "demo" ? "⚠️ Mod demo aktif: pembelian tidak melibatkan bayaran sebenar." : "⚠️ ToyyibPay belum disambung. Butang beli tidak berfungsi.");
   if (!data.mail) n.push("✉️ E-mel belum disambung (RESEND_API_KEY). Pelanggan tak dapat e-mel lupa kata laluan. Guna butang “Pautan kata laluan” di bawah dan hantar sendiri.");
   $("#notices").innerHTML = n.map((x) => `<div class="notice">${esc(x)}</div>`).join("");
-  renderUsers(); renderOrders();
+  renderUsers(); renderOrders(); renderEbook();
+}
+
+function renderEbook() {
+  const f = $("#fEbook").value;
+  const label = { paid: ["ok", "Berjaya"], semakan: ["pending", "Perlu disemak"], pending: ["pending", "Menunggu FPX"], ditolak: ["no", "Ditolak"], gagal: ["no", "Gagal"] };
+  const list = data.ebook.filter((o) => f === "all" || o.status === f);
+  $("#ebook").innerHTML = list.length ? list.map((o) => {
+    const [cls, txt] = label[o.status] || ["no", o.status];
+    const p = o.pembayar;
+    const emel = o.status === "paid" ? (o.emailedAt ? `<div class="sub">✉️ Dihantar ${fmtDate(o.emailedAt)} · ${o.muatTurun || 0} muat turun</div>` : `<div class="sub" style="color:var(--err)">✉️ ${esc(o.emailError || "Belum dihantar")}</div>`) : "";
+    const t = [];
+    if (o.status === "semakan") t.push(`<button class="btn xs" data-eb="sahkan" data-id="${esc(o.id)}">Sahkan &amp; hantar ebook</button>`, `<button class="btn xs warn" data-eb="tolak" data-id="${esc(o.id)}">Tolak</button>`);
+    if (o.status === "pending" && o.billCode) t.push(`<button class="btn xs ghost" data-eb="semak" data-id="${esc(o.id)}">Semak FPX</button>`);
+    if (o.status === "paid") t.push(`<button class="btn xs ghost" data-eb="hantar" data-id="${esc(o.id)}">Hantar semula</button>`);
+    return `<tr><td><code>${esc(o.id)}</code><div class="sub">${fmtDate(o.createdAt)}</div></td>
+      <td><b>${esc(o.nama)}</b><div class="sub">${esc(o.emel)}</div><div class="sub"><a href="https://wa.me/${esc(waNumber(o.telefon))}" target="_blank" rel="noopener">${esc(o.telefon)}</a></div></td>
+      <td>${esc(o.pakejNama)}<div class="sub">${rm(o.sen / 100)}</div></td>
+      <td>${o.kaedah === "fpx" ? `FPX${o.billCode ? `<div class="sub">Bil: ${esc(o.billCode)}</div>` : ""}` : `Pindahan bank${p ? `<div class="sub">${esc(p.nama)} · ${esc(p.bank)}</div><div class="sub">Ruj: ${esc(p.rujukan)} · ${esc(p.masa)}</div>${p.nota ? `<div class="sub">📝 ${esc(p.nota)}</div>` : ""}` : ""}`}</td>
+      <td><span class="tag ${cls}">${txt}</span>${emel}${o.sebab ? `<div class="sub">${esc(o.sebab)}</div>` : ""}</td>
+      <td><div class="actions">${t.join("")}</div></td></tr>`;
+  }).join("") : '<tr><td colspan="6" class="empty">Tiada pesanan ebook.</td></tr>';
+}
+
+function dialogPautan(o, r) {
+  const wa = `https://wa.me/${waNumber(o.telefon)}?text=${encodeURIComponent(`Salam ${o.nama}, terima kasih atas pembelian ebook BentukBadan (${o.id}). Muat turun di sini (sah 30 hari):\n${r.pautan.join("\n")}`)}`;
+  dialog(`<h3>${r.emailed ? "Ebook telah dihantar ✅" : "E-mel tidak dapat dihantar"}</h3>
+    <p>${r.emailed ? `E-mel bersama ebook telah dihantar ke ${esc(o.emel)}.` : esc(r.error || "")} Pautan muat turun di bawah juga boleh dihantar melalui WhatsApp.</p>
+    ${r.pautan.map((l, i) => `<div class="copy" style="margin-bottom:8px"><input readonly value="${esc(l)}" id="pl${i}"><button class="btn" type="button" data-copy="pl${i}">Salin</button></div>`).join("")}
+    <div class="row" style="margin-top:14px"><a class="btn ghost" href="${esc(wa)}" target="_blank" rel="noopener">Hantar melalui WhatsApp</a><button class="btn ghost" data-cancel>Tutup</button></div>`);
 }
 
 function renderUsers() {
@@ -231,6 +271,30 @@ document.addEventListener("click", async (e) => {
       });
     } catch (err) { toast(err.message); }
   }
+  if (t.dataset.copy) {
+    const el = $("#" + t.dataset.copy);
+    try { await navigator.clipboard.writeText(el.value); toast("Pautan disalin."); } catch { el.select(); }
+  }
+  if (t.dataset.eb) {
+    const o = data.ebook.find((x) => x.id === t.dataset.id);
+    const tindakan = t.dataset.eb;
+    if (tindakan === "tolak") {
+      dialog(`<h3>Tolak pesanan ${esc(o.id)}?</h3><p>Gunakan jika wang tidak diterima atau butiran tidak sepadan.</p>
+        <form id="tForm"><div class="field"><label for="tSebab">Sebab</label><input id="tSebab" maxlength="200" placeholder="Contoh: Pindahan tidak dijumpai"></div>
+        <div class="row"><button type="button" class="btn ghost" data-cancel>Batal</button><button class="btn warn">Tolak pesanan</button></div></form>`, () => {
+        $("#tForm").addEventListener("submit", async (ev) => { ev.preventDefault(); await act(`/api/admin/ebook/${o.id}/tolak`, { sebab: $("#tSebab").value }, "Pesanan ditolak."); });
+      });
+      return;
+    }
+    if (tindakan === "sahkan" && !confirm(`Sahkan ${rm(o.sen / 100)} daripada ${o.pembayar?.nama || o.nama} telah masuk ke akaun bank anda?\n\nEbook akan terus dihantar ke ${o.emel}.`)) return;
+    t.disabled = true; t.textContent = "Sila tunggu…";
+    try {
+      const r = await api(`/api/admin/ebook/${o.id}/${tindakan}`, {});
+      await load();
+      if (r.pautan) dialogPautan(r.order, r);
+      else toast(r.order.status === "paid" ? "Bayaran FPX disahkan. Ebook dihantar." : "Belum dibayar di ToyyibPay.");
+    } catch (err) { toast(err.message); t.disabled = false; }
+  }
   if (t.dataset.verify) {
     t.disabled = true;
     try { const r = await api(`/api/admin/orders/${t.dataset.verify}/verify`, {}); toast(r.status === "paid" ? "Bayaran disahkan. Akses dibuka." : "Belum dibayar di ToyyibPay."); await load(); }
@@ -244,6 +308,7 @@ async function act(path, body, okMsg) {
 }
 
 $("#q").addEventListener("input", renderUsers);
+$("#fEbook").addEventListener("change", renderEbook);
 $("#fPaid").addEventListener("change", renderUsers);
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
