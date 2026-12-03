@@ -1,0 +1,15 @@
+// Tetapan laman jualan. Ubah fail ini sahaja.
+window.BENTUKBADAN = {
+  // URL Web App Google Apps Script (Langkah 3 dalam PANDUAN-PERCUMA.md). Contoh:
+  // "https://script.google.com/macros/s/AKfy.../exec"
+  SKRIP_URL: "",
+
+  // Harga (mesti sama dengan KONFIG.PAKEJ dalam Kod.gs)
+  pakej: [
+    { id: "resepi", nama: "Buku Resepi", harga: 29 },
+    { id: "latihan", nama: "Buku Latihan", harga: 29 },
+    { id: "kombo", nama: "Pakej Kombo (2 Buku)", harga: 49 },
+  ],
+  bank: { nama: "Maybank", akaun: "165125151114", pemilik: "FADLIE BIN ZAMURI" },
+  whatsapp: "60128468912",
+};
