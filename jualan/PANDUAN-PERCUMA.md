@@ -39,12 +39,12 @@ Anda tidak perlu melakukan apa-apa untuk langkah ini.
 1. Buka Google Sheet **"Pesanan Ebook BentukBadan"**.
 2. Menu **Sambungan (Extensions) → Apps Script**.
 3. Padam semua kod yang ada. Salin **semua** isi fail `jualan/Kod.gs` dan tampal di situ.
-5. Tekan ikon **💾 Simpan**.
-6. Di bar atas, pilih fungsi **`pasang`** → tekan **▶ Jalankan (Run)**.
+4. Tekan ikon **💾 Simpan**.
+5. Di bar atas, pilih fungsi **`pasang`** → tekan **▶ Jalankan (Run)**.
    - Google akan meminta kebenaran: tekan **Review permissions** → pilih akaun anda.
    - Jika muncul "Google hasn't verified this app": tekan **Advanced → Go to … (unsafe)** → **Allow**.
      Ini normal kerana skrip ini milik anda sendiri.
-7. (Disyorkan) Pilih fungsi **`ujiHantarKeSayaSendiri`** → **Jalankan**. Anda patut menerima e-mel ujian
+6. (Disyorkan) Pilih fungsi **`ujiHantarKeSayaSendiri`** → **Jalankan**. Anda patut menerima e-mel ujian
    berserta kedua-dua ebook dalam Gmail anda.
 
 ## Langkah 3: Terbitkan skrip sebagai "Web App"
