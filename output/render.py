@@ -151,6 +151,48 @@ RAYS = np.clip(1 - np.abs((XX-CX) - (YY-H*0.30)*0.0)/ (230 + (YY-H*0.3).clip(0)*
 RAYS = RAYS.astype(np.float32) * np.clip((H*0.98-YY)/(H*0.6), 0, 1)
 LANTERNS = [(CX-330, 300), (CX+330, 300), (CX-150, 210), (CX+150, 210)]
 
+
+# ---------- Quran text overlay (Al-Hadid 57:28-29, text from quran-json) ----------
+import json
+from PIL import ImageFont
+_q = json.load(open(f"{S}/npm/qj/package/dist/quran.json"))[56]["verses"]
+OPEN = str.maketrans({"\u0657": "\u08F0", "\u065E": "\u08F1", "\u0656": "\u08F2"})  # open tanween -> Amiri Quran codepoints
+A28, A29 = _q[27]["text"].translate(OPEN).split(), _q[28]["text"].translate(OPEN).split()
+def j(ws): return " ".join(ws)
+i28 = 11; i29 = 11; k29 = len(A29)-4
+SEGS = [
+ (2.6, 19.9, j(A28[:i28]), "Wahai orang-orang yang beriman! Bertakwalah kepada Allah dan berimanlah kepada Rasul-Nya, nescaya Allah memberikan kepadamu dua bahagian daripada rahmat-Nya,"),
+ (19.9, 31.9, j(A28[i28:]) + " ۝٢٨", "dan menjadikan untukmu cahaya yang dengannya kamu berjalan, serta Dia mengampunimu. Dan Allah Maha Pengampun, Maha Penyayang."),
+ (32.3, 42.1, j(A29[:i29]), "supaya Ahli Kitab mengetahui bahawa mereka tidak berkuasa sedikit pun atas kurnia Allah,"),
+ (42.1, 51.6, j(A29[i29:k29]), "dan bahawa kurnia itu di tangan Allah; Dia memberikannya kepada sesiapa yang Dia kehendaki."),
+ (52.3, 99.0, j(A29[k29:]) + " ۝٢٩", "Dan Allah mempunyai kurnia yang besar."),
+]
+FA = ImageFont.truetype(f"{S}/npm/font/package/files/amiri-quran-arabic-400-normal.woff", 66, layout_engine=ImageFont.Layout.RAQM)
+FT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30)
+FH = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", 28)
+def wrap(words, font, maxw, rtl=False):
+    lines, cur = [], []
+    for w_ in words:
+        t_ = " ".join(cur+[w_])
+        if cur and font.getlength(t_, **({"direction": "rtl"} if rtl else {})) > maxw: lines.append(" ".join(cur)); cur = [w_]
+        else: cur.append(w_)
+    return lines + [" ".join(cur)]
+def text_card(ar, tr):
+    im = Image.new("RGBA", (W, 560), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    y = 0
+    for ln in wrap(ar.split(), FA, 960, True):
+        d.text((W/2, y), ln, font=FA, fill=(255, 238, 200, 255), anchor="ma", direction="rtl"); y += 118
+    y += 44
+    for ln in wrap(tr.split(), FT, 900):
+        d.text((W/2, y), ln, font=FT, fill=(225, 225, 235, 235), anchor="ma"); y += 42
+    sh = im.split()[3].filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(v*0.8))
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0)); out.putalpha(sh)
+    return Image.alpha_composite(out, im)
+CARDS = [text_card(a_, t_) for _, _, a_, t_ in SEGS]
+HEAD = Image.new("RGBA", (W, 60), (0, 0, 0, 0))
+ImageDraw.Draw(HEAD).text((W/2, 10), "Surah Al-Hadid  •  57 : 28–29", font=FH, fill=(214, 176, 100, 230), anchor="ma")
+TOPSHADE = np.clip(1.25 - YY/720, 0, 1)**1.1
+
 rng = np.random.default_rng(7)
 NP = 70
 P0 = np.c_[rng.uniform(CX-300, CX+300, NP), rng.uniform(300, 1800, NP)]
@@ -200,8 +242,19 @@ def frame(i):
     # vignette + fade in/out
     vig = 1 - 0.55*np.clip(((XX-CX)/W*1.3)**2 + ((YY-H*0.5)/H*1.1)**2, 0, 1)
     fade = min(1, t/1.5, (DUR-t)/2.0)
-    out = out*vig[..., None]*max(0, fade)
-    return np.clip(out, 0, 255).astype(np.uint8).tobytes()
+    out = out*vig[..., None]*(1-0.82*TOPSHADE[..., None])*max(0, fade)
+    res = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
+    tl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    hf = max(0, min(1, (t-1.0)/1.0, (DUR-t)/1.5))
+    tl.paste(HEAD, (0, 70)); 
+    for k_, (a0, a1, _, _) in enumerate(SEGS):
+        f_ = min((t-a0)/0.6, (min(a1, DUR-0.3)-t)/0.6, 1)
+        if f_ > 0:
+            c = CARDS[k_].copy(); c.putalpha(c.split()[3].point(lambda v, f_=f_: int(v*f_)))
+            tl.alpha_composite(c, (0, 150))
+    tl.putalpha(tl.split()[3].point(lambda v: int(v*hf)) if hf < 1 else tl.split()[3])
+    res = Image.alpha_composite(res, tl)
+    return res.convert("RGB").tobytes()
 
 if __name__ == "__main__":
     lim = int(sys.argv[2]) if len(sys.argv) > 2 else NF
