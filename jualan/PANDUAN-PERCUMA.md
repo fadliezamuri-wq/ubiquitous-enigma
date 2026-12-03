@@ -23,26 +23,22 @@ Folder **"BentukBadan Ebook"** di Google Drive anda mengandungi:
 | Fail | Keterangan |
 |------|------------|
 | `BentukBadan-Buku-Latihan.pdf` | Ebook latihan |
-| `BentukBadan-100-Hidangan.pdf` | Ebook resepi (rujuk Langkah 1) |
+| `BentukBadan-100-Hidangan.pdf` | Ebook resepi (versi ringan 5.9 MB) |
 | `Pesanan Ebook BentukBadan` | Google Sheet pesanan. Lajur Status ada senarai pilihan |
 
 ---
 
-## Langkah 1: Pastikan kedua-dua ebook ada dalam folder Drive
+## Langkah 1: Ebook sudah tersedia ✅
 
-Buka folder **BentukBadan Ebook** di drive.google.com. Jika `BentukBadan-100-Hidangan.pdf` belum ada,
-seret fail itu ke dalam folder tersebut. Kemudian buka fail itu → **⋮ → Share → Copy link**. ID fail ialah
-bahagian antara `/d/` dan `/view` dalam pautan, contohnya:
-
-`https://drive.google.com/file/d/`**`1AbCdEfGh...`**`/view`
+Kedua-dua ebook sudah dimuat naik ke folder **BentukBadan Ebook**, dan ID failnya sudah dimasukkan ke dalam
+`Kod.gs`. Buku Resepi dalam Drive ialah versi ringan (5.9 MB, 109 muka surat) supaya e-mel lebih cepat sampai.
+Anda tidak perlu melakukan apa-apa untuk langkah ini.
 
 ## Langkah 2: Pasang skrip penghantar ebook
 
 1. Buka Google Sheet **"Pesanan Ebook BentukBadan"**.
 2. Menu **Sambungan (Extensions) → Apps Script**.
 3. Padam semua kod yang ada. Salin **semua** isi fail `jualan/Kod.gs` dan tampal di situ.
-4. Dalam kod, cari baris `resepi: "ISI_ID_FAIL_BUKU_RESEPI"` dan gantikan dengan ID fail daripada Langkah 1
-   (kekalkan tanda petik). Jika ID sudah diisi, langkau langkah ini.
 5. Tekan ikon **💾 Simpan**.
 6. Di bar atas, pilih fungsi **`pasang`** → tekan **▶ Jalankan (Run)**.
    - Google akan meminta kebenaran: tekan **Review permissions** → pilih akaun anda.

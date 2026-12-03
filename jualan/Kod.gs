@@ -19,7 +19,7 @@ const KONFIG = {
   NAMA_TAB: "Pesanan",
   // ID fail PDF dalam Google Drive (folder "BentukBadan Ebook")
   FAIL: {
-    resepi: "ISI_ID_FAIL_BUKU_RESEPI",          // BentukBadan-100-Hidangan.pdf
+    resepi: "1djRm0k-9Ahxeo5g57H3ujBcfQ9DYlpVc", // BentukBadan-100-Hidangan.pdf
     latihan: "1sVpL_zgSN78mk66d0UWChVs_dRBLVrJ5", // BentukBadan-Buku-Latihan.pdf
   },
   // Harga disemak di sini, bukan dipercayai daripada borang.
