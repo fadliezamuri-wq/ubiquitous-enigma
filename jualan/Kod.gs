@@ -27,8 +27,8 @@ const KONFIG = {
   NAMA_TAB: "Pesanan",
   // ID fail PDF dalam Google Drive (folder "BentukBadan Ebook")
   FAIL: {
-    resepi: "1djRm0k-9Ahxeo5g57H3ujBcfQ9DYlpVc", // BentukBadan-100-Hidangan.pdf
-    latihan: "1sVpL_zgSN78mk66d0UWChVs_dRBLVrJ5", // BentukBadan-Buku-Latihan.pdf
+    resepi: "12XAX3qEsUjlDO2dzBXr5m8sF_xjCVFQv", // BentukBadan-100-Hidangan.pdf
+    latihan: "1AXXUafRi0kSQlbIz3t64rkmzv1VuyeYL", // BentukBadan-Buku-Latihan.pdf
   },
   // Harga disemak di sini, bukan dipercayai daripada borang.
   PAKEJ: {
