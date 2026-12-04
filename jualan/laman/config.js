@@ -2,7 +2,7 @@
 window.BENTUKBADAN = {
   // URL Web App Google Apps Script (rujuk PANDUAN-PERCUMA.md). Contoh:
   // "https://script.google.com/macros/s/AKfy.../exec"
-  SKRIP_URL: "",
+  SKRIP_URL: "https://script.google.com/macros/s/AKfycbxi6jehcxfCEEVv_6Pvqtgla8zaMmKdMHAXpaTE02QRJp7sUu_5yeNmL0zADNyjDvV_JQ/exec",
 
   // true = pilihan FPX (ToyyibPay) dipaparkan. Pastikan Script properties ToyyibPay sudah diisi dalam Apps Script.
   fpx: true,
