@@ -129,7 +129,7 @@ export const PROGRAM = [
     pemakanan: "Ambil 200 hingga 300 kcal melebihi keperluan tenaga harian, dengan protein sebanyak 1.6 hingga 2.2 g/kg. Lengan tidak akan membesar jika berat badan tidak bertambah sedikit.",
     kardio: "Capai 7,000 hingga 10,000 langkah sehari.",
     progresi: "Otot lengan dilatih dua kali seminggu. Tambahkan satu ulangan setiap minggu dan tambahkan beban selepas had atas julat ulangan tercapai.",
-    nota: ["Trisep membentuk kira-kira dua pertiga saiz lengan atas. Oleh itu, jangan latih bisep sahaja.", "Jangan langkau hari latihan kaki. Latihan kaki yang berat membantu postur dan kekuatan keseluruhan."],
+    nota: ["Trisep ialah otot terbesar di lengan atas. Oleh itu, jangan latih bisep sahaja.", "Jangan langkau hari latihan kaki. Latihan kaki yang berat membantu postur dan kekuatan keseluruhan."],
     hari: [
       { tajuk: "Dada dan Trisep", fokus: "Tolakan berat", senaman: [
         ["Tekan Baring", 4, "6–8", "2–3 min"], ["Tekan Dumbel Condong", 3, "8–10", "2 min"], ["Tekan Palang Selari", 3, "8–12", "90 s"],

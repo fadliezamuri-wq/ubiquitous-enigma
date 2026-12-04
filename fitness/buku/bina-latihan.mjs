@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PROGRAM } from "./latihan/program.mjs";
 import { SENAMAN, KUMPULAN } from "./latihan/senaman.mjs";
+import { RUJUKAN, RUJUKAN_LATIHAN } from "./rujukan.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, "keluaran");
@@ -221,7 +222,7 @@ const hKand = hal("teks kand", `
   <div class="kand-bah"><div class="kand-tajuk"><span>02</span>Pustaka Senaman<em>hlm. ${mulaPustaka}</em></div>
     <ol>${KUMPULAN.map(([k, l]) => `<li><span>${esc(l)}</span><i>${SENAMAN.filter((s) => s.k === k).length} senaman</i></li>`).join("")}</ol></div>
   <div class="kand-bah"><div class="kand-tajuk"><span>03</span>Log dan Rekod<em>hlm. ${mulaLog}</em></div>
-    <ol><li><span>Log Latihan</span></li><li><span>Rekod Ukuran Badan</span></li><li><span>Penafian dan Kredit Foto</span></li></ol></div>`);
+    <ol><li><span>Log Latihan</span></li><li><span>Rekod Ukuran Badan</span></li><li><span>Penafian dan Kredit Foto</span></li><li><span>Rujukan</span></li></ol></div>`);
 
 const hBab1 = bab(1, "PROGRAM LATIHAN", `${PROGRAM.length} program mengikut sasaran bentuk badan. Setiap program dilengkapi jadual mingguan, panduan pemakanan dan sesi latihan yang terperinci.`, "01.jpg");
 const hProg = PROGRAM.map(halamanProgram).join("");
@@ -251,6 +252,11 @@ const hPenafian = hal("teks", denganEnHtml(`
   <p>Gunakan peralatan dengan betul, mulakan dengan beban yang ringan, dan dapatkan bantuan penjaga (<i>spotter</i>) atau gunakan penyokong keselamatan bagi senaman berat seperti Cangkung Bar dan Tekan Baring.</p>
   <h2>Kredit foto</h2>
   <p>Foto kulit dan halaman bab diperoleh daripada Pexels.com dan digunakan di bawah Lesen Pexels. Individu dalam foto tidak mempunyai sebarang kaitan dengan BentukBadan dan tidak menyokong produk ini.</p>`));
+
+const hRujukan = hal("teks rujukan", `
+  <h1>Rujukan</h1>
+  <p class="kecil">Panduan dalam buku ini disusun berdasarkan kajian dan garis panduan berikut. Setiap entri menyatakan topik dalam buku yang disokong oleh rujukan tersebut.</p>
+  <ol class="rujukan-senarai">${RUJUKAN_LATIHAN.map((k) => `<li><b>${esc(RUJUKAN[k][0])}.</b> ${esc(RUJUKAN[k][1])}</li>`).join("")}</ol>`);
 
 const html = `<!doctype html>
 <html lang="ms"><head><meta charset="utf-8">
@@ -368,13 +374,16 @@ const html = `<!doctype html>
   .kosong-log.ukur td { height: 13mm; }
   .kosong-log.ukur td:first-child { font-weight: 600; width: 36%; background: var(--krim); }
   .garis { border-bottom: 1px solid #999; height: 11mm; }
+  .rujukan-senarai { padding-left: 6mm; margin: 3mm 0 0; }
+  .rujukan-senarai li { font-size: 8.2pt !important; line-height: 1.42 !important; margin-bottom: 2mm; }
+  .rujukan-senarai b { font-weight: 700; }
   @media screen { body { background: #888; } .hal { margin: 10px auto; box-shadow: 0 4px 20px rgba(0,0,0,.3); } }
 </style></head><body>
-${hKulit}${hPilih}${hAsas}${hPanas}${hKand}${hBab1}${hProg}${hBab2}${hPust}${hBab3}${hLog}${hUkur}${hPenafian}
+${hKulit}${hPilih}${hAsas}${hPanas}${hKand}${hBab1}${hProg}${hBab2}${hPust}${hBab3}${hLog}${hUkur}${hPenafian}${hRujukan}
 </body></html>`;
 
 // Pastikan nombor halaman dalam kandungan tepat.
-if (mulaLog !== muka - 2) throw new Error(`Nombor halaman kandungan tidak sepadan (${mulaLog} lwn ${muka - 2})`);
+if (mulaLog !== muka - 3) throw new Error(`Nombor halaman kandungan tidak sepadan (${mulaLog} lwn ${muka - 3})`);
 
 const htmlPath = path.join(OUT, "latihan.html");
 fs.writeFileSync(htmlPath, html);

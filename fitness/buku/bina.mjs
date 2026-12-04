@@ -5,6 +5,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { RESEPI } from "./resepi.mjs";
+import { RUJUKAN, RUJUKAN_RESEPI, NOTA_NUTRISI } from "./rujukan.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, "keluaran");
@@ -181,6 +182,8 @@ const html = `<!doctype html>
   .kredit-senarai { columns: 2; column-gap: 8mm; padding-left: 7mm; margin: 4mm 0 0; }
   .kredit-senarai li { font-size: 6.3pt !important; line-height: 1.3 !important; margin-bottom: .6mm; break-inside: avoid; word-break: break-all; }
   .kredit { padding: 14mm 14mm; }
+  .rujukan-senarai { padding-left: 6mm; margin: 3mm 0 0; }
+  .rujukan-senarai li { font-size: 9pt !important; line-height: 1.45 !important; margin-bottom: 2.5mm; }
   .kredit h1 { font-size: 22pt !important; }
   @media screen { body { background: #888; } .hal { margin: 10px auto; box-shadow: 0 4px 20px rgba(0,0,0,.3); } }
 </style></head><body>
@@ -234,6 +237,13 @@ ${(() => {
   <ol class="kredit-senarai">${bah.map(([n, k]) => `<li value="${n}"><b>${esc(RESEPI[n - 1].nama)}</b>: ${esc(k.artist)}, ${esc(k.license)}${k.page ? `, ${esc(decodeURI(k.page).replace(/^https?:\/\//, ""))}` : ""}</li>`).join("")}</ol>
 </section>`).join("");
 })()}
+
+<section class="hal teks kredit">
+  <h1>Rujukan</h1>
+  <p style="font-size:9pt">${esc(NOTA_NUTRISI)}</p>
+  <p style="font-size:9pt">Panduan pemakanan dalam buku ini disusun berdasarkan kajian dan sumber berikut:</p>
+  <ol class="rujukan-senarai">${RUJUKAN_RESEPI.map((k) => `<li><b>${esc(RUJUKAN[k][0])}.</b> ${esc(RUJUKAN[k][1])}</li>`).join("")}</ol>
+</section>
 </body></html>`;
 
 const htmlPath = path.join(OUT, "buku.html");
