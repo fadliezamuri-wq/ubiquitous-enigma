@@ -18,7 +18,7 @@ const tanpaCondong = (s) => String(s).replace(/_/g, "");
 // Litar teras diambil terus daripada program dalam buku supaya angka sentiasa sepadan.
 const perut = PROGRAM.find((p) => p.id === "perut-rata");
 const litar = perut.hari.find((h) => h.tajuk === "Litar Teras");
-const JUMLAH = 9;
+const JUMLAH = 10;
 
 const lencana = `<div class="lencana">Bentuk<em>Badan</em></div>`;
 const kaki = (i) => `<div class="kaki"><span>${i} / ${JUMLAH}</span>${i === 1 ? "<span>leret ➜</span>" : ""}</div>`;
@@ -114,6 +114,12 @@ const slaid = [
     <div class="nota-kuning"><b>Komen <em class="biru">"PERUT"</em></b><span>dan saya hantar pautannya</span></div>
     <div class="halaman"><img src="${url("sosial/img/perut-program.jpg")}"><img src="${url("sosial/img/perut-sesi.jpg")}"></div>
   </div>`,
+  `<div class="isi">
+    <div class="nota">sumber:</div>
+    <h1 class="kecil-h">Rujukan</h1>
+    <p class="sub-r">Fakta dalam post ini berdasarkan kajian berikut:</p>
+    <ol class="rujuk"><li><b>Lemak tak boleh dibakar setempat</b>Vispute et al. (2011). The effect of abdominal exercise on abdominal fat. <i>J. Strength Cond. Res.</i>, 25(9), 2559–2564.</li><li><b>Defisit kalori &amp; berat badan</b>Hall et al. (2011). Quantification of the effect of energy imbalance on bodyweight. <i>The Lancet</i>, 378, 826–837.</li><li><b>Turun 0.5–1% seminggu, kekalkan otot</b>Helms, Aragon &amp; Fitschen (2014). <i>J. Int. Soc. Sports Nutrition</i>, 11, 20.</li><li><b>Langkah harian</b>Paluch et al. (2022). Daily steps and all-cause mortality. <i>The Lancet Public Health</i>, 7(3), e219–e228.</li><li><b>Berjalan selepas makan</b>Reynolds et al. (2016). Advice to walk after meals… <i>Diabetologia</i>, 59(12), 2572–2578.</li></ol>
+  </div>`,
 ];
 
 const html = `<!doctype html><html><head><meta charset="utf-8">
@@ -177,6 +183,13 @@ const html = `<!doctype html><html><head><meta charset="utf-8">
   .nota-kuning b { display: block; font-family: "Archivo Black"; font-weight: 400; font-size: 54px; text-transform: uppercase; }
   .nota-kuning em { font-style: normal; }
   .nota-kuning span { font-family: Kalam; font-size: 38px; }
+  .rujuk { list-style: none; padding: 0; margin-top: 30px; counter-reset: r; }
+  .rujuk li { counter-increment: r; position: relative; padding: 18px 0 18px 64px; border-bottom: 3px dashed #d4cdb8; font-size: 25px; line-height: 1.38; }
+  .rujuk li::before { content: counter(r); position: absolute; left: 0; top: 16px; width: 44px; height: 44px; border-radius: 50%; background: #ffd523;
+    font-family: "Archivo Black"; font-size: 22px; display: grid; place-items: center; }
+  .rujuk b { display: block; font-family: Kalam; font-size: 32px; color: #1f8a4c; font-weight: 700; margin-bottom: 2px; }
+  .rujuk i { color: #5d584a; }
+  .sub-r { font-family: Kalam; font-size: 36px; color: #6b6555; margin-top: 6px; }
   .halaman { position: absolute; bottom: 0; right: 0; width: 420px; height: 380px; }
   .halaman img { position: absolute; width: 230px; border: 1px solid #ddd; box-shadow: 0 20px 40px rgba(0,0,0,.25); background: #fff; }
   .halaman img:first-child { left: 0; top: 40px; transform: rotate(-6deg); }

@@ -74,6 +74,13 @@
   .h1-9 { font-size: 80px; }
   .kecil-p { font-size: 40px; margin-top: 24px; }
   .nota.hijau.statik { position: static; margin-top: 26px; font-size: 36px; }
+  .rujuk { list-style: none; padding: 0; margin-top: 30px; counter-reset: r; }
+  .rujuk li { counter-increment: r; position: relative; padding: 18px 0 18px 64px; border-bottom: 3px dashed #d4cdb8; font-size: 25px; line-height: 1.38; }
+  .rujuk li::before { content: counter(r); position: absolute; left: 0; top: 16px; width: 44px; height: 44px; border-radius: 50%; background: #ffd523;
+    font-family: "Archivo Black"; font-size: 22px; display: grid; place-items: center; }
+  .rujuk b { display: block; font-family: Kalam; font-size: 32px; color: #1f8a4c; font-weight: 700; margin-bottom: 2px; }
+  .rujuk i { color: #5d584a; }
+  .sub-r { font-family: Kalam; font-size: 36px; color: #6b6555; margin-top: 6px; }
   .buku2 { position: absolute; bottom: 0; right: 0; width: 400px; height: 330px; }
   .buku2 img { position: absolute; width: 210px; }
   .buku2 img:first-child { left: 0; top: 30px; transform: rotate(-7deg); }
@@ -85,7 +92,7 @@
     <p class="besar sempit">8 hidangan Malaysia dengan <b>30–48 g protein</b> sepinggan. Tak perlu makan dada ayam rebus setiap hari.</p>
     <div class="buku1"><img src="file:///home/user/ubiquitous-enigma/fitness/public/img/kulit-resepi.jpg"></div>
     <div class="anak">(simpan post ni ✍️)</div>
-  </div><div class="kaki"><span>1 / 9</span><span>leret ➜</span></div></section>
+  </div><div class="kaki"><span>1 / 10</span><span>leret ➜</span></div></section>
 <section class="slaid"><div class="lencana">Bentuk<em>Badan</em></div><div class="isi">
     <div class="nota">pertama:</div>
     <h1>Protein dulu, <mark>baru kalori</mark></h1>
@@ -100,7 +107,7 @@
       <div class="pudar"><b><s>100 g</s></b><span>sekali makan</span></div>
     </div>
     <div class="nota hijau">jadi setiap pinggan kena "berisi".</div>
-  </div><div class="kaki"><span>2 / 9</span></div></section>
+  </div><div class="kaki"><span>2 / 10</span></div></section>
 <section class="slaid"><div class="lencana">Bentuk<em>Badan</em></div><div class="isi dua"><div class="kad">
     <div class="polaroid"><div class="pita"></div><img src="file:///home/user/ubiquitous-enigma/fitness/buku/gambar/resepi/1.jpg"><small>Foto: مانفی · CC BY-SA 4.0</small></div>
     <div class="teks">
@@ -117,7 +124,7 @@
       <div class="kcal">protein · 345 kcal</div>
       <p>Dada ayam, dibakar. Kuah kacang 2 sudu cukup.</p>
     </div>
-  </div></div><div class="kaki"><span>3 / 9</span></div></section>
+  </div></div><div class="kaki"><span>3 / 10</span></div></section>
 <section class="slaid"><div class="lencana">Bentuk<em>Badan</em></div><div class="isi dua"><div class="kad">
     <div class="polaroid"><div class="pita"></div><img src="file:///home/user/ubiquitous-enigma/fitness/buku/gambar/resepi/34.jpg"><small>Foto: Sakurai Midori · CC BY-SA 3.0</small></div>
     <div class="teks">
@@ -134,7 +141,7 @@
       <div class="kcal">protein · 270 kcal</div>
       <p>Protein tinggi, kalori paling rendah dalam senarai.</p>
     </div>
-  </div></div><div class="kaki"><span>4 / 9</span></div></section>
+  </div></div><div class="kaki"><span>4 / 10</span></div></section>
 <section class="slaid"><div class="lencana">Bentuk<em>Badan</em></div><div class="isi dua"><div class="kad">
     <div class="polaroid"><div class="pita"></div><img src="file:///home/user/ubiquitous-enigma/fitness/buku/gambar/resepi/28.jpg"><small>Foto: Phalinn Ooi's · CC BY 2.0</small></div>
     <div class="teks">
@@ -151,7 +158,7 @@
       <div class="kcal">protein · 430 kcal</div>
       <p>Udang + sotong + ikan dalam satu mangkuk.</p>
     </div>
-  </div></div><div class="kaki"><span>5 / 9</span></div></section>
+  </div></div><div class="kaki"><span>5 / 10</span></div></section>
 <section class="slaid"><div class="lencana">Bentuk<em>Badan</em></div><div class="isi dua"><div class="kad">
     <div class="polaroid"><div class="pita"></div><img src="file:///home/user/ubiquitous-enigma/fitness/buku/gambar/resepi/22.jpg"><small>Foto: Si Gam · CC BY-SA 4.0</small></div>
     <div class="teks">
@@ -168,7 +175,7 @@
       <div class="kcal">protein · 350 kcal</div>
       <p>Pencuci mulut manis dengan 37 g protein.</p>
     </div>
-  </div></div><div class="kaki"><span>6 / 9</span></div></section>
+  </div></div><div class="kaki"><span>6 / 10</span></div></section>
 <section class="slaid"><div class="lencana">Bentuk<em>Badan</em></div><div class="isi">
     <h1 class="kecil-h">Senarai penuh <span class="biru">(screenshot ni)</span></h1>
     <table>
@@ -176,18 +183,24 @@
       <tbody><tr><td>✓ Sate Ayam (10 cucuk)</td><td>48 g</td><td>345</td></tr><tr><td>✓ Tom Yam Campur</td><td>42 g</td><td>430</td></tr><tr><td>✓ Murtabak Ayam</td><td>40 g</td><td>435</td></tr><tr><td>✓ Ayam Masak Merah</td><td>38 g</td><td>510</td></tr><tr><td>✓ Puding Telur Kukus</td><td>37 g</td><td>350</td></tr><tr><td>✓ Soto Ayam</td><td>36 g</td><td>400</td></tr><tr><td>✓ Ikan Bakar Air Asam</td><td>35 g</td><td>270</td></tr><tr><td>✓ Nasi Lemak</td><td>32 g</td><td>470</td></tr><tr><td>✓ Telur Rebus Sambal (2 biji)</td><td>13 g</td><td>170</td></tr></tbody>
     </table>
     <div class="nota hijau statik">*satu hidangan, versi kurang minyak dalam buku.</div>
-  </div><div class="kaki"><span>7 / 9</span></div></section>
+  </div><div class="kaki"><span>7 / 10</span></div></section>
 <section class="slaid"><div class="lencana">Bentuk<em>Badan</em></div><div class="isi">
     <div class="nota">contoh sehari:</div>
     <h1 class="h1-8">155 g protein, <mark>tetap makan sedap</mark></h1>
     <div class="hari"><div><img src="file:///home/user/ubiquitous-enigma/fitness/buku/gambar/resepi/1.jpg"><span>Sarapan</span><b>Nasi Lemak</b><i>32 g · 470 kcal</i></div><div><img src="file:///home/user/ubiquitous-enigma/fitness/buku/gambar/resepi/28.jpg"><span>Tengah hari</span><b>Ayam Masak Merah</b><i>38 g · 510 kcal</i></div><div><img src="file:///home/user/ubiquitous-enigma/fitness/buku/gambar/resepi/25.jpg"><span>Snek</span><b>Puding Telur Kukus</b><i>37 g · 350 kcal</i></div><div><img src="file:///home/user/ubiquitous-enigma/fitness/buku/gambar/resepi/72.jpg"><span>Makan malam</span><b>Sate Ayam (10 cucuk)</b><i>48 g · 345 kcal</i></div></div>
     <div class="jumlah"><span>Jumlah</span><b>155 g protein</b><b>1,675 kcal</b></div>
-  </div><div class="kaki"><span>8 / 9</span></div></section>
+  </div><div class="kaki"><span>8 / 10</span></div></section>
 <section class="slaid"><div class="lencana">Bentuk<em>Badan</em></div><div class="isi">
     <div class="nota">nak senarai penuh?</div>
     <h1 class="h1-9">100 resepi + <mark>13 program latihan</mark></h1>
     <p class="besar kecil-p">Kalori dan protein bagi setiap hidangan, serta program ikut sasaran: turun lemak, bina otot, perut rata, punggung.</p>
     <div class="nota-kuning"><b>Komen <em class="biru">"RESEPI"</em></b><span>dan saya hantar pautannya</span></div>
     <div class="buku2"><img src="file:///home/user/ubiquitous-enigma/fitness/public/img/kulit-resepi.jpg"><img src="file:///home/user/ubiquitous-enigma/fitness/public/img/kulit-latihan.jpg"></div>
-  </div><div class="kaki"><span>9 / 9</span></div></section>
+  </div><div class="kaki"><span>9 / 10</span></div></section>
+<section class="slaid"><div class="lencana">Bentuk<em>Badan</em></div><div class="isi">
+    <div class="nota">sumber:</div>
+    <h1 class="kecil-h">Rujukan</h1>
+    <p class="sub-r">Fakta dalam post ini berdasarkan kajian berikut:</p>
+    <ol class="rujuk"><li><b>Protein 1.6–2.2 g/kg sehari</b>Morton et al. (2018). <i>British Journal of Sports Medicine</i>, 52(6), 376–384.</li><li><b>Protein 30–40 g setiap hidangan</b>Schoenfeld &amp; Aragon (2018). How much protein can the body use in a single meal? <i>J. Int. Soc. Sports Nutrition</i>, 15, 10.</li><li><b>Protein dan senaman</b>Jäger et al. (2017). ISSN position stand: Protein and exercise. <i>J. Int. Soc. Sports Nutrition</i>, 14, 20.</li><li><b>Kiraan kalori 4/4/9</b>FAO (2003). <i>Food energy: Methods of analysis and conversion factors</i>. Food and Nutrition Paper 77.</li><li><b>Nilai protein &amp; kalori hidangan</b>Anggaran Buku Resepi BentukBadan. Semakan: Malaysian Food Composition Database (MyFCD), KKM.</li></ol>
+  </div><div class="kaki"><span>10 / 10</span></div></section>
 </body></html>

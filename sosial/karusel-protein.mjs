@@ -29,7 +29,7 @@ const HIDANGAN = {
 };
 const pasangan = [[1, 72], [34, 53], [28, 47], [22, 25]];
 const sehari = [[1, "Sarapan"], [28, "Tengah hari"], [25, "Snek"], [72, "Makan malam"]];
-const JUMLAH = 9;
+const JUMLAH = 10;
 
 const lencana = `<div class="lencana">Bentuk<em>Badan</em></div>`;
 const kaki = (i) => `<div class="kaki"><span>${i} / ${JUMLAH}</span>${i === 1 ? "<span>leret ➜</span>" : ""}</div>`;
@@ -100,6 +100,12 @@ const slaid = [
     <p class="besar kecil-p">Kalori dan protein bagi setiap hidangan, serta program ikut sasaran: turun lemak, bina otot, perut rata, punggung.</p>
     <div class="nota-kuning"><b>Komen <em class="biru">"RESEPI"</em></b><span>dan saya hantar pautannya</span></div>
     <div class="buku2"><img src="${kulit("kulit-resepi.jpg")}"><img src="${kulit("kulit-latihan.jpg")}"></div>
+  </div>`,
+  `<div class="isi">
+    <div class="nota">sumber:</div>
+    <h1 class="kecil-h">Rujukan</h1>
+    <p class="sub-r">Fakta dalam post ini berdasarkan kajian berikut:</p>
+    <ol class="rujuk"><li><b>Protein 1.6–2.2 g/kg sehari</b>Morton et al. (2018). <i>British Journal of Sports Medicine</i>, 52(6), 376–384.</li><li><b>Protein 30–40 g setiap hidangan</b>Schoenfeld &amp; Aragon (2018). How much protein can the body use in a single meal? <i>J. Int. Soc. Sports Nutrition</i>, 15, 10.</li><li><b>Protein dan senaman</b>Jäger et al. (2017). ISSN position stand: Protein and exercise. <i>J. Int. Soc. Sports Nutrition</i>, 14, 20.</li><li><b>Kiraan kalori 4/4/9</b>FAO (2003). <i>Food energy: Methods of analysis and conversion factors</i>. Food and Nutrition Paper 77.</li><li><b>Nilai protein &amp; kalori hidangan</b>Anggaran Buku Resepi BentukBadan. Semakan: Malaysian Food Composition Database (MyFCD), KKM.</li></ol>
   </div>`,
 ];
 
@@ -179,6 +185,13 @@ const html = `<!doctype html><html><head><meta charset="utf-8">
   .h1-9 { font-size: 80px; }
   .kecil-p { font-size: 40px; margin-top: 24px; }
   .nota.hijau.statik { position: static; margin-top: 26px; font-size: 36px; }
+  .rujuk { list-style: none; padding: 0; margin-top: 30px; counter-reset: r; }
+  .rujuk li { counter-increment: r; position: relative; padding: 18px 0 18px 64px; border-bottom: 3px dashed #d4cdb8; font-size: 25px; line-height: 1.38; }
+  .rujuk li::before { content: counter(r); position: absolute; left: 0; top: 16px; width: 44px; height: 44px; border-radius: 50%; background: #ffd523;
+    font-family: "Archivo Black"; font-size: 22px; display: grid; place-items: center; }
+  .rujuk b { display: block; font-family: Kalam; font-size: 32px; color: #1f8a4c; font-weight: 700; margin-bottom: 2px; }
+  .rujuk i { color: #5d584a; }
+  .sub-r { font-family: Kalam; font-size: 36px; color: #6b6555; margin-top: 6px; }
   .buku2 { position: absolute; bottom: 0; right: 0; width: 400px; height: 330px; }
   .buku2 img { position: absolute; width: 210px; }
   .buku2 img:first-child { left: 0; top: 30px; transform: rotate(-7deg); }
