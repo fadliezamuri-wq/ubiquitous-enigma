@@ -279,7 +279,7 @@ const Kalkulator: React.FC = () => {
 const NOTA_AKHIR: Segmen[] = [
   { teks: "rm10 sehari je\nsebulan = rm300\n\n5 tahun = rm18,250", mula: -100 },
   { teks: "\n\ntapi kalau letak kat tempat dapat ~5% setahun...", mula: 0.4 },
-  { teks: "\n= rm20,686", mula: 5.6, tebal: true },
+  { teks: "\n≈ rm20,700", mula: 5.6, tebal: true },
   { teks: "\n\nni dah cukup deposit rumah rm200k 😭", mula: 6.6, cps: 26 },
   { teks: "\n\n*anggaran, tak dijamin. bukan nasihat kewangan", mula: 8.4, kelabu: true, cps: 60 },
 ];

@@ -237,8 +237,8 @@ export const KadKredit3D: React.FC = () => {
       <Teks name="Jimat" mula={22.6} top={430} saiz={72}>
         jimat {rm(FAEDAH_MIN - FAEDAH_TETAP)} 🤯
       </Teks>
-      <Teks name="Penafian" mula={22.6} top={530} saiz={28} warna="#94a3b8">
-        anggaran: faedah 18% setahun, minimum 5% atau RM50. bukan nasihat kewangan
+      <Teks name="Penafian" mula={12} top={620} saiz={28} warna="#94a3b8">
+        anggaran guna kadar maksimum 18% setahun (kadar sebenar 15%–18% ikut rekod bayaran). minimum 5% atau RM50. bukan nasihat kewangan
       </Teks>
 
       <Audio src={staticFile("sfx/clink.wav")} from={s(4.3)} volume={0.6} />
