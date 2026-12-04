@@ -159,6 +159,7 @@
 </style>
 </head>
 <body>
+<div id="banner" class="banner hidden" role="status"></div>
 
 <nav><div class="wrap">
   <a class="logo" href="./">Bentuk<span>Badan</span></a>
@@ -302,8 +303,8 @@
     <h2>Tiga langkah mudah.</h2>
     <div class="langkah" style="margin-top:22px">
       <div><h3>Isi borang</h3><p class="muted">Masukkan nama, e-mel dan nombor telefon. Pastikan e-mel betul kerana ebook dihantar ke situ.</p></div>
-      <div><h3>Buat bayaran</h3><p class="muted">Buat pindahan bank atau DuitNow ke akaun Maybank kami, kemudian isi butiran pembayaran dalam borang.</p></div>
-      <div><h3>Terima ebook</h3><p class="muted">Ebook PDF dihantar ke e-mel anda sebaik sahaja pindahan disahkan, biasanya dalam tempoh 24 jam.</p></div>
+      <div><h3>Buat bayaran</h3><p class="muted">Bayar melalui FPX, imbas DuitNow QR, atau buat pindahan bank ke akaun Maybank kami.</p></div>
+      <div><h3>Terima ebook</h3><p class="muted">FPX: ebook dihantar automatik dalam beberapa minit. DuitNow QR atau pindahan bank: sebaik sahaja disahkan, biasanya dalam 24 jam.</p></div>
     </div>
   </div>
 </section>
@@ -317,6 +318,7 @@
 
     <form id="borang" class="borang" novalidate>
       <div id="ralat"></div>
+      <input type="text" id="laman" name="laman" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
 
       <fieldset>
         <legend>1. Pilih pakej</legend>
@@ -332,9 +334,27 @@
         </div>
       </fieldset>
 
-      <div id="bahagianBank">
-        <div class="bank">
-          <p style="margin:0 0 10px;font-weight:800">3. Pindahkan jumlah tepat ke akaun berikut:</p>
+      <fieldset>
+        <legend>3. Kaedah bayaran</legend>
+        <div class="pilihan">
+          <label id="lblFpx"><input type="radio" name="kaedah" value="fpx"> <span>FPX (perbankan dalam talian)<small id="fpxNota">Bayar terus dengan akaun bank anda. Ebook dihantar automatik dalam beberapa minit.</small></span></label>
+          <label><input type="radio" name="kaedah" value="qr"> <span>DuitNow QR<small>Imbas kod QR dengan aplikasi bank atau e-dompet anda.</small></span></label>
+          <label><input type="radio" name="kaedah" value="bank"> <span>Pindahan bank ke Maybank<small>Pindahkan wang menggunakan nombor akaun.</small></span></label>
+        </div>
+      </fieldset>
+
+      <div id="bahagianFpx" class="bank hidden">
+        <p style="margin:0;font-weight:700">Selepas menekan butang di bawah, anda akan dibawa ke halaman FPX untuk memilih bank dan membayar. Ebook dihantar ke e-mel anda secara automatik sebaik sahaja bayaran berjaya.</p>
+      </div>
+
+      <div id="bahagianManual">
+        <div class="bank" id="kotakQr">
+          <p style="margin:0 0 12px;font-weight:800">Imbas kod QR ini dan bayar jumlah tepat: <span id="qJumlah"></span></p>
+          <img src="img/duitnow-qr.jpg" alt="DuitNow QR Maybank atas nama Fadlie Bin Zamuri" width="491" height="533" style="width:100%;max-width:280px;border-radius:12px;margin:0 auto">
+          <p style="margin:12px 0 0;font-size:14px" class="muted">Di telefon: tangkap skrin kod QR ini, kemudian buka aplikasi bank anda → DuitNow QR → pilih gambar daripada galeri. Simpan resit.</p>
+        </div>
+        <div class="bank" id="kotakBank">
+          <p style="margin:0 0 10px;font-weight:800">Pindahkan jumlah tepat ke akaun berikut:</p>
           <dl>
             <dt>Bank</dt><dd id="bNama"></dd>
             <dt>No. akaun</dt><dd><span id="bAkaun"></span><button type="button" class="salin" data-salin="bAkaun">Salin</button></dd>
@@ -342,11 +362,10 @@
             <dt>Jumlah</dt><dd><span id="bJumlah"></span><button type="button" class="salin" data-salin="bJumlah">Salin</button></dd>
             <dt>Rujukan</dt><dd>Nama anda + "Ebook"</dd>
           </dl>
-          <p style="margin:0;font-size:14px" class="muted">Gunakan aplikasi bank anda (Maybank2u, CIMB Clicks, MyBSN dan lain-lain) atau DuitNow. Simpan resit pindahan.</p>
+          <p style="margin:0;font-size:14px" class="muted">Gunakan aplikasi bank anda (MAE, Maybank2u, CIMB Clicks dan lain-lain). Simpan resit pindahan.</p>
         </div>
         <fieldset>
           <legend>4. Butiran pembayaran</legend>
-          <input type="text" id="laman" name="laman" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
           <div class="baris2">
             <div class="medan"><label for="pNama">Nama pemilik akaun pembayar</label><input id="pNama" maxlength="80"><small>Seperti yang tertera pada resit bank.</small></div>
             <div class="medan"><label for="pBank">Bank pembayar</label>
@@ -377,7 +396,7 @@
     <p class="tulis">Soalan lazim</p>
     <h2>Ada soalan?</h2>
     <details><summary>Bagaimana saya menerima ebook?</summary><p>Ebook dihantar ke e-mel anda sebagai lampiran PDF. Simpan fail itu dalam telefon atau komputer supaya boleh dibuka bila-bila masa.</p></details>
-    <details><summary>Berapa lama saya perlu tunggu?</summary><p>Sebaik sahaja kami mengesahkan wang telah masuk ke akaun, biasanya dalam tempoh 24 jam. Anda akan menerima e-mel pengesahan pesanan serta-merta selepas menghantar borang.</p></details>
+    <details><summary>Berapa lama saya perlu tunggu?</summary><p>Bayaran FPX: dalam beberapa minit selepas bayaran berjaya, secara automatik. DuitNow QR atau pindahan bank: sebaik sahaja kami mengesahkan wang telah masuk, biasanya dalam tempoh 24 jam.</p></details>
     <details><summary>Saya tidak menerima e-mel. Apa perlu dibuat?</summary><p>Semak folder Spam atau Promosi. Jika masih tiada, hubungi kami dengan nombor pesanan anda dan kami akan menghantar semula.</p></details>
     <details><summary>Adakah ini buku fizikal?</summary><p>Tidak. Kedua-dua buku ialah ebook dalam format PDF yang boleh dibaca di telefon, tablet atau komputer, dan boleh dicetak sendiri.</p></details>
     <details><summary>Saya pemula dan tidak pernah ke gimnasium. Sesuai ke?</summary><p>Sesuai. Buku Latihan mempunyai program untuk pemula mutlak dan usia 40 tahun ke atas, serta program di rumah tanpa sebarang alatan.</p></details>
@@ -411,10 +430,17 @@ const FAEDAH = {
 
 function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2200); }
 function pakejDipilih() { return cfg.pakej.find((p) => p.id === document.querySelector('input[name="pakej"]:checked')?.value); }
+function kaedah() { return document.querySelector('input[name="kaedah"]:checked')?.value; }
 function kemaskini() {
-  const p = pakejDipilih();
+  const p = pakejDipilih(), k = kaedah();
   $("#jumlah").textContent = p ? rm(p.harga) : "RM0.00";
   $("#bJumlah").textContent = p ? rm(p.harga) : "–";
+  $("#qJumlah").textContent = p ? rm(p.harga) : "–";
+  $("#bahagianFpx").classList.toggle("hidden", k !== "fpx");
+  $("#bahagianManual").classList.toggle("hidden", k === "fpx");
+  $("#kotakQr").classList.toggle("hidden", k !== "qr");
+  $("#kotakBank").classList.toggle("hidden", k !== "bank");
+  $("#hantar").textContent = k === "fpx" ? "Bayar melalui FPX" : "Hantar butiran pembayaran";
 }
 
 const jumlahAsing = cfg.pakej.filter((p) => p.id !== "kombo").reduce((t, p) => t + p.harga, 0);
@@ -434,9 +460,15 @@ $("#bPemilik").textContent = cfg.bank.pemilik;
 if (!cfg.bank.pemilik) { $("#bPemilik").classList.add("hidden"); $("#bPemilikDt").classList.add("hidden"); }
 const wa = (teks) => `https://wa.me/${cfg.whatsapp}${teks ? "?text=" + encodeURIComponent(teks) : ""}`;
 if (cfg.whatsapp) $("#hubungi").innerHTML = `Pertanyaan: <a style="color:#fff" href="${wa()}" target="_blank" rel="noopener">WhatsApp kami</a>`;
+if (cfg.fpx && cfg.SKRIP_URL) document.querySelector('input[name="kaedah"][value="fpx"]').checked = true;
+else {
+  $("#lblFpx").classList.add("mati"); $("#lblFpx input").disabled = true;
+  $("#fpxNota").textContent = "Belum tersedia buat masa ini. Sila guna DuitNow QR atau pindahan bank.";
+  document.querySelector('input[name="kaedah"][value="qr"]').checked = true;
+}
 kemaskini();
 
-document.addEventListener("change", (e) => { if (e.target.name === "pakej") kemaskini(); });
+document.addEventListener("change", (e) => { if (e.target.name === "pakej" || e.target.name === "kaedah") kemaskini(); });
 document.addEventListener("click", async (e) => {
   const pilih = e.target.closest("[data-pilih]");
   if (pilih) { const r = document.querySelector(`input[name="pakej"][value="${pilih.dataset.pilih}"]`); if (r) { r.checked = true; kemaskini(); } }
@@ -451,6 +483,7 @@ function semak(b) {
   if (b.nama.trim().length < 2) return "Sila isi nama penuh.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.emel.trim())) return "Alamat e-mel tidak sah. Ebook akan dihantar ke e-mel ini.";
   if (!/^\+?\d{9,15}$/.test(b.telefon.replace(/[^\d+]/g, ""))) return "Nombor telefon tidak sah (contoh 0123456789).";
+  if (b.kaedah === "fpx") return "";
   if (b.pembayar.nama.trim().length < 2) return "Sila isi nama pemilik akaun yang membuat bayaran.";
   if (!b.pembayar.bank) return "Sila pilih bank yang digunakan untuk membayar.";
   if (b.pembayar.rujukan.trim().length < 3) return "Sila isi nombor rujukan transaksi daripada resit bank.";
@@ -475,7 +508,7 @@ $("#borang").addEventListener("submit", async (e) => {
   const papar = (m) => { $("#ralat").innerHTML = `<div class="ralat">${m}</div>`; $("#ralat").scrollIntoView({ block: "center" }); };
   const masa = $("#pMasa").value ? new Date($("#pMasa").value).toLocaleString("ms-MY") : "";
   const id = "EB" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
-  const body = { id, laman: $("#laman").value, nama: $("#nama").value, emel: $("#emel").value.trim(), telefon: $("#telefon").value, pakej: pakejDipilih()?.id,
+  const body = { id, laman: $("#laman").value, nama: $("#nama").value, emel: $("#emel").value.trim(), telefon: $("#telefon").value, pakej: pakejDipilih()?.id, kaedah: kaedah(),
     pembayar: { nama: $("#pNama").value, bank: $("#pBank").value, rujukan: $("#pRujukan").value, masa, nota: $("#pNota").value } };
   const r = semak(body); if (r) return papar(esc(r));
   if (!cfg.SKRIP_URL) return papar(`Borang pesanan belum disambungkan.${cfg.whatsapp ? ` Sila <a href="${wa(`Salam, saya nak beli ${pakejDipilih()?.nama}.`)}" target="_blank" rel="noopener">WhatsApp kami</a> untuk membuat pesanan.` : ""}`);
@@ -485,12 +518,32 @@ $("#borang").addEventListener("submit", async (e) => {
     const res = await fetch(cfg.SKRIP_URL, { method: "POST", headers: { "content-type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
     const out = await res.json();
     if (!out.ok) throw Object.assign(new Error(out.ralat || "Ralat. Cuba lagi."), { dariSkrip: true });
+    if (out.url) { btn.textContent = "Membuka FPX…"; location.href = out.url; return; }
     selesai(out.id || id, body.emel);
   } catch (err) {
     if (err.dariSkrip) papar(esc(err.message));
     else papar(`Sambungan gagal. Semak internet anda dan cuba lagi.${cfg.whatsapp ? ` Jika masalah berterusan, <a href="${wa(`Salam, saya nak buat pesanan ${id} tetapi borang gagal dihantar.`)}" target="_blank" rel="noopener">WhatsApp kami</a>.` : ""}`);
-  } finally { btn.disabled = false; btn.textContent = asal; }
+  } finally { if (!location.href.includes("toyyibpay")) { btn.disabled = false; btn.textContent = asal; } }
 });
+
+// Pembeli dibawa kembali dari ToyyibPay: ?status_id=1&billcode=...&order_id=...
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const bil = q.get("billcode"); if (!bil) return;
+  const b = $("#banner");
+  const papar = (jenis, teks) => { b.className = "banner " + jenis; b.textContent = teks; };
+  const id = q.get("order_id") ? ` (No. pesanan: ${q.get("order_id")})` : "";
+  if (q.get("status_id") === "3") return papar("gagal", "Bayaran FPX tidak berjaya atau dibatalkan. Anda boleh cuba sekali lagi di bawah." + id);
+  papar("tunggu", "Mengesahkan bayaran anda…" + id);
+  for (let cubaan = 0; cubaan < 4; cubaan++) {
+    try {
+      const r = await fetch(cfg.SKRIP_URL + "?bil=" + encodeURIComponent(bil)).then((x) => x.json());
+      if (r.status === "SAH") return papar("ok", "Bayaran berjaya! Ebook telah dihantar ke e-mel anda. Semak peti masuk (dan folder Spam) dalam beberapa minit." + id);
+    } catch {}
+    await new Promise((ok) => setTimeout(ok, 4000));
+  }
+  papar("tunggu", "Bayaran anda sedang diproses oleh bank. Ebook akan dihantar ke e-mel sebaik sahaja bayaran disahkan." + id);
+})();
 </script>
 </body>
 </html>

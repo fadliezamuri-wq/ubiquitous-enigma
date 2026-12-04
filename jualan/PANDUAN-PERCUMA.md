@@ -5,15 +5,24 @@ Anggaran masa: 20 hingga 30 minit, sekali sahaja.
 
 ## Cara sistem ini berfungsi
 
+Pembeli boleh memilih tiga cara bayaran:
+
+**FPX (automatik sepenuhnya)**
 ```
-Pembeli buka laman → pindah wang ke Maybank → isi borang
+Pembeli pilih FPX → bayar di halaman bank (melalui ToyyibPay)
         ↓
-Pesanan masuk ke Google Sheet "Pesanan Ebook BentukBadan"
-Pembeli dapat e-mel "pesanan diterima" · Anda dapat e-mel "pesanan baharu"
+Skrip sahkan bayaran terus dengan ToyyibPay → Status SAH
         ↓
-Anda semak aplikasi MAE / Maybank2u → wang dah masuk?
+Gmail anda terus hantar ebook PDF kepada pembeli ✅  (anda hanya terima e-mel makluman jualan)
+```
+
+**DuitNow QR atau pindahan bank (satu klik)**
+```
+Pembeli imbas QR / pindah ke Maybank → isi butiran pembayaran
         ↓
-Tukar Status dalam Sheet kepada SAH → Gmail anda terus hantar ebook PDF kepada pembeli ✅
+Pesanan masuk ke Google Sheet · pembeli dan anda menerima e-mel
+        ↓
+Anda semak MAE → wang dah masuk? → tukar Status kepada SAH → ebook dihantar ✅
 ```
 
 ## Yang sudah disediakan dalam Google Drive anda
@@ -47,6 +56,28 @@ Anda tidak perlu melakukan apa-apa untuk langkah ini.
 6. (Disyorkan) Pilih fungsi **`ujiHantarKeSayaSendiri`** → **Jalankan**. Anda patut menerima e-mel ujian
    berserta kedua-dua ebook dalam Gmail anda.
 
+## Langkah 2b: Sambungkan ToyyibPay (untuk FPX)
+
+1. Log masuk ke **toyyibpay.com** → menu **Category** → **Create Category**, contohnya "Ebook BentukBadan".
+   Salin **Category Code**.
+2. Di papan pemuka ToyyibPay, salin **User Secret Key** anda.
+3. Kembali ke Apps Script → ikon **⚙️ Project Settings** (kiri) → turun ke **Script Properties** →
+   **Add script property**, dan tambah tiga baris berikut:
+
+   | Property | Value |
+   |----------|-------|
+   | `TOYYIBPAY_SECRET_KEY` | User Secret Key anda |
+   | `TOYYIBPAY_CATEGORY_CODE` | Category Code anda |
+   | `LAMAN_URL` | Alamat laman jualan, contohnya `https://bentukbadan.netlify.app` (isi selepas Langkah 4) |
+
+4. Tekan **Save script properties**.
+
+> 🔒 **Jangan kongsi Secret Key** dengan sesiapa, termasuk dalam chat. Simpan di Script Properties sahaja.
+> Sehingga ketiga-tiga nilai ini diisi, pilihan FPX akan menolak pesanan dengan sopan dan pembeli diminta
+> menggunakan DuitNow QR atau pindahan bank.
+
+Untuk menyemak tetapan: pilih fungsi **`semakTetapanFpx`** → **Jalankan** → lihat **Execution log**.
+
 ## Langkah 3: Terbitkan skrip sebagai "Web App"
 
 1. Masih dalam Apps Script, tekan **Deploy → New deployment**.
@@ -74,6 +105,12 @@ Anda tidak perlu melakukan apa-apa untuk langkah ini.
 
 ## Langkah 5: Uji sekali sebelum promosi
 
+**Uji FPX:** beli pakej termurah menggunakan e-mel dan akaun bank anda sendiri. Wang masuk semula ke akaun
+anda (tolak caj kecil ToyyibPay). Selepas bayar, laman memaparkan "Bayaran berjaya", Status dalam Sheet
+bertukar kepada **SAH**, dan ebook sampai ke e-mel anda dalam beberapa minit.
+
+**Uji DuitNow QR / pindahan bank:**
+
 1. Buka laman anda → isi borang menggunakan e-mel anda sendiri → **Hantar butiran pembayaran**.
 2. Semak Gmail: anda patut menerima e-mel **"Pesanan … diterima"** dan **"Pesanan baharu …"**.
 3. Buka Google Sheet → baris baharu muncul dengan Status **MENUNGGU SEMAKAN**.
@@ -87,7 +124,9 @@ Anda tidak perlu melakukan apa-apa untuk langkah ini.
 
 | Situasi | Tindakan anda |
 |---------|---------------|
-| Dapat e-mel "Pesanan baharu" | Semak MAE/Maybank2u. Wang masuk → tukar Status kepada **SAH** |
+| Dapat e-mel "Jualan FPX …" | Tiada tindakan. Ebook sudah dihantar automatik |
+| Dapat e-mel "Pesanan baharu" (QR / pindahan) | Semak MAE/Maybank2u. Wang masuk → tukar Status kepada **SAH** |
+| Status **MENUNGGU FPX** lebih sehari | Pembeli tidak menyelesaikan bayaran FPX. Boleh dibiarkan atau tukar kepada **DITOLAK** |
 | Wang tidak masuk selepas 1–2 hari | Tukar Status kepada **DITOLAK** dan WhatsApp pembeli |
 | Pembeli kata tak terima ebook | Minta semak folder Spam. Kemudian tukar Status kepada **HANTAR SEMULA** |
 | Lajur "Ebook Dihantar" tertulis **RALAT** | Baca mesej ralat. Biasanya ID fail salah atau kuota e-mel harian habis |
@@ -96,7 +135,8 @@ Anda tidak perlu melakukan apa-apa untuk langkah ini.
 
 - Gmail percuma boleh menghantar kira-kira **100 e-mel sehari**. Setiap pesanan menggunakan 3 e-mel (pembeli,
   anda, dan ebook), jadi kira-kira **30 pesanan sehari**. Memadai untuk permulaan.
-- Pengesahan bayaran dibuat secara manual (satu klik dalam Sheet).
+- FPX: automatik. ToyyibPay mengenakan caj kecil bagi setiap transaksi (semak kadar terkini di laman mereka).
+- DuitNow QR dan pindahan bank: percuma, tetapi pengesahan dibuat secara manual (satu klik dalam Sheet).
 - Alamat laman berbentuk `bentukbadan.netlify.app`. Domain sendiri boleh disambungkan kemudian.
 
 ## Menukar harga

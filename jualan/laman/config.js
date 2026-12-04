@@ -1,8 +1,11 @@
 // Tetapan laman jualan. Ubah fail ini sahaja.
 window.BENTUKBADAN = {
-  // URL Web App Google Apps Script (Langkah 3 dalam PANDUAN-PERCUMA.md). Contoh:
+  // URL Web App Google Apps Script (rujuk PANDUAN-PERCUMA.md). Contoh:
   // "https://script.google.com/macros/s/AKfy.../exec"
   SKRIP_URL: "",
+
+  // true = pilihan FPX (ToyyibPay) dipaparkan. Pastikan Script properties ToyyibPay sudah diisi dalam Apps Script.
+  fpx: true,
 
   // Harga (mesti sama dengan KONFIG.PAKEJ dalam Kod.gs)
   pakej: [
