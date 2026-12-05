@@ -5,7 +5,7 @@ const [mode, out, w, h, fps, dur, envf, only] = process.argv.slice(2);
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: +w, height: +h } });
   p.on('console', m => console.log('page:', m.text())); p.on('pageerror', e => console.log('ERR', e.message));
-  await p.goto(`http://127.0.0.1:8765/scene.html?mode=${mode}&w=${w}&h=${h}`);
+  await p.goto(`http://127.0.0.1:8765/${process.env.SCENE||"scene.html"}?mode=${mode}&w=${w}&h=${h}`);
   await p.waitForFunction('window.ready === true', null, { timeout: 120000 });
   const env = fs.readFileSync(envf, 'utf8').trim().split('\n').map(Number);
   const N = Math.round(+fps * +dur);
