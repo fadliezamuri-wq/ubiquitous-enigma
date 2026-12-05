@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;overflow:hidden;background:#000}
+#t{position:absolute;left:0;right:0;top:34px;text-align:center;font:900 64px/1.1 "Arial Rounded MT Bold","Trebuchet MS",sans-serif;color:#fff;
+  -webkit-text-stroke:3px #2b1d4a;text-shadow:0 6px 0 #2b1d4a,0 10px 24px rgba(0,0,0,.35);letter-spacing:1px}
+#s{position:absolute;left:0;right:0;top:112px;text-align:center;font:700 28px "Trebuchet MS",sans-serif;color:#fff;text-shadow:0 3px 0 #2b1d4a}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div id="t"></div><div id="s"></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const W=1600,H=1200, SCENE=+new URLSearchParams(location.search).get('scene')||1;
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(W,H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(38,W/H,0.1,500);
+
+// toon gradient
+const gm=(()=>{const d=new Uint8Array([90,90,90,255,170,170,170,255,235,235,235,255,255,255,255,255]);
+ const t=new THREE.DataTexture(d,4,1);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
+const toon=(c,o={})=>new THREE.MeshToonMaterial({color:c,gradientMap:gm,...o});
+const OUT=new THREE.MeshBasicMaterial({color:0x2b1d4a,side:THREE.BackSide});
+function M(geo,col,{outline=0.035,shadow=true,mat}={}){
+  const g=new THREE.Group();
+  const m=new THREE.Mesh(geo,mat||toon(col)); m.castShadow=shadow; m.receiveShadow=true; g.add(m);
+  if(outline){const o=new THREE.Mesh(geo,OUT);o.scale.setScalar(1+outline);g.add(o);}
+  return g;
+}
+const glow=c=>new THREE.MeshBasicMaterial({color:c});
+
+// ---------- the robot "Klo" ----------
+function robot({wave=0,armL=0,armR=0,body=0xff8a4c}={}){
+  const r=new THREE.Group();
+  const torso=M(new THREE.CapsuleGeometry(0.62,0.5,8,24),body); torso.position.y=1.15; r.add(torso);
+  const belly=M(new THREE.CircleGeometry(0.28,32),0,{outline:0,mat:glow(0xffe08a)}); belly.position.set(0,1.15,0.63); r.add(belly);
+  const core=M(new THREE.SphereGeometry(0.14,24,16),0,{outline:0.08,mat:glow(0xff5d8f)}); core.position.set(0,1.17,0.62); r.add(core);
+  // head
+  const head=new THREE.Group(); head.position.y=2.35; r.add(head);
+  head.add(M(new RoundedBoxGeometry(1.55,1.2,1.2,6,0.38),0xfff4e6));
+  const face=M(new RoundedBoxGeometry(1.22,0.82,0.1,4,0.05),0x1f2340,{outline:0}); face.position.z=0.58; head.add(face);
+  for(const s of[-1,1]){
+    const e=M(new THREE.CapsuleGeometry(0.1,0.18,6,16),0,{outline:0,mat:glow(0x6ff7ff)}); e.position.set(0.28*s,0.06,0.65); head.add(e);
+    const sp=M(new THREE.SphereGeometry(0.035,12,8),0,{outline:0,mat:glow(0xffffff)}); sp.position.set(0.28*s+0.04,0.14,0.75); head.add(sp);
+    const ch=M(new THREE.CircleGeometry(0.09,24),0,{outline:0,mat:new THREE.MeshBasicMaterial({color:0xff7fa8,transparent:true,opacity:.8})}); ch.position.set(0.47*s,-0.17,0.64); head.add(ch);
+    const ear=M(new THREE.CylinderGeometry(0.2,0.2,0.16,24),body); ear.rotation.z=Math.PI/2; ear.position.x=0.82*s; head.add(ear);
+  }
+  const smile=M(new THREE.TorusGeometry(0.13,0.03,8,24,Math.PI),0,{outline:0,mat:glow(0x6ff7ff)}); smile.rotation.z=Math.PI; smile.position.set(0,-0.14,0.65); head.add(smile);
+  const ant=M(new THREE.CylinderGeometry(0.03,0.03,0.4,8),0x8a8fb0); ant.position.y=0.78; head.add(ant);
+  const bulb=M(new THREE.SphereGeometry(0.13,20,14),0,{outline:0.08,mat:glow(0xffd84d)}); bulb.position.y=1.02; head.add(bulb);
+  const pl=new THREE.PointLight(0xffd84d,3,3); pl.position.y=1.02; head.add(pl);
+  // arms
+  const mkArm=(s,ang)=>{const p=new THREE.Group(); p.position.set(0.66*s,1.45,0);
+    const a=M(new THREE.CapsuleGeometry(0.13,0.55,6,16),body); a.position.y=-0.38; p.add(a);
+    const h=M(new THREE.SphereGeometry(0.2,20,14),0xfff4e6); h.position.y=-0.78; p.add(h);
+    p.rotation.z=s*ang; r.add(p); return p;};
+  r.armL=mkArm(-1,armL); r.armR=mkArm(1,wave||armR);
+  for(const s of[-1,1]){const l=M(new THREE.CapsuleGeometry(0.15,0.25,6,16),0x8a8fb0); l.position.set(0.3*s,0.38,0); r.add(l);
+    const f=M(new RoundedBoxGeometry(0.4,0.22,0.55,4,0.1),body); f.position.set(0.3*s,0.12,0.08); r.add(f);}
+  r.head=head; return r;
+}
+
+function lights(sky,ground,sunInt=2.6){
+  scene.add(new THREE.HemisphereLight(sky,ground,1.4));
+  const sun=new THREE.DirectionalLight(0xffffff,sunInt); sun.position.set(6,12,8); sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12}); sun.shadow.bias=-0.0005;
+  scene.add(sun); return sun;
+}
+function gradientBg(top,bot){
+  const c=document.createElement('canvas');c.width=2;c.height=256;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,top);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,2,256);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;scene.background=t;
+}
+function cloud(x,y,z,s=1){const g=new THREE.Group();
+  [[0,0,0,1],[0.9,-0.1,0,0.75],[-0.9,-0.15,0,0.7],[0.4,0.45,0,0.7]].forEach(([a,b,c,r])=>{const m=M(new THREE.SphereGeometry(r,24,16),0xffffff,{outline:0.03,shadow:false});m.position.set(a,b,c);g.add(m)});
+  g.position.set(x,y,z);g.scale.setScalar(s);scene.add(g);}
+function tree(x,z,s=1,col=0x58c96b){const g=new THREE.Group();
+  const t=M(new THREE.CylinderGeometry(0.12,0.18,0.9,10),0x9b6a43);t.position.y=0.45;g.add(t);
+  const a=M(new THREE.SphereGeometry(0.6,20,14),col);a.position.y=1.25;g.add(a);
+  const b=M(new THREE.SphereGeometry(0.42,20,14),col);b.position.set(0.35,1.0,0.1);g.add(b);
+  g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);}
+function star(r1,r2){const s=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.PI/2,r=i%2?r2:r1;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
+  return new THREE.ExtrudeGeometry(s,{depth:0.12,bevelEnabled:true,bevelSize:0.04,bevelThickness:0.04,bevelSegments:3});}
+const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+const T=document.getElementById('t'),S=document.getElementById('s');
+
+// ================= SCENE 1: Hello on floating island =================
+if(SCENE===1){
+  T.textContent='Hai! Saya Klo 👋';S.textContent='Robot AI kecil yang suka membantu';
+  gradientBg('#7fd3ff','#d9f4ff'); lights(0xcff0ff,0x6ab04c);
+  const isl=M(new THREE.CylinderGeometry(5,3.2,1.2,48),0x6fd46b); isl.position.y=-0.6; scene.add(isl);
+  const dirt=M(new THREE.ConeGeometry(3.4,3.2,40),0xb07b4f); dirt.rotation.x=Math.PI; dirt.position.y=-2.75; scene.add(dirt);
+  tree(-3.2,-1.2,1.3); tree(3.4,-0.8,1.1,0x7bdc5a); tree(-2.1,-2.6,0.9,0x46b86a); tree(2.4,-2.7,1.0);
+  for(let i=0;i<14;i++){const c=[0xff6fa8,0xffd84d,0xffffff,0xb78cff][i%4];const f=M(new THREE.SphereGeometry(0.09,12,8),c,{outline:0.15});
+    const a=rnd()*Math.PI*2,d=1.8+rnd()*2.6;f.position.set(Math.cos(a)*d,0.08,Math.sin(a)*d*0.8);scene.add(f);}
+  const r=robot({wave:2.6,armL:0.25}); r.rotation.y=-0.15; scene.add(r); r.head.rotation.z=0.1;
+  // speech bubble with heart
+  const b=M(new THREE.SphereGeometry(0.6,32,20),0xffffff); b.scale.set(1.2,0.9,0.4); b.position.set(2.1,4.1,0); scene.add(b);
+  const hs=new THREE.Shape();hs.moveTo(0,-0.25);hs.bezierCurveTo(-0.5,0.1,-0.25,0.45,0,0.2);hs.bezierCurveTo(0.25,0.45,0.5,0.1,0,-0.25);
+  const h=M(new THREE.ExtrudeGeometry(hs,{depth:0.08,bevelSize:0.03,bevelThickness:0.03,bevelSegments:3}),0xff5d8f);h.position.set(2.1,4.05,0.25);scene.add(h);
+  cloud(-5,5.2,-6,1.2);cloud(5.5,6,-8,1.5);cloud(-1,7,-10,1);
+  const sunb=M(new THREE.SphereGeometry(1.3,32,20),0,{outline:0,mat:glow(0xfff2a0)}); sunb.position.set(7,8,-14); scene.add(sunb);
+  cam.position.set(1.2,3.6,9.5); cam.lookAt(0.3,1.8,0);
+}
+
+// ================= SCENE 2: Creative studio =================
+if(SCENE===2){
+  T.textContent='Klo Si Pelukis AI 🎨';S.textContent='Idea → Imaginasi → Karya';
+  gradientBg('#ffd1e8','#ffeedd'); lights(0xfff0f8,0xd8b4ff,2.3);
+  const floor=M(new THREE.CylinderGeometry(7,7,0.4,64),0xffe3b3,{outline:0.01}); floor.position.y=-0.2; scene.add(floor);
+  const rug=M(new THREE.CylinderGeometry(3,3,0.05,48),0xb78cff,{outline:0}); rug.position.set(0,0.03,0.5); scene.add(rug);
+  // easel
+  const ez=new THREE.Group(); ez.position.set(1.9,0,-0.3); ez.rotation.y=-0.45; scene.add(ez);
+  for(const s of[-1,1]){const l=M(new THREE.BoxGeometry(0.12,3.6,0.12),0xa8714a);l.position.set(0.75*s,1.75,0);l.rotation.z=-0.1*s;ez.add(l);}
+  const back=M(new THREE.BoxGeometry(0.12,3,0.12),0xa8714a);back.position.set(0,1.5,-0.6);back.rotation.x=0.3;ez.add(back);
+  const shelf=M(new THREE.BoxGeometry(2,0.12,0.3),0xa8714a);shelf.position.set(0,1.15,0.12);ez.add(shelf);
+  // painting texture
+  const pc=document.createElement('canvas');pc.width=512;pc.height=400;const x=pc.getContext('2d');
+  let g=x.createLinearGradient(0,0,0,400);g.addColorStop(0,'#5ec8ff');g.addColorStop(1,'#ffc6e6');x.fillStyle=g;x.fillRect(0,0,512,400);
+  x.fillStyle='#ffd84d';x.beginPath();x.arc(390,95,55,0,7);x.fill();
+  x.fillStyle='#4fbf6b';x.beginPath();x.moveTo(0,400);x.lineTo(0,260);x.quadraticCurveTo(140,170,260,280);x.quadraticCurveTo(380,200,512,270);x.lineTo(512,400);x.fill();
+  ['#ff5d8f','#ffd84d','#ff8a4c','#b78cff','#6ff7ff','#ffffff'].forEach((c,i)=>{x.strokeStyle=c;x.lineWidth=16;x.beginPath();x.arc(170,330,230-i*16,Math.PI*1.1,Math.PI*1.75);x.stroke();});
+  x.strokeStyle='#2b1d4a';x.lineWidth=10;x.strokeRect(5,5,502,390);
+  const tex=new THREE.CanvasTexture(pc);tex.colorSpace=THREE.SRGBColorSpace;
+  const cv=M(new THREE.BoxGeometry(2.3,1.8,0.1),0xffffff,{mat:[toon(0xffffff),toon(0xffffff),toon(0xffffff),toon(0xffffff),new THREE.MeshBasicMaterial({map:tex}),toon(0xffffff)]});
+  cv.position.set(0,2.15,0.15);ez.add(cv);
+  // robot holding brush
+  const r=robot({body:0x4cc3ff,armR:2.2,armL:0.5}); r.position.set(-0.9,0,0.6); r.rotation.y=0.5; scene.add(r);
+  r.head.rotation.set(0.05,0.25,-0.08);
+  const brush=new THREE.Group();const st=M(new THREE.CylinderGeometry(0.04,0.04,1,10),0xffd84d);brush.add(st);
+  const tip=M(new THREE.ConeGeometry(0.08,0.25,12),0xff5d8f);tip.position.y=0.62;brush.add(tip);
+  brush.position.set(0,-0.95,0.1);brush.rotation.x=0.4;r.armR.add(brush);
+  // palette in left hand
+  const pal=M(new THREE.CylinderGeometry(0.5,0.5,0.06,32),0xf2d2a2);pal.position.set(0,-0.85,0.25);pal.rotation.x=1.2;r.armL.add(pal);
+  [0xff5d8f,0xffd84d,0x6ff7ff,0x58c96b,0xb78cff].forEach((c,i)=>{const d=M(new THREE.SphereGeometry(0.08,12,8),c,{outline:0.1});const a=i/5*Math.PI*1.6;d.position.set(Math.cos(a)*0.32,0.05,Math.sin(a)*0.32);pal.add(d);});
+  // floating paint blobs & stars
+  const cols=[0xff5d8f,0xffd84d,0x6ff7ff,0x58c96b,0xb78cff,0xff8a4c];
+  for(let i=0;i<16;i++){const m=M(new THREE.SphereGeometry(0.12+rnd()*0.18,20,14),cols[i%6]);m.position.set(-4.5+rnd()*9,2.6+rnd()*2.2,-2.5+rnd()*2);scene.add(m);}
+  for(let i=0;i<5;i++){const s=M(star(0.3,0.13),0xffd84d);s.position.set(-4+i*2+rnd(),4.6+rnd()*0.4,-2.5);s.rotation.z=rnd();scene.add(s);}
+  // paint pots
+  [[-3,0x58c96b],[-2.4,0xff5d8f],[-3.4,0xffd84d]].forEach(([px,c],i)=>{const p=M(new THREE.CylinderGeometry(0.3,0.28,0.45,24),0xdfe3f0);p.position.set(px,0.22,1.4-i*0.6);scene.add(p);
+    const pt=M(new THREE.CylinderGeometry(0.27,0.27,0.05,24),c,{outline:0});pt.position.set(px,0.46,1.4-i*0.6);scene.add(pt);});
+  cam.position.set(0,3.4,9); cam.lookAt(0.2,2.1,0);
+}
+
+// ================= SCENE 3: Space adventure =================
+if(SCENE===3){
+  T.textContent='Klo Meneroka Angkasa 🚀';S.textContent='Belajar tanpa had, sampai ke bintang!';
+  gradientBg('#140a3a','#4a2a8a'); lights(0xb8a8ff,0x302060,2.4);
+  // stars
+  const sg=new THREE.BufferGeometry();const p=[];for(let i=0;i<900;i++)p.push((rnd()-.5)*120,(rnd()-.5)*80,-30-rnd()*40);
+  sg.setAttribute('position',new THREE.Float32BufferAttribute(p,3));scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:0.25})));
+  // planets
+  const pl1=M(new THREE.SphereGeometry(2.6,48,32),0xff8a4c);pl1.position.set(-6.5,-2.8,-6);scene.add(pl1);
+  const ring=M(new THREE.TorusGeometry(3.8,0.22,12,64),0xffd84d,{outline:0.05,shadow:false});ring.rotation.set(1.15,0.2,0.25);ring.position.copy(pl1.position);scene.add(ring);
+  const pl2=M(new THREE.SphereGeometry(1.3,40,28),0x6ff7ff);pl2.position.set(6.5,4.2,-8);scene.add(pl2);
+  const pl3=M(new THREE.SphereGeometry(0.7,32,20),0xff5d8f);pl3.position.set(-4.2,5,-5);scene.add(pl3);
+  const moon=M(new THREE.SphereGeometry(0.45,24,16),0xdfe3f0);moon.position.set(7.2,-1.2,-3);scene.add(moon);
+  // rocket
+  const rk=new THREE.Group();rk.rotation.z=-0.55;rk.rotation.x=0.15;rk.position.set(0.9,0.2,0);scene.add(rk);
+  const bd=M(new THREE.CapsuleGeometry(0.9,2.4,12,32),0xffffff);rk.add(bd);
+  const nose=M(new THREE.ConeGeometry(0.88,1.1,32),0xff5d8f);nose.position.y=2.05;rk.add(nose);
+  const win=M(new THREE.CylinderGeometry(0.42,0.42,0.12,32),0,{mat:toon(0x4cc3ff,{emissive:0x1a4a70})});win.rotation.x=Math.PI/2;win.position.set(0,0.75,0.86);rk.add(win);
+  const band=M(new THREE.CylinderGeometry(0.93,0.93,0.25,32),0xb78cff,{outline:0.01});band.position.y=-0.3;rk.add(band);
+  for(let i=0;i<3;i++){const f=M(new RoundedBoxGeometry(0.12,1.1,0.9,3,0.05),0xff5d8f);const a=i/3*Math.PI*2;f.position.set(Math.sin(a)*0.95,-1.5,Math.cos(a)*0.95);f.rotation.y=a;rk.add(f);}
+  // flame
+  [[0.7,1.4,0xff5d2e],[0.5,1.1,0xffb03a],[0.3,0.75,0xfff2a0]].forEach(([rr,hh,c],i)=>{const f=new THREE.Mesh(new THREE.ConeGeometry(rr,hh,24),glow(c));f.rotation.x=Math.PI;f.position.y=-2.2-hh/2+0.2+i*0.05;rk.add(f);});
+  const fl=new THREE.PointLight(0xffa040,25,8);fl.position.y=-3;rk.add(fl);
+  // robot riding on top
+  const r=robot({body:0x58c96b,wave:2.8,armL:0.9}); r.scale.setScalar(0.6); r.position.set(-0.78,0.1,0.25); r.rotation.set(0,0.35,0.55); rk.add(r);
+  // smoke puffs trail
+  for(let i=0;i<9;i++){const s=M(new THREE.SphereGeometry(0.35+i*0.08,20,14),0xe8e0ff,{outline:0.03,shadow:false});
+    s.position.set(-1.9-i*0.75+rnd()*0.3,-2.4-i*0.9+rnd()*0.3,-0.5-i*0.2);scene.add(s);}
+  for(let i=0;i<7;i++){const s=M(star(0.28,0.12),[0xffd84d,0xffffff,0x6ff7ff][i%3]);s.position.set(-6+rnd()*12,-3+rnd()*8,-3-rnd()*3);s.rotation.z=rnd()*2;scene.add(s);}
+  cam.position.set(0,0.6,12.5); cam.lookAt(0,0.6,0);
+}
+
+renderer.render(scene,cam);
+window.DONE=true;
+</script></body></html>
