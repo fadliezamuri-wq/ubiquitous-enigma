@@ -1,0 +1,227 @@
+"""Flat-illustration jemaah video: faceless imam with headset mic in front of a row of jemaah,
+cream background, italic title, word-by-word Quran text + Malay translation.
+usage: render9.py <scratch> <hadid|furqan|imran> [preview_frame]"""
+import sys, json, math, subprocess, wave, os
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from multiprocessing import Pool
+S, JOB = sys.argv[1], sys.argv[2]
+W, H, FPS, SS = 1080, 1920, 30, 2
+OUT = f"{S}/v8/{JOB}"; os.makedirs(OUT, exist_ok=True)
+
+# ---------------- recitation jobs ----------------
+OPEN = str.maketrans({"ٗ": "ࣰ", "ٞ": "ࣱ", "ٖ": "ࣲ"})
+QJ = json.load(open(f"{S}/npm/qj/package/dist/quran.json"))
+def verses(sura, nums): return {n: QJ[sura-1]["verses"][n-1]["text"].translate(OPEN).split() for n in nums}
+def num(n): return "۝" + "".join(chr(0x660+int(c)) for c in str(n))
+def from_stt(sg, ws):
+    """word start times for Quran words ws from a Whisper segment (index-scaled when counts differ)"""
+    st = [w[0] for w in sg["words"]]; n, m = len(ws), len(st)
+    return [st[min(m-1, round(k*m/n))] for k in range(n)] if n != m else st
+
+if JOB == "hadid":
+    AUDIO = f"{S}/voice.wav"; V = verses(57, (28, 29))
+    TITLE = ("Bacaan Surah Al-Hadid", "Ayat 28 – 29  •  Tenang Di Waktu Malam")
+    SPEC = [(V[28][:11], [3.4, 6.2, 7.1, 8.1, 8.8, 9.2, 10.6, 11.9, 13.0, 14.0, 14.4], 19.75, None,
+             "Wahai orang-orang yang beriman! Bertakwalah kepada Allah dan berimanlah kepada Rasul-Nya, nescaya Allah memberikan kepadamu dua bahagian daripada rahmat-Nya,"),
+            (V[28][11:], [19.9, 21.0, 21.6, 22.5, 24.5, 25.0, 26.2, 26.9, 28.5, 29.5], 31.7, 28,
+             "dan menjadikan untukmu cahaya yang dengannya kamu berjalan, serta Dia mengampunimu. Dan Allah Maha Pengampun, Maha Penyayang."),
+            (V[29][:11], [32.0, 33.4, 34.1, 34.8, 35.8, 36.8, 38.0, 38.4, 39.7, 40.2, 41.5], 41.95, None,
+             "supaya Ahli Kitab mengetahui bahawa mereka tidak berkuasa sedikit pun atas kurnia Allah,"),
+            (V[29][11:-4], [42.1, 43.4, 45.1, 45.7, 46.4, 47.7, 48.1], 51.6, None,
+             "dan bahawa kurnia itu di tangan Allah; Dia memberikannya kepada sesiapa yang Dia kehendaki."),
+            (V[29][-4:], [52.0, 53.4, 54.0, 54.7], 999, 29, "Dan Allah mempunyai kurnia yang besar.")]
+elif JOB == "furqan":
+    AUDIO = f"{S}/v5/voice.wav"; V = verses(25, range(70, 74)); stt = json.load(open(f"{S}/v5/stt.json"))
+    TITLE = ("Bacaan Surah Al-Furqan", "Ayat 70 – 73  •  Pintu Taubat Sentiasa Terbuka")
+    TR = ["...dan Allah Maha Pengampun, Maha Penyayang.",
+          "Dan sesiapa yang bertaubat dan beramal soleh, maka sesungguhnya dia bertaubat kepada Allah dengan sebenar-benar taubat.",
+          "Dan mereka yang tidak menjadi saksi palsu, dan apabila mereka melalui perkara yang sia-sia, mereka melaluinya dengan menjaga kehormatan diri.",
+          "Dan mereka yang apabila diberi peringatan dengan ayat-ayat Tuhan mereka, tidaklah mereka bersikap seperti orang yang pekak dan buta."]
+    WS = [V[70][-4:], V[71], V[72], V[73]]
+    SPEC = [(WS[k], from_stt(stt[k], WS[k]), stt[k+1]["start"]-0.15 if k < 3 else 999, 70+k, TR[k]) for k in range(4)]
+else:
+    AUDIO = f"{S}/v2/voice.wav"; V = verses(3, range(190, 195)); stt = json.load(open(f"{S}/v2/stt.json"))
+    TITLE = ("Bacaan Surah Ali 'Imran", "Ayat 190 – 194  •  Renungan Ulul Albab")
+    taawwudh = "أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيۡطَٰنِ ٱلرَّجِيمِ".split()
+    WS = [taawwudh, V[190], V[191][:7], V[191][7:], V[192], V[193][:10], V[193][10:], V[194]]
+    NUMS = [None, 190, None, 191, 192, None, 193, 194]
+    TR = ["Aku berlindung dengan Allah daripada syaitan yang direjam.",
+          "Sesungguhnya pada kejadian langit dan bumi, dan pada pertukaran malam dan siang, terdapat tanda-tanda bagi orang-orang yang berakal;",
+          "(iaitu) orang-orang yang mengingati Allah semasa berdiri, duduk dan berbaring,",
+          "serta memikirkan tentang kejadian langit dan bumi: \"Wahai Tuhan kami, tidaklah Engkau menciptakan semua ini dengan sia-sia. Maha Suci Engkau, maka peliharalah kami daripada azab neraka.\"",
+          "Wahai Tuhan kami, sesungguhnya sesiapa yang Engkau masukkan ke dalam neraka, maka sungguh Engkau telah menghinakannya, dan tiada bagi orang-orang yang zalim seorang penolong pun.",
+          "Wahai Tuhan kami, sesungguhnya kami telah mendengar seorang penyeru yang menyeru kepada iman: \"Berimanlah kamu kepada Tuhan kamu\", maka kami pun beriman.",
+          "Wahai Tuhan kami, ampunkanlah dosa-dosa kami, hapuskanlah kesalahan-kesalahan kami, dan wafatkanlah kami bersama orang-orang yang berbakti.",
+          "Wahai Tuhan kami, kurniakanlah kepada kami apa yang telah Engkau janjikan melalui rasul-rasul-Mu, dan janganlah Engkau hinakan kami pada hari kiamat. Sesungguhnya Engkau tidak memungkiri janji."]
+    SPEC = [(WS[k], from_stt(stt[k], WS[k]), stt[k+1]["start"]-0.15 if k < 7 else 999, NUMS[k], TR[k]) for k in range(8)]
+
+with wave.open(AUDIO) as w:
+    sr = w.getframerate(); ch = w.getnchannels()
+    a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32).reshape(-1, ch).mean(1)/32768
+DUR = len(a)/sr; NF = int(DUR*FPS); hop = sr//FPS
+db = 20*np.log10(np.array([np.sqrt(np.mean(a[i*hop:(i+1)*hop]**2)+1e-12) for i in range(NF)]))
+raw = np.clip((db-np.percentile(db, 10))/(np.percentile(db, 98)-np.percentile(db, 10)+1e-6), 0, 1)
+ENV = np.zeros(NF); m = 0
+for i, e in enumerate(raw): m += (e-m)*(0.3 if e > m else 0.06); ENV[i] = m
+SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr=tr) for ws, st, t1, n_, tr in SPEC]
+
+# ---------------- flat illustration ----------------
+INK = (52, 46, 44, 255)
+SKIN, SKIN_SH = (232, 183, 140, 255), (214, 160, 118, 255)
+def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46)):
+    """faceless jemaah, hands folded (qiyam). 1000x1500 sprite drawn at SS"""
+    s = SS; im = Image.new("RGBA", (1000*s, 1500*s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    S_ = lambda *p: [v*s for v in p]
+    lw = 5*s; bj = baju + (255,); bsh = tuple(int(c*0.92) for c in baju) + (255,)
+    # body / baju with rounded shoulders
+    d.rounded_rectangle(S_(150, 600, 850, 1600), radius=200*s, fill=bj, outline=INK, width=lw)
+    d.rectangle(S_(150+3, 1100, 850-3, 1600), fill=bj); d.line(S_(150, 1100, 150, 1500), fill=INK, width=lw); d.line(S_(850, 1100, 850, 1500), fill=INK, width=lw)
+    d.polygon(S_(760, 700, 845, 820, 845, 1500, 790, 1500), fill=bsh)
+    # neck + collar
+    d.rectangle(S_(440, 520, 560, 640), fill=SKIN_SH, outline=INK, width=lw)
+    d.rounded_rectangle(S_(405, 600, 595, 655), radius=18*s, fill=bj, outline=INK, width=lw)
+    d.line(S_(500, 655, 500, 1000), fill=INK, width=4*s)
+    for y in (700, 790, 880, 970): d.ellipse(S_(488, y-12, 512, y+12), fill=bj, outline=INK, width=3*s)
+    # seam dashes on chest
+    for x0 in (330, 670):
+        for y in range(700, 1000, 28): d.line(S_(x0, y, x0 + (8 if x0 < 500 else -8), y+14), fill=(170, 165, 158, 255), width=2*s)
+    # arms: upper arms down the sides, forearms folded across the chest
+    def limb(p, q, wdt, col):
+        d.line(S_(*p, *q), fill=INK, width=(wdt+10)*s, joint="curve")
+        for pt in (p, q): r = (wdt+10)/2; d.ellipse(S_(pt[0]-r, pt[1]-r, pt[0]+r, pt[1]+r), fill=INK)
+        d.line(S_(*p, *q), fill=col, width=wdt*s, joint="curve")
+        for pt in (p, q): r = wdt/2; d.ellipse(S_(pt[0]-r, pt[1]-r, pt[0]+r, pt[1]+r), fill=col)
+    limb((225, 720), (250, 1010), 140, bj); limb((775, 720), (750, 1010), 140, bsh)
+    limb((250, 1030), (470, 1035), 125, bj); limb((750, 1030), (545, 1015), 125, bsh)
+    # hands: left under, right over
+    d.ellipse(S_(420, 990, 575, 1095), fill=SKIN_SH, outline=INK, width=lw)
+    d.rounded_rectangle(S_(470, 960, 640, 1060), radius=48*s, fill=SKIN, outline=INK, width=lw)
+    for k in range(3): d.arc(S_(470+k*32, 985, 520+k*32, 1045), 120, 240, fill=INK, width=3*s)
+    # head
+    d.ellipse(S_(310, 360, 380, 470), fill=SKIN_SH, outline=INK, width=lw); d.ellipse(S_(620, 360, 690, 470), fill=SKIN_SH, outline=INK, width=lw)
+    d.ellipse(S_(330, 190, 670, 590), fill=SKIN, outline=INK, width=lw)
+    for sx in (-1, 1):   # hair visible at the temples, under the kopiah rim
+        xs = [500 + sx*v for v in (168, 120, 112, 160)]
+        d.polygon(S_(xs[0], 300, xs[1], 300, xs[2], 345, xs[3], 410), fill=hair + (255,))
+    # kopiah
+    kc = {"white": ((250, 249, 245), (205, 200, 190)), "black": ((58, 56, 60), (90, 88, 94)), "cream": ((240, 232, 214), (200, 188, 165))}[kop]
+    d.chord(S_(318, 105, 682, 420), 180, 360, fill=kc[0] + (255,), outline=INK, width=lw)
+    d.rectangle(S_(318, 262, 682, 318), fill=kc[0] + (255,)); d.line(S_(318, 262, 318, 318), fill=INK, width=lw); d.line(S_(682, 262, 682, 318), fill=INK, width=lw)
+    d.arc(S_(318, 280, 682, 360), 180, 360, fill=INK, width=lw)
+    for y in range(150, 300, 18):
+        for x in range(340, 662, 18):
+            if (x-500)**2/180**2 + (y-262)**2/150**2 < 0.92: d.ellipse(S_(x-2, y-2, x+2, y+2), fill=kc[1] + (255,))
+    for x in range(330, 670, 22): d.line(S_(x, 270, x+10, 270), fill=kc[1] + (255,), width=2*s)
+    d.ellipse(S_(450, 118, 550, 138), outline=kc[1] + (255,), width=2*s)
+    if mic:   # headset: band over the head, boom to the mouth
+        d.arc(S_(300, 220, 400, 470), 150, 260, fill=(40, 40, 44, 255), width=12*s)
+        d.ellipse(S_(318, 385, 372, 455), fill=(40, 40, 44, 255))
+        d.line(S_(350, 440, 380, 500, 430, 530, 470, 538), fill=(40, 40, 44, 255), width=9*s, joint="curve")
+        d.ellipse(S_(455, 518, 520, 560), fill=(30, 30, 34, 255)); d.ellipse(S_(468, 524, 490, 536), fill=(110, 110, 120, 255))
+    return im.resize((1000, 1500), Image.LANCZOS)
+
+def make_bg():
+    y = np.linspace(0, 1, H)[:, None]
+    top, mid, bot = np.array([243, 226, 176]), np.array([246, 238, 214]), np.array([252, 250, 245])
+    col = np.where(y < 0.55, top + (mid-top)*(y/0.55), mid + (bot-mid)*((y-0.55)/0.45))
+    img = np.repeat(col[:, None, :], W, 1).reshape(H, W, 3)
+    img *= (1 - 0.018*(np.arange(H) % 6 < 3))[:, None, None]            # fine horizontal lines
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
+BG = make_bg()
+FRONT = person("white", mic=True).resize((1150, 1725), Image.LANCZOS)
+BACK = [(person("white", (244, 240, 232)), -330, 700, 0.78, 0.0), (person("white", (240, 232, 212)), -80, 640, 0.72, 1.3),
+        (person("black", (238, 226, 200)), 830, 650, 0.74, 2.1), (person("white", (246, 243, 236)), 1130, 700, 0.8, 3.0)]
+BACK_IMG = []
+for spr, x, y, sc, ph in BACK:
+    sp = spr.resize((int(1000*sc), int(1500*sc)), Image.LANCZOS)
+    arr = np.asarray(sp).astype(np.float32); arr[..., :3] = arr[..., :3]*0.9 + np.array([246, 236, 212])*0.1
+    BACK_IMG.append((Image.fromarray(arr.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6)), x, y, ph))
+FADE = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+fa = np.zeros((H, W, 4), np.uint8); fa[..., :3] = (252, 251, 248)
+fa[..., 3] = (np.clip((np.arange(H)-1500)/420, 0, 1)**1.3*235).astype(np.uint8)[:, None]
+FADE = Image.fromarray(fa, "RGBA")
+
+# ---------------- text ----------------
+FA = ImageFont.truetype(f"{S}/npm/font/package/files/amiri-quran-arabic-400-normal.woff", 74, layout_engine=ImageFont.Layout.RAQM)
+FT = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", 37)
+FTI = ImageFont.truetype("/usr/share/fonts/opentype/inter/InterDisplay-MediumItalic.otf", 62)
+FTS = ImageFont.truetype("/usr/share/fonts/opentype/inter/InterDisplay-MediumItalic.otf", 36)
+RTL = dict(direction="rtl"); LH = 116
+def shadowed(im, r=6, k=2.4, col=(35, 25, 15)):
+    al = im.split()[3].filter(ImageFilter.GaussianBlur(r)).point(lambda v: min(255, int(v*k)))
+    sh = Image.new("RGBA", im.size, col + (0,)); sh.putalpha(al); return Image.alpha_composite(sh, im)
+def word_sprite(wd, col):
+    bb = FA.getbbox(wd, **RTL); im = Image.new("RGBA", (bb[2]-bb[0]+40, 190), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((20-bb[0], 40), wd, font=FA, fill=col, **RTL); return shadowed(im)
+WHITE, GOLD, DIM = (255, 255, 255, 255), (250, 196, 60, 255), (255, 255, 255, 255)
+for seg in SEGS:
+    words = seg["words"] + ([num(seg["num"])] if seg["num"] else [])
+    sp = FA.getlength(" ", **RTL); lines, cur, cw = [], [], 0
+    for i, wd in enumerate(words):
+        wl = FA.getlength(wd, **RTL)
+        if cur and cw + sp + wl > 960: lines.append((cur, cw)); cur, cw = [], 0
+        cw = cw + (sp if cur else 0) + wl; cur.append((i, wd, wl))
+    lines.append((cur, cw)); pos = {}
+    for li, (ln, lw) in enumerate(lines):
+        x = W/2 + lw/2
+        for i, wd, wl in ln: pos[i] = (x - wl, li*LH); x -= wl + sp
+    seg["pos"], seg["nl"] = pos, len(lines)
+    seg["spr"] = {c: [word_sprite(wd, col) for wd in words] for c, col in (("g", GOLD), ("w", WHITE), ("d", DIM))}
+    tr = Image.new("RGBA", (W, 320), (0, 0, 0, 0)); d = ImageDraw.Draw(tr); y = 10; line, out = "", []
+    for wd in seg["tr"].split():
+        if FT.getlength(line+" "+wd) > 960 and line: out.append(line); line = wd
+        else: line = (line+" "+wd).strip()
+    out.append(line)
+    for ln in out: d.text((W/2, y), ln, font=FT, fill=WHITE, anchor="ma"); y += 47
+    seg["tr_img"] = shadowed(tr, 4, 1.6)
+    seg["h"] = seg["nl"]*LH + 95 + y
+bb_ = np.zeros((1000, W, 4), np.uint8); yy_ = np.linspace(-1, 1, 1000)[:, None]
+bb_[..., 3] = (np.exp(-(yy_*2.2)**2)*95).astype(np.uint8).repeat(W, 1); bb_[..., :3] = (60, 42, 24)
+BAND = Image.fromarray(bb_, "RGBA")
+TITLE_IMG = Image.new("RGBA", (W, 230), (0, 0, 0, 0)); td = ImageDraw.Draw(TITLE_IMG)
+td.text((W/2, 20), TITLE[0], font=FTI, fill=(28, 26, 24, 255), anchor="ma")
+td.text((W/2, 105), TITLE[1], font=FTS, fill=(60, 52, 40, 230), anchor="ma")
+def smooth01(x): x = min(1, max(0, x)); return x*x*(3-2*x)
+
+def frame(i):
+    t = i/FPS; e = float(ENV[min(i, NF-1)])
+    c = BG.copy()
+    for spr, x, y, ph in BACK_IMG:
+        br = math.sin(2*math.pi*t/5.2 + ph)
+        c.alpha_composite(spr, (int(x), int(y + 3*br)))
+    # imam: breathing + slight sway, very slow push-in
+    br = math.sin(2*math.pi*t/4.6); sc = 1.0 + 0.004*br + 0.008*e
+    f = FRONT.resize((int(1150*sc), int(1725*sc)), Image.BICUBIC).rotate(0.5*math.sin(2*math.pi*t/7.7), resample=Image.BICUBIC, center=(575*sc, 1725*sc))
+    c.alpha_composite(f, (int(W/2 - 575*sc), int(330 - 4*br - (1725*sc-1725))))
+    c.alpha_composite(FADE)
+    z = 1 + 0.05*t/DUR
+    if z > 1.001:
+        zw, zh = int(W/z), int(H/z); c = c.crop(((W-zw)//2, int((H-zh)*0.55), (W-zw)//2+zw, int((H-zh)*0.55)+zh)).resize((W, H), Image.BICUBIC)
+    c.alpha_composite(TITLE_IMG, (0, 230))
+    for seg in SEGS:
+        fa_ = smooth01((t-seg["t0"])/0.4)*smooth01((seg["t1"]-t)/0.4)
+        if fa_ <= 0: continue
+        lay = Image.new("RGBA", (W, 760), (0, 0, 0, 0)); nw = len(seg["words"])
+        cur = max([k for k, s_ in enumerate(seg["starts"]) if s_ <= t + 0.05], default=-1)
+        for k in range(len(seg["pos"])):
+            x, y = seg["pos"][k]
+            key = ("g" if cur == nw-1 else "d") if k == nw else ("g" if k == cur else "w" if k < cur else "d")
+            lay.alpha_composite(seg["spr"][key][k], (int(x-20), int(y)))
+        lay.alpha_composite(seg["tr_img"], (0, seg["nl"]*LH + 95))
+        lay.putalpha(lay.split()[3].point(lambda v, f=fa_: int(v*f)))
+        ty = int(1330 - seg["h"]/2 + 14*(1-fa_))
+        band = BAND.copy(); band.putalpha(band.split()[3].point(lambda v, f=fa_: int(v*f)))
+        c.alpha_composite(band, (0, ty + seg["h"]//2 - 500)); c.alpha_composite(lay, (0, ty))
+    out = np.asarray(c.convert("RGB")).astype(np.float32)*(0.25+0.75*smooth01(t/0.8))*(0.25+0.75*smooth01((DUR-t)/1.0))
+    return np.clip(out, 0, 255).astype(np.uint8).tobytes()
+
+if __name__ == "__main__":
+    if len(sys.argv) > 3:
+        Image.frombytes("RGB", (W, H), frame(int(sys.argv[3]))).save(f"{OUT}/preview.png"); sys.exit()
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+                           "-i", "-", "-i", AUDIO, "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+                           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", f"{OUT}/final.mp4"], stdin=subprocess.PIPE)
+    with Pool(4) as pool:
+        for b in pool.imap(frame, range(NF), chunksize=4): ff.stdin.write(b)
+    ff.stdin.close(); ff.wait()
