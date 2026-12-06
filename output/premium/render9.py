@@ -57,6 +57,20 @@ elif JOB == "kursi":
           "Kursi-Nya meliputi langit dan bumi;",
           "dan tidak berat bagi-Nya menjaga kedua-duanya. Dan Dialah Yang Maha Tinggi, lagi Maha Besar."]
     SPEC = [(WS[k], from_stt(stt[k], WS[k]), stt[k+1]["start"]-0.15 if k < 8 else 999, NUMS[k], TR[k]) for k in range(9)]
+elif JOB == "qalam":
+    AUDIO = f"{S}/w3/voice.wav"; V = verses(68, range(1, 8))
+    TITLE = ("Bacaan Surah Al-Qalam", "Ayat 1 – 7  •  Akhlak Yang Agung")
+    ST = {1: [0.3, 2.7, 4.2, 5.0], 2: [7.7, 10.0, 12.5, 13.6, 14.5], 3: [16.6, 17.7, 18.8, 19.9, 20.8], 4: [22.4, 24.1, 25.0, 25.7],
+          5: [28.0, 30.0], 6: [33.7, 35.3], 7: [37.7, 38.8, 40.1, 40.6, 41.4, 42.1, 42.8, 44.5, 46.0, 46.9, 47.8]}
+    END = {1: 7.5, 2: 16.4, 3: 22.2, 4: 27.8, 5: 33.5, 6: 37.5, 7: 999}
+    TR = {1: "Nun. Demi pena dan apa yang mereka tulis,",
+          2: "dengan nikmat Tuhanmu, engkau (wahai Muhammad) bukanlah seorang yang gila.",
+          3: "Dan sesungguhnya bagimu pahala yang tidak putus-putus.",
+          4: "Dan sesungguhnya engkau benar-benar berakhlak yang sangat agung.",
+          5: "Maka engkau akan melihat, dan mereka pun akan melihat,",
+          6: "siapakah di antara kamu yang gila.",
+          7: "Sesungguhnya Tuhanmu, Dialah yang lebih mengetahui siapa yang sesat dari jalan-Nya, dan Dialah yang lebih mengetahui orang-orang yang mendapat petunjuk."}
+    SPEC = [(V[n], ST[n], END[n], n, TR[n]) for n in range(1, 8)]
 elif JOB == "kahf":
     AUDIO = f"{S}/v9/voice.wav"; V = verses(18, range(1, 11)); stt = json.load(open(f"{S}/v9/stt.json"))
     TITLE = ("Bacaan Surah Al-Kahf", "Ayat 1 – 10  •  Irama Jiharkah")
@@ -107,12 +121,15 @@ db = 20*np.log10(np.array([np.sqrt(np.mean(a[i*hop:(i+1)*hop]**2)+1e-12) for i i
 raw = np.clip((db-np.percentile(db, 10))/(np.percentile(db, 98)-np.percentile(db, 10)+1e-6), 0, 1)
 ENV = np.zeros(NF); m = 0
 for i, e in enumerate(raw): m += (e-m)*(0.3 if e > m else 0.06); ENV[i] = m
+MOUTH = np.zeros(NF); m = 0
+for i, e in enumerate(raw): m += (e-m)*(0.6 if e > m else 0.35); MOUTH[i] = m
 SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr=tr) for ws, st, t1, n_, tr in SPEC]
 
 # ---------------- flat illustration ----------------
+FACES = JOB in ("qalam",)
 INK = (52, 46, 44, 255)
 SKIN, SKIN_SH = (232, 183, 140, 255), (214, 160, 118, 255)
-def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46)):
+def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mouth=True):
     """faceless jemaah, hands folded (qiyam). 1000x1500 sprite drawn at SS"""
     s = SS; im = Image.new("RGBA", (1000*s, 1500*s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     S_ = lambda *p: [v*s for v in p]
@@ -147,6 +164,15 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46)):
     for sx in (-1, 1):   # hair visible at the temples, under the kopiah rim
         xs = [500 + sx*v for v in (168, 120, 112, 160)]
         d.polygon(S_(xs[0], 300, xs[1], 300, xs[2], 345, xs[3], 410), fill=hair + (255,))
+    if FACES:
+        for ex in (430, 570):   # eyes, brows
+            d.ellipse(S_(ex-24, 392, ex+24, 424), fill=(255, 255, 255, 255), outline=INK, width=3*s)
+            d.ellipse(S_(ex-13, 398, ex+13, 424), fill=(46, 34, 30, 255)); d.ellipse(S_(ex-4, 401, ex+3, 408), fill=(255, 255, 255, 255))
+            d.arc(S_(ex-24, 388, ex+24, 430), 200, 340, fill=INK, width=5*s)
+            d.arc(S_(ex-30, 350, ex+30, 384), 205, 335, fill=hair + (255,), width=8*s)
+        d.arc(S_(480, 420, 522, 478), 270, 90, fill=(170, 110, 80, 255), width=4*s)          # nose
+        d.ellipse(S_(370, 450, 420, 480), fill=(240, 160, 140, 90)); d.ellipse(S_(580, 450, 630, 480), fill=(240, 160, 140, 90))
+        if mouth: d.arc(S_(462, 490, 538, 530), 20, 160, fill=(150, 70, 60, 255), width=5*s)
     # kopiah
     kc = {"white": ((250, 249, 245), (205, 200, 190)), "black": ((58, 56, 60), (90, 88, 94)), "cream": ((240, 232, 214), (200, 188, 165))}[kop]
     d.chord(S_(318, 105, 682, 420), 180, 360, fill=kc[0] + (255,), outline=INK, width=lw)
@@ -160,8 +186,12 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46)):
     if mic:   # headset: band over the head, boom to the mouth
         d.arc(S_(300, 220, 400, 470), 150, 260, fill=(40, 40, 44, 255), width=12*s)
         d.ellipse(S_(318, 385, 372, 455), fill=(40, 40, 44, 255))
-        d.line(S_(350, 440, 380, 500, 430, 530, 470, 538), fill=(40, 40, 44, 255), width=9*s, joint="curve")
-        d.ellipse(S_(455, 518, 520, 560), fill=(30, 30, 34, 255)); d.ellipse(S_(468, 524, 490, 536), fill=(110, 110, 120, 255))
+        if FACES:
+            d.line(S_(350, 440, 370, 500, 395, 540, 420, 556), fill=(40, 40, 44, 255), width=9*s, joint="curve")
+            d.ellipse(S_(405, 538, 462, 576), fill=(30, 30, 34, 255)); d.ellipse(S_(416, 544, 436, 555), fill=(110, 110, 120, 255))
+        else:
+            d.line(S_(350, 440, 380, 500, 430, 530, 470, 538), fill=(40, 40, 44, 255), width=9*s, joint="curve")
+            d.ellipse(S_(455, 518, 520, 560), fill=(30, 30, 34, 255)); d.ellipse(S_(468, 524, 490, 536), fill=(110, 110, 120, 255))
     return im.resize((1000, 1500), Image.LANCZOS)
 
 def make_bg():
@@ -172,7 +202,7 @@ def make_bg():
     img *= (1 - 0.018*(np.arange(H) % 6 < 3))[:, None, None]            # fine horizontal lines
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
 BG = make_bg()
-FRONT = person("white", mic=True).resize((1150, 1725), Image.LANCZOS)
+FRONT = person("white", mic=True, mouth=not FACES).resize((1150, 1725), Image.LANCZOS)
 BACK = [(person("white", (244, 240, 232)), -330, 700, 0.78, 0.0), (person("white", (240, 232, 212)), -80, 640, 0.72, 1.3),
         (person("black", (238, 226, 200)), 830, 650, 0.74, 2.1), (person("white", (246, 243, 236)), 1130, 700, 0.8, 3.0)]
 BACK_IMG = []
@@ -235,7 +265,13 @@ def frame(i):
         c.alpha_composite(spr, (int(x), int(y + 3*br)))
     # imam: breathing + slight sway, very slow push-in
     br = math.sin(2*math.pi*t/4.6); sc = 1.0 + 0.004*br + 0.008*e
-    f = FRONT.resize((int(1150*sc), int(1725*sc)), Image.BICUBIC).rotate(0.5*math.sin(2*math.pi*t/7.7), resample=Image.BICUBIC, center=(575*sc, 1725*sc))
+    f = FRONT.resize((int(1150*sc), int(1725*sc)), Image.BICUBIC)
+    if FACES:
+        k_ = 1.15*sc; md = ImageDraw.Draw(f); op = 34*float(MOUTH[min(i, NF-1)])*(0.75+0.25*math.sin(t*17))
+        cx, cy = 500*k_, 500*k_
+        md.chord([cx-30*k_, cy-6*k_, cx+30*k_, cy+(8+op)*k_], 0, 180, fill=(120, 40, 44, 255), outline=(110, 55, 50, 255), width=4)
+        md.line([cx-30*k_, cy, cx+30*k_, cy], fill=(110, 55, 50, 255), width=4)
+    f = f.rotate(0.5*math.sin(2*math.pi*t/7.7), resample=Image.BICUBIC, center=(575*sc, 1725*sc))
     c.alpha_composite(f, (int(W/2 - 575*sc), int(330 - 4*br - (1725*sc-1725))))
     c.alpha_composite(FADE)
     z = 1 + 0.05*t/DUR
