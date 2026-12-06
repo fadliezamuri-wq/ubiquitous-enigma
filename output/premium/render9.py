@@ -40,6 +40,23 @@ elif JOB == "furqan":
           "Dan mereka yang apabila diberi peringatan dengan ayat-ayat Tuhan mereka, tidaklah mereka bersikap seperti orang yang pekak dan buta."]
     WS = [V[70][-4:], V[71], V[72], V[73]]
     SPEC = [(WS[k], from_stt(stt[k], WS[k]), stt[k+1]["start"]-0.15 if k < 3 else 999, 70+k, TR[k]) for k in range(4)]
+elif JOB == "kursi":
+    AUDIO = f"{S}/w1/voice.wav"; V = verses(2, (255,)); stt = json.load(open(f"{S}/w1/stt.json"))
+    TITLE = ("Bacaan Ayat Kursi", "Al-Baqarah 255  •  Pelindung Diri")
+    B = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ".split(); v = V[255]; assert len(v) == 50, len(v)
+    CUT = [0, 7, 12, 19, 26, 32, 40, 44, 50]
+    WS = [B] + [v[CUT[k]:CUT[k+1]] for k in range(8)]
+    NUMS = [None]*8 + [255]
+    TR = ["Dengan nama Allah Yang Maha Pemurah, lagi Maha Penyayang.",
+          "Allah, tiada Tuhan melainkan Dia, Yang Maha Hidup, lagi Yang Kekal mentadbir (sekalian makhluk-Nya).",
+          "Dia tidak mengantuk dan tidak tidur.",
+          "Milik-Nya apa yang ada di langit dan apa yang ada di bumi.",
+          "Tiada sesiapa yang dapat memberi syafaat di sisi-Nya melainkan dengan izin-Nya.",
+          "Dia mengetahui apa yang ada di hadapan mereka dan apa yang ada di belakang mereka,",
+          "dan mereka tidak mengetahui sesuatu pun daripada ilmu-Nya melainkan apa yang Dia kehendaki.",
+          "Kursi-Nya meliputi langit dan bumi;",
+          "dan tidak berat bagi-Nya menjaga kedua-duanya. Dan Dialah Yang Maha Tinggi, lagi Maha Besar."]
+    SPEC = [(WS[k], from_stt(stt[k], WS[k]), stt[k+1]["start"]-0.15 if k < 8 else 999, NUMS[k], TR[k]) for k in range(9)]
 elif JOB == "kahf":
     AUDIO = f"{S}/v9/voice.wav"; V = verses(18, range(1, 11)); stt = json.load(open(f"{S}/v9/stt.json"))
     TITLE = ("Bacaan Surah Al-Kahf", "Ayat 1 – 10  •  Irama Jiharkah")
