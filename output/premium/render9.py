@@ -40,6 +40,32 @@ elif JOB == "furqan":
           "Dan mereka yang apabila diberi peringatan dengan ayat-ayat Tuhan mereka, tidaklah mereka bersikap seperti orang yang pekak dan buta."]
     WS = [V[70][-4:], V[71], V[72], V[73]]
     SPEC = [(WS[k], from_stt(stt[k], WS[k]), stt[k+1]["start"]-0.15 if k < 3 else 999, 70+k, TR[k]) for k in range(4)]
+elif JOB == "kahf":
+    AUDIO = f"{S}/v9/voice.wav"; V = verses(18, range(1, 11)); stt = json.load(open(f"{S}/v9/stt.json"))
+    TITLE = ("Bacaan Surah Al-Kahf", "Ayat 1 – 10  •  Irama Jiharkah")
+    B = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ".split()
+    WS = [B, V[1][:7], V[1][7:], V[2][:8], V[2][6:], V[3], V[4], V[5][:7], V[5][7:12], V[5][12:], V[6], V[7], V[8],
+          V[9][:6], V[9][6:], V[10][:11], V[10][6:11], V[10][11:]]
+    NUMS = [None, None, 1, None, 2, 3, 4, None, None, 5, 6, 7, 8, None, 9, None, None, 10]
+    TR = ["Dengan nama Allah Yang Maha Pemurah, lagi Maha Penyayang.",
+          "Segala puji bagi Allah yang telah menurunkan Al-Kitab (Al-Quran) kepada hamba-Nya,",
+          "dan Dia tidak menjadikan padanya sebarang kebengkokan.",
+          "(Sebagai kitab) yang lurus, untuk memberi amaran tentang azab yang keras dari sisi-Nya, dan menggembirakan orang-orang yang beriman",
+          "dan menggembirakan orang-orang beriman yang mengerjakan amal soleh, bahawa mereka akan mendapat balasan yang baik,",
+          "mereka kekal di dalamnya selama-lamanya.",
+          "Dan untuk memberi amaran kepada orang-orang yang berkata: \"Allah mempunyai anak.\"",
+          "Mereka tidak mempunyai sebarang pengetahuan tentang hal itu, dan tidak juga nenek moyang mereka.",
+          "Alangkah besarnya perkataan yang keluar dari mulut mereka;",
+          "mereka tidak mengatakan melainkan dusta.",
+          "Maka barangkali engkau (wahai Muhammad) akan membinasakan dirimu kerana bersedih atas mereka, jika mereka tidak beriman kepada keterangan ini.",
+          "Sesungguhnya Kami jadikan apa yang ada di bumi sebagai perhiasan baginya, untuk Kami menguji siapakah di antara mereka yang paling baik amalannya.",
+          "Dan sesungguhnya Kami akan menjadikan apa yang ada di atasnya tanah rata yang tandus.",
+          "Adakah engkau menyangka bahawa penghuni gua dan Ar-Raqim itu",
+          "adalah antara tanda-tanda kekuasaan Kami yang menakjubkan?",
+          "(Ingatlah) ketika para pemuda itu berlindung ke dalam gua, lalu mereka berdoa: \"Wahai Tuhan kami, kurniakanlah kepada kami rahmat dari sisi-Mu,",
+          "Wahai Tuhan kami, kurniakanlah kepada kami rahmat dari sisi-Mu,",
+          "dan sempurnakanlah bagi kami petunjuk yang lurus dalam urusan kami.\""]
+    SPEC = [(WS[k], from_stt(stt[k], WS[k]), stt[k+1]["start"]-0.15 if k < 17 else 999, NUMS[k], TR[k]) for k in range(18)]
 else:
     AUDIO = f"{S}/v2/voice.wav"; V = verses(3, range(190, 195)); stt = json.load(open(f"{S}/v2/stt.json"))
     TITLE = ("Bacaan Surah Ali 'Imran", "Ayat 190 – 194  •  Renungan Ulul Albab")
@@ -160,7 +186,7 @@ for seg in SEGS:
     sp = FA.getlength(" ", **RTL); lines, cur, cw = [], [], 0
     for i, wd in enumerate(words):
         wl = FA.getlength(wd, **RTL)
-        if cur and cw + sp + wl > 960: lines.append((cur, cw)); cur, cw = [], 0
+        if cur and cw + sp + wl > 880: lines.append((cur, cw)); cur, cw = [], 0
         cw = cw + (sp if cur else 0) + wl; cur.append((i, wd, wl))
     lines.append((cur, cw)); pos = {}
     for li, (ln, lw) in enumerate(lines):
@@ -168,9 +194,9 @@ for seg in SEGS:
         for i, wd, wl in ln: pos[i] = (x - wl, li*LH); x -= wl + sp
     seg["pos"], seg["nl"] = pos, len(lines)
     seg["spr"] = {c: [word_sprite(wd, col) for wd in words] for c, col in (("g", GOLD), ("w", WHITE), ("d", DIM))}
-    tr = Image.new("RGBA", (W, 320), (0, 0, 0, 0)); d = ImageDraw.Draw(tr); y = 10; line, out = "", []
+    tr = Image.new("RGBA", (W, 420), (0, 0, 0, 0)); d = ImageDraw.Draw(tr); y = 10; line, out = "", []
     for wd in seg["tr"].split():
-        if FT.getlength(line+" "+wd) > 960 and line: out.append(line); line = wd
+        if FT.getlength(line+" "+wd) > 860 and line: out.append(line); line = wd
         else: line = (line+" "+wd).strip()
     out.append(line)
     for ln in out: d.text((W/2, y), ln, font=FT, fill=WHITE, anchor="ma"); y += 47
@@ -202,7 +228,7 @@ def frame(i):
     for seg in SEGS:
         fa_ = smooth01((t-seg["t0"])/0.4)*smooth01((seg["t1"]-t)/0.4)
         if fa_ <= 0: continue
-        lay = Image.new("RGBA", (W, 760), (0, 0, 0, 0)); nw = len(seg["words"])
+        lay = Image.new("RGBA", (W, 900), (0, 0, 0, 0)); nw = len(seg["words"])
         cur = max([k for k, s_ in enumerate(seg["starts"]) if s_ <= t + 0.05], default=-1)
         for k in range(len(seg["pos"])):
             x, y = seg["pos"][k]
@@ -210,7 +236,7 @@ def frame(i):
             lay.alpha_composite(seg["spr"][key][k], (int(x-20), int(y)))
         lay.alpha_composite(seg["tr_img"], (0, seg["nl"]*LH + 95))
         lay.putalpha(lay.split()[3].point(lambda v, f=fa_: int(v*f)))
-        ty = int(1330 - seg["h"]/2 + 14*(1-fa_))
+        ty = int(min(1300 - seg["h"]/2, 1420 - seg["h"]) + 14*(1-fa_))
         band = BAND.copy(); band.putalpha(band.split()[3].point(lambda v, f=fa_: int(v*f)))
         c.alpha_composite(band, (0, ty + seg["h"]//2 - 500)); c.alpha_composite(lay, (0, ty))
     out = np.asarray(c.convert("RGB")).astype(np.float32)*(0.25+0.75*smooth01(t/0.8))*(0.25+0.75*smooth01((DUR-t)/1.0))
