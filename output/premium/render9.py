@@ -178,7 +178,7 @@ def shadowed(im, r=6, k=2.4, col=(35, 25, 15)):
     al = im.split()[3].filter(ImageFilter.GaussianBlur(r)).point(lambda v: min(255, int(v*k)))
     sh = Image.new("RGBA", im.size, col + (0,)); sh.putalpha(al); return Image.alpha_composite(sh, im)
 def word_sprite(wd, col):
-    bb = FA.getbbox(wd, **RTL); im = Image.new("RGBA", (bb[2]-bb[0]+40, 190), (0, 0, 0, 0))
+    bb = FA.getbbox(wd, **RTL); im = Image.new("RGBA", (bb[2]-bb[0]+40, 280), (0, 0, 0, 0))
     ImageDraw.Draw(im).text((20-bb[0], 40), wd, font=FA, fill=col, **RTL); return shadowed(im)
 WHITE, GOLD, DIM = (255, 255, 255, 255), (250, 196, 60, 255), (255, 255, 255, 255)
 for seg in SEGS:
@@ -201,7 +201,7 @@ for seg in SEGS:
     out.append(line)
     for ln in out: d.text((W/2, y), ln, font=FT, fill=WHITE, anchor="ma"); y += 47
     seg["tr_img"] = shadowed(tr, 4, 1.6)
-    seg["h"] = seg["nl"]*LH + 95 + y
+    seg["h"] = seg["nl"]*LH + 115 + y
 bb_ = np.zeros((1000, W, 4), np.uint8); yy_ = np.linspace(-1, 1, 1000)[:, None]
 bb_[..., 3] = (np.exp(-(yy_*2.2)**2)*95).astype(np.uint8).repeat(W, 1); bb_[..., :3] = (60, 42, 24)
 BAND = Image.fromarray(bb_, "RGBA")
@@ -234,7 +234,7 @@ def frame(i):
             x, y = seg["pos"][k]
             key = ("g" if cur == nw-1 else "d") if k == nw else ("g" if k == cur else "w" if k < cur else "d")
             lay.alpha_composite(seg["spr"][key][k], (int(x-20), int(y)))
-        lay.alpha_composite(seg["tr_img"], (0, seg["nl"]*LH + 95))
+        lay.alpha_composite(seg["tr_img"], (0, seg["nl"]*LH + 115))
         lay.putalpha(lay.split()[3].point(lambda v, f=fa_: int(v*f)))
         ty = int(min(1300 - seg["h"]/2, 1420 - seg["h"]) + 14*(1-fa_))
         band = BAND.copy(); band.putalpha(band.split()[3].point(lambda v, f=fa_: int(v*f)))
