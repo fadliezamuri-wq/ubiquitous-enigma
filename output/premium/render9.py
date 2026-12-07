@@ -87,6 +87,50 @@ elif JOB == "fatir":
           16: "Jika Dia menghendaki, nescaya Dia membinasakan kamu dan mendatangkan makhluk yang baharu.",
           17: "Dan yang demikian itu tidaklah sukar bagi Allah."}
     SPEC = [(V[n], from_stt(stt[k], V[n]), stt[k+1]["start"]-0.15 if k < 2 else 999, n, TR[n]) for k, n in enumerate((15, 16, 17))]
+elif JOB in ("kahf10", "kahf4", "zalzalah"):
+    D_ = {"kahf10": "w6", "kahf4": "w7", "zalzalah": "w8"}[JOB]
+    AUDIO = f"{S}/{D_}/voice.wav"; stt = json.load(open(f"{S}/{D_}/stt.json"))
+    TA = "أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيۡطَٰنِ ٱلرَّجِيمِ".split(); BS = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ".split()
+    tTA = "Aku berlindung dengan Allah daripada syaitan yang direjam."; tBS = "Dengan nama Allah Yang Maha Pemurah, lagi Maha Penyayang."
+    if JOB == "zalzalah":
+        V = verses(99, range(1, 9)); TITLE = ("Bacaan Surah Az-Zalzalah", "Ayat 1 – 8  •  Setiap Amalan Akan Dilihat")
+        SG = [(BS, None, tBS), (V[1], 1, "Apabila bumi digoncangkan dengan goncangannya yang dahsyat,"),
+              (V[2], 2, "dan bumi mengeluarkan beban-beban beratnya,"), (V[3], 3, "dan manusia bertanya: \"Apa yang telah terjadi kepadanya?\""),
+              (V[4] + [num(4)] + V[5], 5, "Pada hari itu bumi menceritakan beritanya, kerana sesungguhnya Tuhanmu telah memerintahkannya."),
+              (V[6], 6, "Pada hari itu manusia keluar berkelompok-kelompok, untuk diperlihatkan kepada mereka (balasan) amalan mereka."),
+              (V[7], 7, "Maka sesiapa yang berbuat kebaikan seberat zarah, nescaya dia akan melihatnya."),
+              (V[8], 8, "Dan sesiapa yang berbuat kejahatan seberat zarah, nescaya dia akan melihatnya.")]
+    else:
+        V = verses(18, range(1, 11))
+        K = {1: "Segala puji bagi Allah yang telah menurunkan Al-Kitab (Al-Quran) kepada hamba-Nya, dan Dia tidak menjadikan padanya sebarang kebengkokan.",
+             2: "(Sebagai kitab) yang lurus, untuk memberi amaran tentang azab yang keras dari sisi-Nya, dan menggembirakan orang-orang beriman yang mengerjakan amal soleh, bahawa mereka akan mendapat balasan yang baik,",
+             34: "mereka kekal di dalamnya selama-lamanya. Dan untuk memberi amaran kepada orang-orang yang berkata: \"Allah mempunyai anak.\""}
+        if JOB == "kahf4":
+            TITLE = ("Bacaan Surah Al-Kahf", "Ayat 1 – 4  •  Cahaya Di Hari Jumaat")
+            SG = [(V[1], 1, K[1]), (V[2], 2, K[2]), (V[3] + [num(3)] + V[4], 4, K[34])]
+        else:
+            TITLE = ("Bacaan Surah Al-Kahf", "Ayat 1 – 10  •  Pelindung Dari Fitnah")
+            SG = [(TA, None, tTA), (BS, None, tBS), (V[1], 1, K[1]),
+                  (V[2][:11], None, "(Sebagai kitab) yang lurus, untuk memberi amaran tentang azab yang keras dari sisi-Nya, dan menggembirakan orang-orang beriman yang mengerjakan amal soleh,"),
+                  (V[2][6:], 2, "dan menggembirakan orang-orang beriman yang mengerjakan amal soleh, bahawa mereka akan mendapat balasan yang baik,"),
+                  (V[3] + [num(3)] + V[4], 4, K[34]),
+                  (V[5][:7], None, "Mereka tidak mempunyai sebarang pengetahuan tentang hal itu, dan tidak juga nenek moyang mereka."),
+                  (V[5][7:], 5, "Alangkah besarnya perkataan yang keluar dari mulut mereka; mereka tidak mengatakan melainkan dusta."),
+                  (V[6][:5], None, "Maka barangkali engkau (wahai Muhammad) akan membinasakan dirimu kerana bersedih atas mereka,"),
+                  (V[6][5:], 6, "jika mereka tidak beriman kepada keterangan ini."),
+                  (V[7], 7, "Sesungguhnya Kami jadikan apa yang ada di bumi sebagai perhiasan baginya, untuk Kami menguji siapakah di antara mereka yang paling baik amalannya."),
+                  (V[8], 8, "Dan sesungguhnya Kami akan menjadikan apa yang ada di atasnya tanah rata yang tandus."),
+                  (V[9], 9, "Adakah engkau menyangka bahawa penghuni gua dan Ar-Raqim itu adalah antara tanda-tanda kekuasaan Kami yang menakjubkan?"),
+                  (V[10][:7], None, "(Ingatlah) ketika para pemuda itu berlindung ke dalam gua, lalu mereka berdoa: \"Wahai Tuhan kami,"),
+                  (V[10][7:11], None, "kurniakanlah kepada kami rahmat dari sisi-Mu,"),
+                  (V[10][11:], 10, "dan sempurnakanlah bagi kami petunjuk yang lurus dalam urusan kami.\"")]
+    assert len(SG) == len(stt), (len(SG), len(stt))
+    SPEC = []
+    for k, (ws, n_, tr) in enumerate(SG):   # long verses are shown in two halves so the text never covers the face
+        st = from_stt(stt[k], ws); end = stt[k+1]["start"]-0.15 if k < len(SG)-1 else 999
+        if len(ws) > 10:
+            h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, n_, tr)]
+        else: SPEC.append((ws, st, end, n_, tr))
 elif JOB == "kahf":
     AUDIO = f"{S}/v9/voice.wav"; V = verses(18, range(1, 11)); stt = json.load(open(f"{S}/v9/stt.json"))
     TITLE = ("Bacaan Surah Al-Kahf", "Ayat 1 – 10  •  Irama Jiharkah")
@@ -142,11 +186,15 @@ for i, e in enumerate(raw): m += (e-m)*(0.6 if e > m else 0.35); MOUTH[i] = m
 SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr=tr) for ws, st, t1, n_, tr in SPEC]
 
 # ---------------- flat illustration ----------------
-FACES = JOB in ("qalam", "kahf103", "fatir")
+FACES = JOB in ("qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
 AVATAR = JOB in ("kahf103",)
 INK = (52, 46, 44, 255)
 SKIN, SKIN_SH = ((244, 214, 190, 255), (228, 192, 166, 255)) if JOB == "fatir" else ((232, 183, 140, 255), (214, 160, 118, 255))
 def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mouth=True, avatar=False):
+    L = avatar if isinstance(avatar, dict) else {}
+    closed = avatar == "fatir" or L.get("eyes") == "closed"
+    beard = "full" if avatar == "fatir" else L.get("beard")
+    mick = "stand" if avatar == "fatir" else L.get("mic")
     """faceless jemaah, hands folded (qiyam). 1000x1500 sprite drawn at SS"""
     s = SS; im = Image.new("RGBA", (1000*s, 1500*s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     S_ = lambda *p: [v*s for v in p]
@@ -160,6 +208,12 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mout
     d.rounded_rectangle(S_(405, 600, 595, 655), radius=18*s, fill=bj, outline=INK, width=lw)
     d.line(S_(500, 655, 500, 1000), fill=INK, width=4*s)
     for y in (700, 790, 880, 970): d.ellipse(S_(488, y-12, 512, y+12), fill=bj, outline=INK, width=3*s)
+    if L.get("scarf"):   # chequered scarf over the shoulders
+        for sx in (-1, 1):
+            pts = [(500+sx*95, 615), (500+sx*35, 650), (500+sx*70, 1120), (500+sx*190, 1120), (500+sx*300, 690)]
+            d.polygon(S_(*sum(pts, ())), fill=(238, 238, 236, 255), outline=INK)
+            for k in range(8):
+                y = 690 + k*55; d.line(S_(500+sx*60, y, 500+sx*240, y-50), fill=(40, 40, 44, 255), width=6*s)
     # seam dashes on chest
     for x0 in (330, 670):
         for y in range(700, 1000, 28): d.line(S_(x0, y, x0 + (8 if x0 < 500 else -8), y+14), fill=(170, 165, 158, 255), width=2*s)
@@ -192,19 +246,30 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mout
         xs = [500 + sx*v for v in (168, 120, 112, 160)]
         d.polygon(S_(xs[0], 300, xs[1], 300, xs[2], 345, xs[3], 410), fill=hair + (255,))
     if FACES:
-        for ex in (430, 570) if avatar == "fatir" else ():   # closed eyes, khusyuk
+        for ex in (430, 570) if closed else ():   # closed eyes, khusyuk
             d.arc(S_(ex-24, 392, ex+24, 424), 20, 160, fill=INK, width=5*s)
             for k in (-14, 0, 14): d.line(S_(ex+k, 421, ex+k*1.2, 429), fill=INK, width=2*s)
             d.arc(S_(ex-30, 350, ex+30, 384), 205, 335, fill=hair + (255,), width=9*s)
-        for ex in (430, 570) if avatar != "fatir" else ():   # eyes, brows
+        for ex in (430, 570) if not closed else ():   # eyes, brows
             d.ellipse(S_(ex-24, 392, ex+24, 424), fill=(255, 255, 255, 255), outline=INK, width=3*s)
             d.ellipse(S_(ex-13, 398, ex+13, 424), fill=(46, 34, 30, 255)); d.ellipse(S_(ex-4, 401, ex+3, 408), fill=(255, 255, 255, 255))
             d.arc(S_(ex-24, 388, ex+24, 430), 200, 340, fill=INK, width=5*s)
             d.arc(S_(ex-30, 350, ex+30, 384), 205, 335, fill=hair + (255,), width=8*s)
+        if L.get("glasses"):
+            for ex in (430, 570): d.rounded_rectangle(S_(ex-44, 380, ex+44, 440), radius=16*s, outline=(30, 30, 34, 255), width=6*s)
+            d.line(S_(474, 400, 526, 400), fill=(30, 30, 34, 255), width=5*s)
         d.arc(S_(480, 420, 522, 478), 270, 90, fill=(170, 110, 80, 255), width=4*s)          # nose
         d.ellipse(S_(370, 450, 420, 480), fill=(240, 160, 140, 90)); d.ellipse(S_(580, 450, 630, 480), fill=(240, 160, 140, 90))
         if mouth: d.arc(S_(462, 490, 538, 530), 20, 160, fill=(150, 70, 60, 255), width=5*s)
-        if avatar == "fatir":   # full dark beard + moustache
+        if beard in ("short", "stubble"):
+            bc = hair + (255,)
+            if beard == "short":
+                d.chord(S_(335, 300, 665, 640), 22, 158, fill=bc)
+                d.chord(S_(452, 486, 548, 540), 180, 360, fill=SKIN)
+            else:
+                d.ellipse(S_(476, 548, 524, 578), fill=bc)
+            d.line(S_(466, 492, 484, 485, 500, 489, 516, 485, 534, 492), fill=bc, width=8*s, joint="curve")
+        if beard == "full":   # full dark beard + moustache
             bc = (58, 40, 32, 255)
             d.chord(S_(322, 230, 678, 668), 14, 166, fill=bc)
             for sx in (-1, 1): d.polygon(S_(500+sx*170, 330, 500+sx*150, 330, 500+sx*150, 520, 500+sx*172, 500), fill=bc)
@@ -212,8 +277,26 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mout
             d.line(S_(462, 494, 482, 486, 500, 490, 518, 486, 538, 494), fill=bc, width=12*s, joint="curve")
             d.arc(S_(322, 230, 678, 668), 14, 166, fill=INK, width=lw)
     # kopiah
+    def standmic():
+        if mick == "stand":
+            d.line(S_(150, 1500, 250, 900, 395, 660), fill=(34, 34, 38, 255), width=14*s, joint="curve")
+            d.polygon(S_(380, 640, 440, 595, 462, 620, 405, 670), fill=(40, 40, 44, 255))
+            d.ellipse(S_(425, 570, 485, 622), fill=(30, 30, 34, 255), outline=INK, width=4*s)
+        elif mick == "condenser":
+            d.line(S_(250, 1500, 300, 900, 380, 700), fill=(34, 34, 38, 255), width=14*s, joint="curve")
+            d.rounded_rectangle(S_(350, 520, 430, 700), radius=36*s, fill=(196, 198, 204, 255), outline=INK, width=4*s)
+            for y in range(540, 690, 14): d.line(S_(358, y, 422, y), fill=(150, 152, 160, 255), width=2*s)
+            d.rectangle(S_(352, 640, 428, 652), fill=(120, 122, 130, 255))
     if kop is None:
-        if avatar:   # collar trim like his work shirt
+        if L.get("hair") in ("short", "curly"):
+            d.chord(S_(322, 160, 678, 450), 180, 360, fill=hair + (255,), outline=INK, width=lw)
+            d.polygon(S_(326, 300, 360, 270, 500, 262, 640, 270, 674, 300), fill=hair + (255,))
+            if L["hair"] == "curly":
+                for k in range(13):
+                    a = math.pi*(1 + k/12); x = 500 + 182*math.cos(a); y = 305 + 150*math.sin(a)
+                    d.ellipse(S_(x-30, y-30, x+30, y+30), fill=hair + (255,))
+        standmic()
+        if avatar is True:   # collar trim like his work shirt
             # stand microphone in front, as in the photo
             d.line(S_(150, 1500, 250, 900, 395, 640), fill=(34, 34, 38, 255), width=14*s, joint="curve")
             d.polygon(S_(380, 620, 440, 575, 462, 600, 405, 650), fill=(40, 40, 44, 255))
@@ -231,10 +314,7 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mout
             if (x-500)**2/180**2 + (y-262)**2/150**2 < 0.92: d.ellipse(S_(x-2, y-2, x+2, y+2), fill=kc[1] + (255,))
     for x in range(330, 670, 22): d.line(S_(x, 270, x+10, 270), fill=kc[1] + (255,), width=2*s)
     d.ellipse(S_(450, 118, 550, 138), outline=kc[1] + (255,), width=2*s)
-    if avatar == "fatir":   # stand microphone in front
-        d.line(S_(150, 1500, 250, 900, 395, 660), fill=(34, 34, 38, 255), width=14*s, joint="curve")
-        d.polygon(S_(380, 640, 440, 595, 462, 620, 405, 670), fill=(40, 40, 44, 255))
-        d.ellipse(S_(425, 570, 485, 622), fill=(30, 30, 34, 255), outline=INK, width=4*s)
+    standmic()
     if mic:   # headset: band over the head, boom to the mouth
         d.arc(S_(300, 220, 400, 470), 150, 260, fill=(40, 40, 44, 255), width=12*s)
         d.ellipse(S_(318, 385, 372, 455), fill=(40, 40, 44, 255))
@@ -260,7 +340,14 @@ if PHOTO:
     _p = Image.open(f"{S}/w4/cut.png"); PH_ARR = np.asarray(_p.resize((int(_p.width*2.2), int(_p.height*2.2)), Image.LANCZOS)).copy()
     _a = PH_ARR[..., 3].astype(np.float32); _a[:, :60] *= np.linspace(0, 1, 60)[None, :]; PH_ARR[..., 3] = _a.astype(np.uint8)
     mouth.MX, mouth.MY, mouth.MW = 546, 334, 35
-FRONT = person("maroon", baju=(250, 249, 246), mic=False, mouth=False, avatar="fatir").resize((1150, 1725), Image.LANCZOS) if JOB == "fatir" else (person(None, mic=False, mouth=False, avatar=True) if AVATAR else person("white", mic=True, mouth=not FACES)).resize((1150, 1725), Image.LANCZOS)
+LOOKS = {"kahf10": dict(skin=((128, 86, 62, 255), (110, 72, 52, 255)), kop=None, hair="curly", eyes="closed", beard="stubble", mic="stand", baju=(250, 250, 250)),
+         "kahf4": dict(skin=((222, 182, 148, 255), (204, 162, 128, 255)), kop="black", beard="short", eyes="closed", mic="condenser", scarf=True, baju=(46, 46, 52)),
+         "zalzalah": dict(skin=((118, 78, 56, 255), (100, 64, 46, 255)), kop=None, hair="short", glasses=True, beard="stubble", mic="stand", baju=(40, 40, 46))}
+if JOB in LOOKS:
+    _lk = LOOKS[JOB]; _old = (SKIN, SKIN_SH); SKIN, SKIN_SH = _lk["skin"]
+    FRONT = person(_lk["kop"], baju=_lk["baju"], mic=False, mouth=False, hair=(24, 22, 26), avatar=_lk).resize((1150, 1725), Image.LANCZOS)
+    SKIN, SKIN_SH = _old
+else: FRONT = person("maroon", baju=(250, 249, 246), mic=False, mouth=False, avatar="fatir").resize((1150, 1725), Image.LANCZOS) if JOB == "fatir" else (person(None, mic=False, mouth=False, avatar=True) if AVATAR else person("white", mic=True, mouth=not FACES)).resize((1150, 1725), Image.LANCZOS)
 BACK = [(person("white", (244, 240, 232)), -330, 700, 0.78, 0.0), (person("white", (240, 232, 212)), -80, 640, 0.72, 1.3),
         (person("black", (238, 226, 200)), 830, 650, 0.74, 2.1), (person("white", (246, 243, 236)), 1130, 700, 0.8, 3.0)]
 BACK_IMG = []
@@ -352,7 +439,7 @@ def frame(i):
             lay.alpha_composite(seg["spr"][key][k], (int(x-20), int(y)))
         lay.alpha_composite(seg["tr_img"], (0, seg["nl"]*LH + 115))
         lay.putalpha(lay.split()[3].point(lambda v, f=fa_: int(v*f)))
-        ty = int(min(1300 - seg["h"]/2, 1420 - seg["h"]) + 14*(1-fa_))
+        ty = int(min(1320 - seg["h"]/2, 1480 - seg["h"]) + 14*(1-fa_))
         band = BAND.copy(); band.putalpha(band.split()[3].point(lambda v, f=fa_: int(v*f)))
         c.alpha_composite(band, (0, ty + seg["h"]//2 - 500)); c.alpha_composite(lay, (0, ty))
     out = np.asarray(c.convert("RGB")).astype(np.float32)*(0.25+0.75*smooth01(t/0.8))*(0.25+0.75*smooth01((DUR-t)/1.0))
