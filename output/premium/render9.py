@@ -74,7 +74,7 @@ elif JOB == "qalam":
 elif JOB == "kahf103":
     AUDIO = f"{S}/w4/voice.wav"; V = verses(18, (103, 104)); stt = json.load(open(f"{S}/w4/stt.json"))
     TITLE = ("Bacaan Surah Al-Kahf", "Ayat 103 – 104  •  Amalan Yang Sia-sia")
-    WS = [V[103], V[104][:5], V[104][5:], V[104][5:]]; NUMS = [103, None, 104, 104]
+    WS = [V[103], V[104][:6], V[104][6:], V[104][6:]]; NUMS = [103, None, 104, 104]
     TR = ["Katakanlah: \"Mahukah Kami khabarkan kepada kamu tentang orang-orang yang paling rugi amalannya?",
           "Iaitu orang-orang yang sia-sia usahanya dalam kehidupan dunia,",
           "sedang mereka menyangka bahawa mereka berbuat sebaik-baiknya.\"",
@@ -232,10 +232,10 @@ def make_bg():
     img *= (1 - 0.018*(np.arange(H) % 6 < 3))[:, None, None]            # fine horizontal lines
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
 BG = make_bg()
-PHOTO = JOB in ("kahf103",)
+PHOTO = JOB in ()
 if PHOTO:
     import cv2; sys.path.insert(0, S); import mouth
-    _p = Image.open(f"{S}/w4/cut_toon.png"); PH_ARR = np.asarray(_p.resize((int(_p.width*2.2), int(_p.height*2.2)), Image.LANCZOS)).copy()
+    _p = Image.open(f"{S}/w4/cut.png"); PH_ARR = np.asarray(_p.resize((int(_p.width*2.2), int(_p.height*2.2)), Image.LANCZOS)).copy()
     _a = PH_ARR[..., 3].astype(np.float32); _a[:, :60] *= np.linspace(0, 1, 60)[None, :]; PH_ARR[..., 3] = _a.astype(np.uint8)
     mouth.MX, mouth.MY, mouth.MW = 546, 334, 35
 FRONT = (person(None, mic=False, mouth=False, avatar=True) if AVATAR else person("white", mic=True, mouth=not FACES)).resize((1150, 1725), Image.LANCZOS)
