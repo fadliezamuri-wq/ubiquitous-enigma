@@ -71,6 +71,15 @@ elif JOB == "qalam":
           6: "siapakah di antara kamu yang gila.",
           7: "Sesungguhnya Tuhanmu, Dialah yang lebih mengetahui siapa yang sesat dari jalan-Nya, dan Dialah yang lebih mengetahui orang-orang yang mendapat petunjuk."}
     SPEC = [(V[n], ST[n], END[n], n, TR[n]) for n in range(1, 8)]
+elif JOB == "kahf103":
+    AUDIO = f"{S}/w4/voice.wav"; V = verses(18, (103, 104)); stt = json.load(open(f"{S}/w4/stt.json"))
+    TITLE = ("Bacaan Surah Al-Kahf", "Ayat 103 – 104  •  Amalan Yang Sia-sia")
+    WS = [V[103], V[104][:5], V[104][5:], V[104][5:]]; NUMS = [103, None, 104, 104]
+    TR = ["Katakanlah: \"Mahukah Kami khabarkan kepada kamu tentang orang-orang yang paling rugi amalannya?",
+          "Iaitu orang-orang yang sia-sia usahanya dalam kehidupan dunia,",
+          "sedang mereka menyangka bahawa mereka berbuat sebaik-baiknya.\"",
+          "sedang mereka menyangka bahawa mereka berbuat sebaik-baiknya.\""]
+    SPEC = [(WS[k], from_stt(stt[k], WS[k]), stt[k+1]["start"]-0.15 if k < 3 else 999, NUMS[k], TR[k]) for k in range(4)]
 elif JOB == "kahf":
     AUDIO = f"{S}/v9/voice.wav"; V = verses(18, range(1, 11)); stt = json.load(open(f"{S}/v9/stt.json"))
     TITLE = ("Bacaan Surah Al-Kahf", "Ayat 1 – 10  •  Irama Jiharkah")
@@ -126,10 +135,11 @@ for i, e in enumerate(raw): m += (e-m)*(0.6 if e > m else 0.35); MOUTH[i] = m
 SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr=tr) for ws, st, t1, n_, tr in SPEC]
 
 # ---------------- flat illustration ----------------
-FACES = JOB in ("qalam",)
+FACES = JOB in ("qalam", "kahf103")
+AVATAR = JOB in ("kahf103",)
 INK = (52, 46, 44, 255)
 SKIN, SKIN_SH = (232, 183, 140, 255), (214, 160, 118, 255)
-def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mouth=True):
+def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mouth=True, avatar=False):
     """faceless jemaah, hands folded (qiyam). 1000x1500 sprite drawn at SS"""
     s = SS; im = Image.new("RGBA", (1000*s, 1500*s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     S_ = lambda *p: [v*s for v in p]
@@ -160,8 +170,18 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mout
     for k in range(3): d.arc(S_(470+k*32, 985, 520+k*32, 1045), 120, 240, fill=INK, width=3*s)
     # head
     d.ellipse(S_(310, 360, 380, 470), fill=SKIN_SH, outline=INK, width=lw); d.ellipse(S_(620, 360, 690, 470), fill=SKIN_SH, outline=INK, width=lw)
-    d.ellipse(S_(330, 190, 670, 590), fill=SKIN, outline=INK, width=lw)
-    for sx in (-1, 1):   # hair visible at the temples, under the kopiah rim
+    if avatar:
+        d.ellipse(S_(292, 360, 362, 470), fill=SKIN_SH, outline=INK, width=lw); d.ellipse(S_(638, 360, 708, 470), fill=SKIN_SH, outline=INK, width=lw)
+    if avatar:     # round, fuller face; short black hair; goatee (from the user's photo)
+        d.ellipse(S_(318, 185, 682, 600), fill=SKIN, outline=INK, width=lw)
+        d.chord(S_(318, 150, 682, 470), 180, 360, fill=hair + (255,), outline=INK, width=lw)
+        d.polygon(S_(330, 300, 360, 262, 470, 258, 560, 250, 650, 270, 672, 310, 640, 300, 540, 285, 420, 292), fill=hair + (255,))
+        d.chord(S_(340, 270, 660, 420), 200, 340, fill=SKIN)
+        d.polygon(S_(468, 552, 532, 552, 522, 598, 500, 606, 478, 598), fill=hair + (255,))
+        d.line(S_(470, 484, 500, 478, 530, 484), fill=hair + (255,), width=6*s, joint="curve")
+        d.arc(S_(440, 540, 560, 610), 20, 160, fill=SKIN_SH, width=3*s)
+    else: d.ellipse(S_(330, 190, 670, 590), fill=SKIN, outline=INK, width=lw)
+    for sx in (-1, 1) if not avatar else ():   # hair visible at the temples, under the kopiah rim
         xs = [500 + sx*v for v in (168, 120, 112, 160)]
         d.polygon(S_(xs[0], 300, xs[1], 300, xs[2], 345, xs[3], 410), fill=hair + (255,))
     if FACES:
@@ -174,6 +194,16 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mout
         d.ellipse(S_(370, 450, 420, 480), fill=(240, 160, 140, 90)); d.ellipse(S_(580, 450, 630, 480), fill=(240, 160, 140, 90))
         if mouth: d.arc(S_(462, 490, 538, 530), 20, 160, fill=(150, 70, 60, 255), width=5*s)
     # kopiah
+    if kop is None:
+        if avatar:   # collar trim like his work shirt
+            # stand microphone in front, as in the photo
+            d.line(S_(150, 1500, 250, 900, 395, 640), fill=(34, 34, 38, 255), width=14*s, joint="curve")
+            d.polygon(S_(380, 620, 440, 575, 462, 600, 405, 650), fill=(40, 40, 44, 255))
+            d.ellipse(S_(425, 548, 485, 600), fill=(190, 192, 198, 255), outline=INK, width=4*s)
+            for k in range(3): d.line(S_(435+k*14, 556, 448+k*14, 594), fill=(140, 142, 150, 255), width=2*s)
+            d.line(S_(410, 640, 590, 640), fill=(40, 160, 150, 255), width=5*s)
+            d.line(S_(160, 760, 330, 690), fill=(40, 160, 150, 255), width=5*s); d.line(S_(840, 760, 670, 690), fill=(40, 160, 150, 255), width=5*s)
+        return im.resize((1000, 1500), Image.LANCZOS)
     kc = {"white": ((250, 249, 245), (205, 200, 190)), "black": ((58, 56, 60), (90, 88, 94)), "cream": ((240, 232, 214), (200, 188, 165))}[kop]
     d.chord(S_(318, 105, 682, 420), 180, 360, fill=kc[0] + (255,), outline=INK, width=lw)
     d.rectangle(S_(318, 262, 682, 318), fill=kc[0] + (255,)); d.line(S_(318, 262, 318, 318), fill=INK, width=lw); d.line(S_(682, 262, 682, 318), fill=INK, width=lw)
@@ -202,7 +232,13 @@ def make_bg():
     img *= (1 - 0.018*(np.arange(H) % 6 < 3))[:, None, None]            # fine horizontal lines
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
 BG = make_bg()
-FRONT = person("white", mic=True, mouth=not FACES).resize((1150, 1725), Image.LANCZOS)
+PHOTO = JOB in ("kahf103",)
+if PHOTO:
+    import cv2; sys.path.insert(0, S); import mouth
+    _p = Image.open(f"{S}/w4/cut_toon.png"); PH_ARR = np.asarray(_p.resize((int(_p.width*2.2), int(_p.height*2.2)), Image.LANCZOS)).copy()
+    _a = PH_ARR[..., 3].astype(np.float32); _a[:, :60] *= np.linspace(0, 1, 60)[None, :]; PH_ARR[..., 3] = _a.astype(np.uint8)
+    mouth.MX, mouth.MY, mouth.MW = 546, 334, 35
+FRONT = (person(None, mic=False, mouth=False, avatar=True) if AVATAR else person("white", mic=True, mouth=not FACES)).resize((1150, 1725), Image.LANCZOS)
 BACK = [(person("white", (244, 240, 232)), -330, 700, 0.78, 0.0), (person("white", (240, 232, 212)), -80, 640, 0.72, 1.3),
         (person("black", (238, 226, 200)), 830, 650, 0.74, 2.1), (person("white", (246, 243, 236)), 1130, 700, 0.8, 3.0)]
 BACK_IMG = []
@@ -265,14 +301,19 @@ def frame(i):
         c.alpha_composite(spr, (int(x), int(y + 3*br)))
     # imam: breathing + slight sway, very slow push-in
     br = math.sin(2*math.pi*t/4.6); sc = 1.0 + 0.004*br + 0.008*e
+    if PHOTO:   # real photo cut-out, jaw-drop lip-sync
+        p = mouth.open_mouth(PH_ARR, min(13.0, 15*float(MOUTH[min(i, NF-1)])*(0.8+0.2*math.sin(t*17))))
+        f = Image.fromarray(p, "RGBA").resize((int(PH_ARR.shape[1]*sc), int(PH_ARR.shape[0]*sc)), Image.BICUBIC)
+        c.alpha_composite(f, (int(W/2 - 561*sc), int(1500 - PH_ARR.shape[0]*sc - 3*br)))
     f = FRONT.resize((int(1150*sc), int(1725*sc)), Image.BICUBIC)
     if FACES:
         k_ = 1.15*sc; md = ImageDraw.Draw(f); op = 34*float(MOUTH[min(i, NF-1)])*(0.75+0.25*math.sin(t*17))
         cx, cy = 500*k_, 500*k_
         md.chord([cx-30*k_, cy-6*k_, cx+30*k_, cy+(8+op)*k_], 0, 180, fill=(120, 40, 44, 255), outline=(110, 55, 50, 255), width=4)
         md.line([cx-30*k_, cy, cx+30*k_, cy], fill=(110, 55, 50, 255), width=4)
-    f = f.rotate(0.5*math.sin(2*math.pi*t/7.7), resample=Image.BICUBIC, center=(575*sc, 1725*sc))
-    c.alpha_composite(f, (int(W/2 - 575*sc), int(330 - 4*br - (1725*sc-1725))))
+    if not PHOTO:
+        f = f.rotate(0.5*math.sin(2*math.pi*t/7.7), resample=Image.BICUBIC, center=(575*sc, 1725*sc))
+        c.alpha_composite(f, (int(W/2 - 575*sc), int(330 - 4*br - (1725*sc-1725))))
     c.alpha_composite(FADE)
     z = 1 + 0.05*t/DUR
     if z > 1.001:
