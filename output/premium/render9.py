@@ -131,6 +131,27 @@ elif JOB in ("kahf10", "kahf4", "zalzalah"):
         if len(ws) > 10:
             h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, n_, tr)]
         else: SPEC.append((ws, st, end, n_, tr))
+elif JOB in ("kahf2", "saff", "furqan67"):
+    D_ = {"kahf2": "w9", "saff": "w10", "furqan67": "w11"}[JOB]
+    AUDIO = f"{S}/{D_}/voice.wav"; stt = json.load(open(f"{S}/{D_}/stt.json"))
+    if JOB == "kahf2":
+        V = verses(18, (1, 2)); TITLE = ("Bacaan Surah Al-Kahf", "Ayat 1 – 2  •  Suara Merdu Qariah")
+        SG = [(V[1], 1, "Segala puji bagi Allah yang telah menurunkan Al-Kitab (Al-Quran) kepada hamba-Nya, dan Dia tidak menjadikan padanya sebarang kebengkokan."),
+              (V[2][:6], None, "(Sebagai kitab) yang lurus, untuk memberi amaran tentang azab yang keras dari sisi-Nya,"),
+              (V[2][6:], 2, "dan menggembirakan orang-orang beriman yang mengerjakan amal soleh, bahawa mereka akan mendapat balasan yang baik.")]
+    elif JOB == "saff":
+        V = verses(61, (4,)); TITLE = ("Bacaan Surah As-Saff", "Ayat 4  •  Bersatu Dalam Saf")
+        SG = [(V[4], 4, "Sesungguhnya Allah mengasihi orang-orang yang berjuang di jalan-Nya dalam barisan yang teratur, seakan-akan mereka satu bangunan yang tersusun kukuh.")]
+    else:
+        V = verses(25, (67,)); TITLE = ("Bacaan Surah Al-Furqan", "Ayat 67  •  Bersederhana Dalam Berbelanja")
+        SG = [(V[67], 67, "Dan orang-orang yang apabila membelanjakan hartanya, tidak melampaui batas dan tidak pula kedekut; dan (perbelanjaan mereka) adalah pertengahan di antara keduanya.")]
+    assert len(SG) == len(stt), (len(SG), len(stt))
+    SPEC = []
+    for k, (ws, n_, tr) in enumerate(SG):
+        st = from_stt(stt[k], ws); end = stt[k+1]["start"]-0.15 if k < len(SG)-1 else 999
+        if len(ws) > 10:
+            h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, n_, tr)]
+        else: SPEC.append((ws, st, end, n_, tr))
 elif JOB == "kahf":
     AUDIO = f"{S}/v9/voice.wav"; V = verses(18, range(1, 11)); stt = json.load(open(f"{S}/v9/stt.json"))
     TITLE = ("Bacaan Surah Al-Kahf", "Ayat 1 – 10  •  Irama Jiharkah")
@@ -186,7 +207,8 @@ for i, e in enumerate(raw): m += (e-m)*(0.6 if e > m else 0.35); MOUTH[i] = m
 SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr=tr) for ws, st, t1, n_, tr in SPEC]
 
 # ---------------- flat illustration ----------------
-FACES = JOB in ("qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
+FEMALE = JOB in ("kahf2", "saff", "furqan67")
+FACES = FEMALE or JOB in ("qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
 AVATAR = JOB in ("kahf103",)
 INK = (52, 46, 44, 255)
 SKIN, SKIN_SH = ((244, 214, 190, 255), (228, 192, 166, 255)) if JOB == "fatir" else ((232, 183, 140, 255), (214, 160, 118, 255))
@@ -326,6 +348,36 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mout
             d.ellipse(S_(455, 518, 520, 560), fill=(30, 30, 34, 255)); d.ellipse(S_(468, 524, 490, 536), fill=(110, 110, 120, 255))
     return im.resize((1000, 1500), Image.LANCZOS)
 
+def muslimah(hij=(214, 190, 214), dress=(236, 226, 240), closed=False, mic=False):
+    """young woman in hijab, same face layout as person() so the lip-sync mouth lands right"""
+    s = SS; im = Image.new("RGBA", (1000*s, 1500*s), (0, 0, 0, 0)); d = ImageDraw.Draw(im); S_ = lambda *p: [v*s for v in p]; lw = 5*s
+    hc = hij + (255,); hs = tuple(int(c*0.9) for c in hij) + (255,); dc = dress + (255,)
+    d.rounded_rectangle(S_(160, 760, 840, 1600), radius=220*s, fill=dc, outline=INK, width=lw)
+    d.polygon(S_(290, 470, 710, 470, 830, 900, 500, 1000, 170, 900), fill=hc, outline=INK, width=lw)   # drape
+    d.polygon(S_(600, 560, 820, 890, 660, 940), fill=hs)
+    d.ellipse(S_(285, 140, 715, 650), fill=hc, outline=INK, width=lw)
+    d.ellipse(S_(360, 232, 640, 600), fill=(250, 246, 248, 255))                                      # inner cap
+    d.ellipse(S_(372, 248, 628, 592), fill=SKIN, outline=INK, width=lw)
+    d.arc(S_(372, 230, 628, 420), 200, 340, fill=(250, 246, 248, 255), width=22*s)
+    if closed:
+        for ex in (440, 560):
+            d.arc(S_(ex-22, 392, ex+22, 422), 20, 160, fill=INK, width=5*s)
+            for k in (-12, 0, 12): d.line(S_(ex+k, 419, ex+k*1.25, 428), fill=INK, width=2*s)
+    else:
+        for ex in (440, 560):
+            d.ellipse(S_(ex-22, 392, ex+22, 424), fill=(255, 255, 255, 255), outline=INK, width=3*s)
+            d.ellipse(S_(ex-12, 398, ex+12, 424), fill=(60, 40, 32, 255)); d.ellipse(S_(ex-4, 401, ex+3, 408), fill=(255, 255, 255, 255))
+            d.arc(S_(ex-22, 388, ex+22, 430), 200, 340, fill=INK, width=5*s)
+    for ex in (440, 560): d.arc(S_(ex-28, 356, ex+28, 386), 205, 335, fill=(90, 62, 50, 255), width=6*s)
+    d.arc(S_(484, 425, 516, 474), 270, 90, fill=(190, 130, 105, 255), width=4*s)
+    d.ellipse(S_(385, 452, 430, 480), fill=(240, 150, 150, 110)); d.ellipse(S_(570, 452, 615, 480), fill=(240, 150, 150, 110))
+    if not mic: d.arc(S_(466, 488, 534, 526), 20, 160, fill=(170, 80, 80, 255), width=5*s)
+    if mic:   # studio condenser on a boom
+        d.line(S_(120, 1500, 230, 960, 360, 700), fill=(34, 34, 38, 255), width=14*s, joint="curve")
+        d.rounded_rectangle(S_(320, 560, 410, 760), radius=40*s, fill=(40, 40, 46, 255), outline=INK, width=4*s)
+        for y in range(580, 740, 16): d.line(S_(330, y, 400, y), fill=(80, 80, 90, 255), width=2*s)
+    return im.resize((1000, 1500), Image.LANCZOS)
+
 def make_bg():
     y = np.linspace(0, 1, H)[:, None]
     top, mid, bot = np.array([243, 226, 176]), np.array([246, 238, 214]), np.array([252, 250, 245])
@@ -350,6 +402,12 @@ if JOB in LOOKS:
 else: FRONT = person("maroon", baju=(250, 249, 246), mic=False, mouth=False, avatar="fatir").resize((1150, 1725), Image.LANCZOS) if JOB == "fatir" else (person(None, mic=False, mouth=False, avatar=True) if AVATAR else person("white", mic=True, mouth=not FACES)).resize((1150, 1725), Image.LANCZOS)
 BACK = [(person("white", (244, 240, 232)), -330, 700, 0.78, 0.0), (person("white", (240, 232, 212)), -80, 640, 0.72, 1.3),
         (person("black", (238, 226, 200)), 830, 650, 0.74, 2.1), (person("white", (246, 243, 236)), 1130, 700, 0.8, 3.0)]
+if FEMALE:
+    _old = (SKIN, SKIN_SH); SKIN, SKIN_SH = (244, 214, 190, 255), (228, 192, 166, 255)
+    FRONT = muslimah(closed=True, mic=True).resize((1150, 1725), Image.LANCZOS)
+    BACK = [(muslimah((250, 248, 244), (240, 236, 230)), -330, 700, 0.78, 0.0), (muslimah((226, 212, 190), (236, 228, 214)), -80, 640, 0.72, 1.3),
+            (muslimah((196, 214, 232), (226, 232, 240)), 830, 650, 0.74, 2.1), (muslimah((236, 200, 210), (244, 232, 236)), 1130, 700, 0.8, 3.0)]
+    SKIN, SKIN_SH = _old
 BACK_IMG = []
 for spr, x, y, sc, ph in BACK:
     sp = spr.resize((int(1000*sc), int(1500*sc)), Image.LANCZOS)
