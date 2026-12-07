@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/js/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Amiri Quran"; src: url("assets/fonts/amiri-quran.woff") format("woff"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: "Inter", sans-serif; }
+      #speaker { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      #shade { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: linear-gradient(to top, rgba(8,10,14,.86) 0%, rgba(8,10,14,.55) 55%, rgba(8,10,14,0) 100%); }
+      #tag { position: absolute; left: 120px; top: 92px; color: #fff; }
+      #tag .t1 { font-size: 40px; font-weight: 700; letter-spacing: .01em; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+      #tag .t2 { margin-top: 6px; font-size: 30px; font-weight: 400; color: #f3dfb0; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+      #tag .bar { width: 64px; height: 4px; background: #f6c54a; border-radius: 2px; margin-bottom: 16px; }
+      .cap { position: absolute; left: 192px; right: 192px; bottom: 96px; }
+      .inner { text-align: center; }
+      .ar { font-family: "Amiri Quran", serif; font-size: 66px; line-height: 1.75; color: #fff; }
+      .w { color: #fff; text-shadow: 0 3px 10px rgba(0,0,0,.8); }
+      .n { color: #f6c54a; }
+      .tr { margin-top: 10px; font-size: 32px; font-weight: 700; line-height: 1.35; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.75); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="34.0" data-width="1920" data-height="1080">
+      <video id="speaker" class="clip" src="assets/speaker.mp4" muted playsinline data-start="0" data-duration="34.0" data-track-index="0"></video>
+      <audio id="voice" class="clip" src="assets/voice.wav" data-start="0" data-duration="34.0" data-track-index="5"></audio>
+      <div id="shade" class="clip" data-start="0" data-duration="34.0" data-track-index="1"></div>
+      <div id="tagclip" class="clip" data-start="0.3" data-duration="33.5" data-track-index="3">
+        <div id="tag"><div class="bar"></div><div class="t1">Surah Al-Kahf</div><div class="t2">Ayat 103 – 104</div></div>
+      </div>
+      <div id="cap0" class="clip cap" data-start="0.20" data-duration="7.58" data-track-index="2">
+        <div class="inner" id="in0"><div class="ar" dir="rtl"><span class="w" id="c0w0">قُلۡ</span> <span class="w" id="c0w1">هَلۡ</span> <span class="w" id="c0w2">نُنَبِّئُكُم</span> <span class="w" id="c0w3">بِٱلۡأَخۡسَرِينَ</span> <span class="w" id="c0w4">أَعۡمَٰلًا</span> <span class="n">۝١٠٣</span></div><div class="tr">Katakanlah: “Mahukah Kami khabarkan kepada kamu tentang orang-orang yang paling rugi amalannya?</div></div>
+      </div>
+      <div id="cap1" class="clip cap" data-start="7.80" data-duration="6.88" data-track-index="2">
+        <div class="inner" id="in1"><div class="ar" dir="rtl"><span class="w" id="c1w0">ٱلَّذِينَ</span> <span class="w" id="c1w1">ضَلَّ</span> <span class="w" id="c1w2">سَعۡيُهُمۡ</span> <span class="w" id="c1w3">فِي</span> <span class="w" id="c1w4">ٱلۡحَيَوٰةِ</span> <span class="w" id="c1w5">ٱلدُّنۡيَا</span> </div><div class="tr">Iaitu orang-orang yang sia-sia usahanya dalam kehidupan dunia,</div></div>
+      </div>
+      <div id="cap2" class="clip cap" data-start="14.70" data-duration="13.30" data-track-index="2">
+        <div class="inner" id="in2"><div class="ar" dir="rtl"><span class="w" id="c2w0">وَهُمۡ</span> <span class="w" id="c2w1">يَحۡسَبُونَ</span> <span class="w" id="c2w2">أَنَّهُمۡ</span> <span class="w" id="c2w3">يُحۡسِنُونَ</span> <span class="w" id="c2w4">صُنۡعًا</span> <span class="n">۝١٠٤</span></div><div class="tr">sedang mereka menyangka bahawa mereka berbuat sebaik-baiknya.”</div></div>
+      </div>
+      <div id="cap3" class="clip cap" data-start="28.02" data-duration="5.48" data-track-index="2">
+        <div class="inner" id="in3"><div class="ar" dir="rtl"><span class="w" id="c3w0">وَهُمۡ</span> <span class="w" id="c3w1">يَحۡسَبُونَ</span> <span class="w" id="c3w2">أَنَّهُمۡ</span> <span class="w" id="c3w3">يُحۡسِنُونَ</span> <span class="w" id="c3w4">صُنۡعًا</span> <span class="n">۝١٠٤</span></div><div class="tr">sedang mereka menyangka bahawa mereka berbuat sebaik-baiknya.”</div></div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#speaker", { scale: 1.0 }, { scale: 1.07, transformOrigin: "50% 45%", duration: 34.0, ease: "none" }, 0);
+      tl.fromTo("#tag", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 0.3);
+      tl.fromTo("#in0",{opacity:0,y:24},{opacity:1,y:0,duration:0.45,ease:"power3.out"},0.20);
+      tl.to("#in0",{opacity:0,y:-12,duration:0.3,ease:"power2.in"},7.46);
+      tl.to("#c0w0",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},0.00);
+      tl.to("#c0w0",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},0.86);
+      tl.to("#c0w1",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},0.86);
+      tl.to("#c0w1",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},1.38);
+      tl.to("#c0w2",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},1.38);
+      tl.to("#c0w2",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},3.10);
+      tl.to("#c0w3",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},3.10);
+      tl.to("#c0w3",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},5.96);
+      tl.to("#c0w4",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},5.96);
+      tl.fromTo("#in1",{opacity:0,y:24},{opacity:1,y:0,duration:0.45,ease:"power3.out"},7.80);
+      tl.to("#in1",{opacity:0,y:-12,duration:0.3,ease:"power2.in"},14.36);
+      tl.to("#c1w0",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},8.10);
+      tl.to("#c1w0",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},8.60);
+      tl.to("#c1w1",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},8.60);
+      tl.to("#c1w1",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},9.68);
+      tl.to("#c1w2",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},9.68);
+      tl.to("#c1w2",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},11.50);
+      tl.to("#c1w3",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},11.50);
+      tl.to("#c1w3",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},11.74);
+      tl.to("#c1w4",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},11.74);
+      tl.to("#c1w4",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},12.84);
+      tl.to("#c1w5",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},12.84);
+      tl.fromTo("#in2",{opacity:0,y:24},{opacity:1,y:0,duration:0.45,ease:"power3.out"},14.70);
+      tl.to("#in2",{opacity:0,y:-12,duration:0.3,ease:"power2.in"},27.68);
+      tl.to("#c2w0",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},15.00);
+      tl.to("#c2w0",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},21.94);
+      tl.to("#c2w1",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},21.94);
+      tl.to("#c2w1",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},22.48);
+      tl.to("#c2w2",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},22.48);
+      tl.to("#c2w2",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},25.36);
+      tl.to("#c2w3",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},25.36);
+      tl.to("#c2w3",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},26.64);
+      tl.to("#c2w4",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},26.64);
+      tl.fromTo("#in3",{opacity:0,y:24},{opacity:1,y:0,duration:0.45,ease:"power3.out"},28.02);
+      tl.to("#in3",{opacity:0,y:-12,duration:0.3,ease:"power2.in"},33.18);
+      tl.to("#c3w0",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},28.32);
+      tl.to("#c3w0",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},31.98);
+      tl.to("#c3w1",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},31.98);
+      tl.to("#c3w1",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},33.00);
+      tl.to("#c3w2",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},33.00);
+      tl.to("#c3w2",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},33.00);
+      tl.to("#c3w3",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},33.00);
+      tl.to("#c3w3",{color:"#ffffff",textShadow:"0 3px 10px rgba(0,0,0,.8)",duration:0.25,overwrite:"auto"},33.00);
+      tl.to("#c3w4",{color:"#f6c54a",textShadow:"0 0 18px rgba(246,197,74,.65), 0 3px 10px rgba(0,0,0,.8)",duration:0.15,overwrite:"auto"},33.00);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
