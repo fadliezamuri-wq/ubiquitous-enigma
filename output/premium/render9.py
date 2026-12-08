@@ -8,6 +8,7 @@ from multiprocessing import Pool
 S, JOB = sys.argv[1], sys.argv[2]
 W, H, FPS, SS = 1080, 1920, 30, 2
 OUT = f"{S}/v8/{JOB}"; os.makedirs(OUT, exist_ok=True)
+SIT = JOB.endswith("_duduk"); JOB = JOB.removesuffix("_duduk")   # "<job>_duduk": everyone seated (bersila), no on-screen text
 
 # ---------------- recitation jobs ----------------
 OPEN = str.maketrans({"ٗ": "ࣰ", "ٞ": "ࣱ", "ٖ": "ࣲ"})
@@ -484,6 +485,23 @@ if FEMALE:
     BACK = [(muslimah((250, 248, 244), (240, 236, 230)), -330, 700, 0.78, 0.0), (muslimah((226, 212, 190), (236, 228, 214)), -80, 640, 0.72, 1.3),
             (muslimah((196, 214, 232), (226, 232, 240)), 830, 650, 0.74, 2.1), (muslimah((236, 200, 210), (244, 232, 236)), 1130, 700, 0.8, 3.0)]
     SKIN, SKIN_SH = _old
+SG_ = 0.7; SX, SY = 150, 150   # seated figure: sprite scale and offset inside its 1000x1500 canvas
+def sit(spr):
+    """1000x1500 standing-sprite -> same-size canvas with the figure shrunk and sitting cross-legged"""
+    legc = tuple(int(v*0.86) for v in np.asarray(spr)[1200, 260, :3]) + (255,); sk = tuple(np.asarray(spr)[1040, 560, :3]) + (255,)
+    im = Image.new("RGBA", (1000, 1500), (0, 0, 0, 0)); im.alpha_composite(spr.crop((0, 0, 1000, 1150)).resize((int(1000*SG_), int(1150*SG_)), Image.LANCZOS), (SX, SY))   # torso stops at the lap
+    d = ImageDraw.Draw(im)
+    for kx in (-1, 1):                                                                      # thighs out to the knees
+        d.ellipse([500 + kx*200 - 230, 930, 500 + kx*200 + 230, 1150], fill=legc, outline=INK, width=5)
+    d.rounded_rectangle([280, 925, 720, 1150], radius=40, fill=legc)                         # lap
+    d.ellipse([150, 1050, 850, 1215], fill=legc, outline=INK, width=5)                       # shins folded in front
+    d.arc([230, 1070, 770, 1190], 200, 340, fill=INK, width=4)
+    d.ellipse([350, 1110, 450, 1160], fill=sk, outline=INK, width=4); d.ellipse([550, 1120, 650, 1170], fill=sk, outline=INK, width=4)   # feet
+    return im
+if SIT:
+    FRONT = sit(FRONT.resize((1000, 1500), Image.LANCZOS)).resize((1150, 1725), Image.LANCZOS)
+    BACK = [(sit(spr), x, y, sc, ph) for spr, x, y, sc, ph in BACK]
+MXY, MK = (((SX + 500*SG_)*1.15, (SY + 500*SG_)*1.15), SG_*1.15) if SIT else ((575, 575), 1.15)   # mouth centre and scale in FRONT
 BACK_IMG = []
 for spr, x, y, sc, ph in BACK:
     sp = spr.resize((int(1000*sc), int(1500*sc)), Image.LANCZOS)
@@ -554,19 +572,19 @@ def frame(i):
         c.alpha_composite(f, (int(W/2 - 561*sc), int(1500 - PH_ARR.shape[0]*sc - 3*br)))
     f = FRONT.resize((int(1150*sc), int(1725*sc)), Image.BICUBIC)
     if FACES:
-        k_ = 1.15*sc; md = ImageDraw.Draw(f); op = 34*float(MOUTH[min(i, NF-1)])*(0.75+0.25*math.sin(t*17))
-        cx, cy = 500*k_, 500*k_
+        k_ = MK*sc; md = ImageDraw.Draw(f); op = 34*float(MOUTH[min(i, NF-1)])*(0.75+0.25*math.sin(t*17))
+        cx, cy = MXY[0]*sc, MXY[1]*sc
         md.chord([cx-30*k_, cy-6*k_, cx+30*k_, cy+(8+op)*k_], 0, 180, fill=(120, 40, 44, 255), outline=(110, 55, 50, 255), width=4)
         md.line([cx-30*k_, cy, cx+30*k_, cy], fill=(110, 55, 50, 255), width=4)
     if not PHOTO:
         f = f.rotate(0.5*math.sin(2*math.pi*t/7.7), resample=Image.BICUBIC, center=(575*sc, 1725*sc))
         c.alpha_composite(f, (int(W/2 - 575*sc), int(330 - 4*br - (1725*sc-1725))))
-    c.alpha_composite(FADE)
+    if not SIT: c.alpha_composite(FADE)
     z = 1 + 0.05*t/DUR
     if z > 1.001:
         zw, zh = int(W/z), int(H/z); c = c.crop(((W-zw)//2, int((H-zh)*0.55), (W-zw)//2+zw, int((H-zh)*0.55)+zh)).resize((W, H), Image.BICUBIC)
     c.alpha_composite(TITLE_IMG, (0, 230))
-    for seg in SEGS:
+    for seg in (SEGS if not SIT else ()):
         fa_ = smooth01((t-seg["t0"])/0.4)*smooth01((seg["t1"]-t)/0.4)
         if fa_ <= 0: continue
         lay = Image.new("RGBA", (W, 900), (0, 0, 0, 0)); nw = len(seg["words"])
