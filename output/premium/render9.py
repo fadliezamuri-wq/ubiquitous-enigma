@@ -152,6 +152,35 @@ elif JOB in ("kahf2", "saff", "furqan67"):
         if len(ws) > 10:
             h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, n_, tr)]
         else: SPEC.append((ws, st, end, n_, tr))
+elif JOB == "ahzab35":
+    # segment times read off the reference clip's own subtitle changes; word starts spread over voiced audio
+    AUDIO = f"{S}/a1/voice.wav"; V = verses(33, (35,)); v = V[35]
+    TITLE = ("Bacaan Surah Al-Ahzab", "Ayat 35  •  Ganjaran Untuk Lelaki & Wanita Beriman")
+    SG = [(v[0:3], 0.15, 4.2, "Sesungguhnya orang-orang Islam lelaki dan perempuan,"),
+          (v[3:5], 4.3, 7.2, "orang-orang beriman lelaki dan perempuan,"),
+          (v[5:7], 7.2, 11.0, "orang-orang yang taat lelaki dan perempuan,"),
+          (v[7:9], 11.0, 13.7, "orang-orang yang benar lelaki dan perempuan,"),
+          (v[9:11], 13.7, 17.2, "orang-orang yang sabar lelaki dan perempuan,"),
+          (v[11:13], 17.2, 20.7, "orang-orang yang khusyuk lelaki dan perempuan,"),
+          (v[13:15], 20.7, 26.5, "orang-orang yang bersedekah lelaki dan perempuan,"),
+          (v[15:17], 26.5, 33.9, "orang-orang yang berpuasa lelaki dan perempuan,"),
+          (v[17:19], 33.9, 36.9, "orang-orang lelaki yang memelihara kehormatan mereka,"),
+          (v[19:20], 36.9, 38.7, "dan orang-orang perempuan yang memeliharanya,"),
+          (v[20:23], 38.7, 44.0, "orang-orang lelaki yang banyak mengingati Allah,"),
+          (v[20:23], 44.0, 48.2, "orang-orang lelaki yang banyak mengingati Allah,"),
+          (v[23:27], 48.2, 53.5, "dan orang-orang perempuan yang banyak mengingati-Nya, Allah telah menyediakan bagi mereka"),
+          (v[27:30], 53.5, 60.4, "keampunan dan pahala yang besar.")]
+    with wave.open(AUDIO) as w_:
+        a_ = np.frombuffer(w_.readframes(w_.getnframes()), np.int16).astype(np.float32).reshape(-1, w_.getnchannels()).mean(1); sr_ = w_.getframerate()
+    hp = sr_//100; e_ = np.array([np.sqrt(np.mean(a_[i*hp:(i+1)*hp]**2)) for i in range(len(a_)//hp)])
+    vo = e_ > np.percentile(e_, 35)
+    def spread(ws, t0, t1):
+        """start time of each word, spread over the voiced 10 ms frames in [t0, t1] by letter count"""
+        idx = np.arange(int(t0*100), min(len(vo), int(t1*100))); idx = idx[vo[idx]]
+        ln = np.array([sum(ch.isalpha() and not 0x64B <= ord(ch) <= 0x6DC for ch in w) for w in ws], float)
+        c = np.concatenate([[0], np.cumsum(ln)])[:-1]/ln.sum()
+        return [idx[min(len(idx)-1, int(f*len(idx)))]/100 for f in c]
+    SPEC = [(ws, spread(ws, t0, t1), t1-0.1, 35 if k == len(SG)-1 else None, tr) for k, (ws, t0, t1, tr) in enumerate(SG)]
 elif JOB == "kahf":
     AUDIO = f"{S}/v9/voice.wav"; V = verses(18, range(1, 11)); stt = json.load(open(f"{S}/v9/stt.json"))
     TITLE = ("Bacaan Surah Al-Kahf", "Ayat 1 – 10  •  Irama Jiharkah")
@@ -208,7 +237,7 @@ SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr
 
 # ---------------- flat illustration ----------------
 FEMALE = JOB in ("kahf2", "saff", "furqan67")
-FACES = FEMALE or JOB in ("qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
+FACES = FEMALE or JOB in ("ahzab35", "qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
 AVATAR = JOB in ("kahf103",)
 INK = (52, 46, 44, 255)
 SKIN, SKIN_SH = ((244, 214, 190, 255), (228, 192, 166, 255)) if JOB == "fatir" else ((232, 183, 140, 255), (214, 160, 118, 255))
@@ -281,7 +310,8 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mout
             for ex in (430, 570): d.rounded_rectangle(S_(ex-44, 380, ex+44, 440), radius=16*s, outline=(30, 30, 34, 255), width=6*s)
             d.line(S_(474, 400, 526, 400), fill=(30, 30, 34, 255), width=5*s)
         d.arc(S_(480, 420, 522, 478), 270, 90, fill=(170, 110, 80, 255), width=4*s)          # nose
-        d.ellipse(S_(370, 450, 420, 480), fill=(240, 160, 140, 90)); d.ellipse(S_(580, 450, 630, 480), fill=(240, 160, 140, 90))
+        bl = tuple(int(a*0.65 + b*0.35) for a, b in zip(SKIN[:3], (240, 160, 140))) + (255,)   # opaque: a translucent fill would punch a hole in the sprite
+        d.ellipse(S_(370, 450, 420, 480), fill=bl); d.ellipse(S_(580, 450, 630, 480), fill=bl)
         if mouth: d.arc(S_(462, 490, 538, 530), 20, 160, fill=(150, 70, 60, 255), width=5*s)
         if beard in ("short", "stubble"):
             bc = hair + (255,)
@@ -392,12 +422,13 @@ if PHOTO:
     _p = Image.open(f"{S}/w4/cut.png"); PH_ARR = np.asarray(_p.resize((int(_p.width*2.2), int(_p.height*2.2)), Image.LANCZOS)).copy()
     _a = PH_ARR[..., 3].astype(np.float32); _a[:, :60] *= np.linspace(0, 1, 60)[None, :]; PH_ARR[..., 3] = _a.astype(np.uint8)
     mouth.MX, mouth.MY, mouth.MW = 546, 334, 35
-LOOKS = {"kahf10": dict(skin=((128, 86, 62, 255), (110, 72, 52, 255)), kop=None, hair="curly", eyes="closed", beard="stubble", mic="stand", baju=(250, 250, 250)),
+LOOKS = {"ahzab35": dict(skin=((240, 206, 178, 255), (222, 184, 154, 255)), kop="white", beard="full", eyes="closed", mic="stand", baju=(40, 40, 46), hair_col=(58, 40, 32)),
+         "kahf10": dict(skin=((128, 86, 62, 255), (110, 72, 52, 255)), kop=None, hair="curly", eyes="closed", beard="stubble", mic="stand", baju=(250, 250, 250)),
          "kahf4": dict(skin=((222, 182, 148, 255), (204, 162, 128, 255)), kop="black", beard="short", eyes="closed", mic="condenser", scarf=True, baju=(46, 46, 52)),
          "zalzalah": dict(skin=((118, 78, 56, 255), (100, 64, 46, 255)), kop=None, hair="short", glasses=True, beard="stubble", mic="stand", baju=(40, 40, 46))}
 if JOB in LOOKS:
     _lk = LOOKS[JOB]; _old = (SKIN, SKIN_SH); SKIN, SKIN_SH = _lk["skin"]
-    FRONT = person(_lk["kop"], baju=_lk["baju"], mic=False, mouth=False, hair=(24, 22, 26), avatar=_lk).resize((1150, 1725), Image.LANCZOS)
+    FRONT = person(_lk["kop"], baju=_lk["baju"], mic=False, mouth=False, hair=_lk.get("hair_col", (24, 22, 26)), avatar=_lk).resize((1150, 1725), Image.LANCZOS)
     SKIN, SKIN_SH = _old
 else: FRONT = person("maroon", baju=(250, 249, 246), mic=False, mouth=False, avatar="fatir").resize((1150, 1725), Image.LANCZOS) if JOB == "fatir" else (person(None, mic=False, mouth=False, avatar=True) if AVATAR else person("white", mic=True, mouth=not FACES)).resize((1150, 1725), Image.LANCZOS)
 BACK = [(person("white", (244, 240, 232)), -330, 700, 0.78, 0.0), (person("white", (240, 232, 212)), -80, 640, 0.72, 1.3),
