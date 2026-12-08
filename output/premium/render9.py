@@ -152,7 +152,7 @@ elif JOB in ("kahf2", "saff", "furqan67"):
         if len(ws) > 10:
             h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, n_, tr)]
         else: SPEC.append((ws, st, end, n_, tr))
-elif JOB in ("ahzab35", "yunus62"):
+elif JOB in ("ahzab35", "yunus62", "hasbi"):
     # segment times read off the reference clip's own subtitle changes; word starts spread over voiced audio
     if JOB == "ahzab35":
       AUDIO = f"{S}/a1/voice.wav"; V = verses(33, (35,)); v = V[35]; LEAD = 0.0
@@ -171,6 +171,15 @@ elif JOB in ("ahzab35", "yunus62"):
             (v[20:23], 44.0, 48.2, None, "orang-orang lelaki yang banyak mengingati Allah,"),
             (v[23:27], 48.2, 53.5, None, "dan orang-orang perempuan yang banyak mengingati-Nya, Allah telah menyediakan bagi mereka"),
             (v[27:30], 53.5, 60.4, 35, "keampunan dan pahala yang besar.")]
+    elif JOB == "hasbi":   # zikir, not Quran: standard lyrics, 4 lines sung twice; line starts from dips in loudness
+      AUDIO = f"{S}/a3/voice.wav"; LEAD = 0.0
+      TITLE = ("Zikir Hasbi Rabbi", "Tiada Dalam Hatiku Selain Allah")
+      LY = [("حَسْبِي رَبِّي جَلَّ اللّٰهْ", "Cukuplah Tuhanku bagiku, Maha Agung Allah."),
+            ("مَا فِي قَلْبِي غَيْرُ اللّٰهْ", "Tiada dalam hatiku selain Allah."),
+            ("نُورُ مُحَمَّدْ صَلَّى اللّٰهْ", "Cahaya Muhammad, selawat Allah ke atasnya."),
+            ("لَا إِلٰهَ إِلَّا اللّٰهْ", "Tiada Tuhan melainkan Allah.")]
+      T = [1.5, 5.9, 10.2, 14.0, 17.7, 21.6, 25.9, 29.9, 34.9]
+      SG = [(LY[k % 4][0].split(), T[k], T[k+1], None, LY[k % 4][1]) for k in range(8)]
     else:
       AUDIO = f"{S}/a2/voice.wav"; V = verses(10, range(62, 71)); LEAD = 0.6
       TITLE = ("Bacaan Surah Yunus", "Ayat 62 – 70  •  Wali-wali Allah Tidak Bersedih")
@@ -261,7 +270,7 @@ SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr
 
 # ---------------- flat illustration ----------------
 FEMALE = JOB in ("kahf2", "saff", "furqan67")
-FACES = FEMALE or JOB in ("ahzab35", "yunus62", "qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
+FACES = FEMALE or JOB in ("hasbi", "ahzab35", "yunus62", "qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
 AVATAR = JOB in ("kahf103",)
 INK = (52, 46, 44, 255)
 SKIN, SKIN_SH = ((244, 214, 190, 255), (228, 192, 166, 255)) if JOB == "fatir" else ((232, 183, 140, 255), (214, 160, 118, 255))
@@ -456,7 +465,8 @@ if PHOTO:
     _p = Image.open(f"{S}/w4/cut.png"); PH_ARR = np.asarray(_p.resize((int(_p.width*2.2), int(_p.height*2.2)), Image.LANCZOS)).copy()
     _a = PH_ARR[..., 3].astype(np.float32); _a[:, :60] *= np.linspace(0, 1, 60)[None, :]; PH_ARR[..., 3] = _a.astype(np.uint8)
     mouth.MX, mouth.MY, mouth.MW = 546, 334, 35
-LOOKS = {"yunus62": dict(skin=((138, 94, 68, 255), (118, 78, 56, 255)), kop=None, hair="short", glasses=True, beard="full", beard_col=(30, 26, 28), mic=None, mushaf=True, baju=(228, 156, 126)),
+LOOKS = {"hasbi": dict(skin=((214, 166, 126, 255), (196, 146, 108, 255)), kop=None, hair="short", eyes="open", mic=None, baju=(122, 76, 56)),
+         "yunus62": dict(skin=((138, 94, 68, 255), (118, 78, 56, 255)), kop=None, hair="short", glasses=True, beard="full", beard_col=(30, 26, 28), mic=None, mushaf=True, baju=(228, 156, 126)),
          "ahzab35": dict(skin=((240, 206, 178, 255), (222, 184, 154, 255)), kop="white", beard="full", eyes="closed", mic="stand", baju=(40, 40, 46), hair_col=(58, 40, 32)),
          "kahf10": dict(skin=((128, 86, 62, 255), (110, 72, 52, 255)), kop=None, hair="curly", eyes="closed", beard="stubble", mic="stand", baju=(250, 250, 250)),
          "kahf4": dict(skin=((222, 182, 148, 255), (204, 162, 128, 255)), kop="black", beard="short", eyes="closed", mic="condenser", scarf=True, baju=(46, 46, 52)),
@@ -524,7 +534,7 @@ BAND = Image.fromarray(bb_, "RGBA")
 TITLE_IMG = Image.new("RGBA", (W, 240), (0, 0, 0, 0)); td = ImageDraw.Draw(TITLE_IMG)
 td.text((W/2, 20), TITLE[0], font=FTI, fill=(28, 26, 24, 255), anchor="ma")
 td.text((W/2, 105), TITLE[1], font=FTS, fill=(60, 52, 40, 230), anchor="ma")
-QARI = {"yunus62": "Qari: Zakaria Mohammed", "ahzab35": "Suara: @aldobee_"}.get(JOB)   # same credit pill as the other branch's jobs
+QARI = {"hasbi": "Suara: @bghafazzz", "yunus62": "Qari: Zakaria Mohammed", "ahzab35": "Suara: @aldobee_"}.get(JOB)   # same credit pill as the other branch's jobs
 if QARI:
     td.rounded_rectangle([W/2 - FTS.getlength(QARI)/2 - 26, 156, W/2 + FTS.getlength(QARI)/2 + 26, 212], radius=28, fill=(60, 46, 30, 28))
     td.text((W/2, 164), QARI, font=FTS, fill=(70, 56, 36, 255), anchor="ma")
