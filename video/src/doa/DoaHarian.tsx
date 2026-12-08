@@ -2,7 +2,7 @@ import { loadFont } from "@remotion/fonts";
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Babak1, Babak2, Babak3, Babak4, Babak5, Babak6 } from "./Babak";
-import { BABAK, HANDLE, JUMLAH, NAMA_SALURAN, OUTRO, julat } from "./util";
+import { BABAK, HANDLE, JUMLAH, LAGU, NAMA_SALURAN, OUTRO, julat } from "./util";
 
 loadFont({ family: "Amiri", url: staticFile("fonts/Amiri-Bold.woff2"), weight: "700" });
 loadFont({ family: "Baloo", url: staticFile("fonts/Baloo2-Bold.woff2"), weight: "700" });
@@ -264,8 +264,8 @@ export const DoaHarian: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <Audio
-        src={staticFile("langkah-pulang.mp3")}
-        volume={(f) => julat(f, [0, 15, JUMLAH - 60, JUMLAH], [0, 0.9, 0.9, 0])}
+        src={staticFile(LAGU)}
+        volume={(f) => julat(f, [0, 3, JUMLAH - 20, JUMLAH], [0, 1, 1, 0])}
       />
       {SENARAI.map((d, i) => {
         const K = d.komponen;
