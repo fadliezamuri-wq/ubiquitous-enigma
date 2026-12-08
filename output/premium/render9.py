@@ -178,6 +178,27 @@ elif JOB == "jinn":
         if len(ws) > 10:
             h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, n_, tr)]
         else: SPEC.append((ws, st, end, n_, tr))
+elif JOB == "yunus":
+    AUDIO = f"{S}/w13/voice.wav"; raw = json.load(open(f"{S}/w13/stt.json"))[:16]; V = verses(10, range(62, 71))
+    TITLE = ("Bacaan Surah Yunus", "Ayat 62 – 70  •  Wali-Wali Allah")
+    GRP = {62: [0], 63: [1], 64: [2, 3], 65: [4], 66: [5, 6, 7], 67: [8, 9], 68: [10, 11, 12], 69: [13], 70: [14, 15]}
+    TY = {62: "Ketahuilah! Sesungguhnya wali-wali Allah, tidak ada ketakutan terhadap mereka dan tidak pula mereka bersedih hati.",
+          63: "(Iaitu) orang-orang yang beriman dan mereka sentiasa bertakwa.",
+          64: "Bagi mereka berita gembira dalam kehidupan dunia dan di akhirat. Tidak ada perubahan bagi kalimat-kalimat Allah. Yang demikian itulah kemenangan yang besar.",
+          65: "Dan janganlah engkau (Muhammad) berdukacita oleh perkataan mereka. Sesungguhnya kekuasaan itu seluruhnya milik Allah. Dialah Yang Maha Mendengar, lagi Maha Mengetahui.",
+          66: "Ketahuilah! Sesungguhnya milik Allah sesiapa yang ada di langit dan sesiapa yang ada di bumi. Dan orang-orang yang menyembah sekutu selain Allah, tidaklah mengikut (sesuatu keyakinan); mereka hanya mengikut sangkaan, dan mereka hanyalah berdusta.",
+          67: "Dialah yang menjadikan malam bagi kamu supaya kamu berehat padanya, dan menjadikan siang terang-benderang. Sesungguhnya pada yang demikian itu terdapat tanda-tanda bagi kaum yang mendengar.",
+          68: "Mereka berkata: \"Allah mempunyai anak.\" Maha Suci Dia! Dialah Yang Maha Kaya; milik-Nya apa yang ada di langit dan di bumi. Kamu tidak mempunyai sebarang bukti tentang ini. Patutkah kamu mengatakan terhadap Allah apa yang kamu tidak ketahui?",
+          69: "Katakanlah: \"Sesungguhnya orang-orang yang mengada-adakan dusta terhadap Allah tidak akan berjaya.\"",
+          70: "(Bagi mereka) kesenangan sedikit di dunia, kemudian kepada Kamilah tempat kembali mereka, kemudian Kami rasakan kepada mereka azab yang berat, disebabkan kekufuran mereka."}
+    stt = [dict(start=raw[g[0]]["start"], words=sum((raw[i]["words"] for i in g), [])) for g in GRP.values()]
+    SG = [(V[n], n, TY[n]) for n in GRP]
+    SPEC = []
+    for k, (ws, n_, tr) in enumerate(SG):
+        st = from_stt(stt[k], ws); end = stt[k+1]["start"]-0.15 if k < len(SG)-1 else 999
+        if len(ws) > 10:
+            h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, n_, tr)]
+        else: SPEC.append((ws, st, end, n_, tr))
 elif JOB == "ahzab35":
     # segment times read off the reference clip's own subtitle changes; word starts spread over voiced audio
     AUDIO = f"{S}/a1/voice.wav"; V = verses(33, (35,)); v = V[35]
@@ -263,7 +284,7 @@ SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr
 
 # ---------------- flat illustration ----------------
 FEMALE = JOB in ("kahf2", "saff", "furqan67")
-FACES = FEMALE or JOB in ("jinn", "ahzab35", "qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
+FACES = FEMALE or JOB in ("jinn", "yunus", "ahzab35", "qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
 AVATAR = JOB in ("kahf103",)
 INK = (52, 46, 44, 255)
 SKIN, SKIN_SH = ((244, 214, 190, 255), (228, 192, 166, 255)) if JOB == "fatir" else ((232, 183, 140, 255), (214, 160, 118, 255))
@@ -489,7 +510,8 @@ if PHOTO:
     _p = Image.open(f"{S}/w4/cut.png"); PH_ARR = np.asarray(_p.resize((int(_p.width*2.2), int(_p.height*2.2)), Image.LANCZOS)).copy()
     _a = PH_ARR[..., 3].astype(np.float32); _a[:, :60] *= np.linspace(0, 1, 60)[None, :]; PH_ARR[..., 3] = _a.astype(np.uint8)
     mouth.MX, mouth.MY, mouth.MW = 546, 334, 35
-LOOKS = {"ahzab35": dict(skin=((240, 206, 178, 255), (222, 184, 154, 255)), kop="white", beard="full", eyes="closed", mic="stand", baju=(40, 40, 46), hair_col=(58, 40, 32)),
+LOOKS = {"yunus": dict(skin=((118, 78, 56, 255), (100, 64, 46, 255)), kop=None, hair="short", glasses=True, beard="stubble", mic="stand", baju=(236, 196, 156)),
+         "ahzab35": dict(skin=((240, 206, 178, 255), (222, 184, 154, 255)), kop="white", beard="full", eyes="closed", mic="stand", baju=(40, 40, 46), hair_col=(58, 40, 32)),
          "kahf10": dict(skin=((128, 86, 62, 255), (110, 72, 52, 255)), kop=None, hair="curly", eyes="closed", beard="stubble", mic="stand", baju=(250, 250, 250)),
          "kahf4": dict(skin=((222, 182, 148, 255), (204, 162, 128, 255)), kop="black", beard="short", eyes="closed", mic="condenser", scarf=True, baju=(46, 46, 52)),
          "jinn": dict(skin=((126, 86, 62, 255), (108, 72, 52, 255)), kop="grey", eyes="closed", beard="stubble", mic="stand", baju=(78, 108, 150)),
@@ -558,7 +580,7 @@ BAND = Image.fromarray(bb_, "RGBA")
 TITLE_IMG = Image.new("RGBA", (W, 240), (0, 0, 0, 0)); td = ImageDraw.Draw(TITLE_IMG)
 td.text((W/2, 20), TITLE[0], font=FTI, fill=(255, 255, 255, 255) if KAABA else (28, 26, 24, 255), anchor="ma")
 td.text((W/2, 105), TITLE[1], font=FTS, fill=(240, 220, 170, 255) if KAABA else (60, 52, 40, 230), anchor="ma")
-QARI = {"jinn": "Qari: Nidhoil Ibrahim  •  @nidhoil_ibrahim", "fatir": "Suara: @everyday.tilawah", "zalzalah": "Qari: Zakaria Mohammed",
+QARI = {"jinn": "Qari: Nidhoil Ibrahim  •  @nidhoil_ibrahim", "fatir": "Suara: @everyday.tilawah", "zalzalah": "Qari: Zakaria Mohammed", "yunus": "Qari: Zakaria Mohammed",
         "kahf4": "Qari: Adi Amar Haikal Husin", "kahf2": "Qariah: Mennatallah Ramadan", "saff": "Qariah: Mennatallah Ramadan",
         "furqan67": "Qariah: Mennatallah Ramadan", "qalam": "Suara: @qo_ran07", "kursi": "Qari: @muzammilhb"}.get(JOB)
 if QARI:
