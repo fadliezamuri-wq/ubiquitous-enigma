@@ -43,3 +43,27 @@ mengikut turutan yang betul sebelum masa tamat. Hantu tu hanya hilang selepas su
 | 5 | Hantu Raya | Ayat al-Kursi |
 
 Cara main: buka `game/index.html` dalam pelayar (tak perlu install apa-apa). Pakai fon telinga.
+
+## Video: Doa Harian Kanak-kanak
+
+Video menegak 9:16 (1080×1920, 71 saat) dibuat sepenuhnya dengan kod dalam Remotion (`video/src/doa/`).
+Struktur ikut video rujukan: 6 babak × 11.1 saat + outro 4 saat.
+
+| # | Babak | Doa |
+| --- | --- | --- |
+| 1 | Bilik merah jambu, depan pinggan nasi | Doa sebelum makan |
+| 2 | Malam, atas sejadah tepi balkoni | Doa sebelum tidur |
+| 3 | Berjalan ke masjid bawa sejadah & tasbih | Doa keluar rumah |
+| 4 | Dalam masjid, kamera zoom ke muka | Doa masuk masjid |
+| 5 | Bangun dari katil waktu subuh | Doa bangun tidur |
+| 6 | Dua budak, seorang bersin | Adab bersin (Alhamdulillah / Yarhamukallah) |
+
+Muzik: `lagu/langkah-pulang.mp3`. Nama saluran & handle boleh ditukar dalam `video/src/doa/util.ts`
+(`NAMA_SALURAN`, `HANDLE`).
+
+```sh
+cd video
+npm i
+npm run dev                                   # pratonton dalam Remotion Studio
+npx remotion render DoaHarian out/doa-harian.mp4
+```
