@@ -6,8 +6,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from multiprocessing import Pool
 S, JOB = sys.argv[1], sys.argv[2]
+KAABA = JOB.endswith("_kaaba"); OUTJOB = JOB; JOB = JOB.replace("_kaaba", "")
 W, H, FPS, SS = 1080, 1920, 30, 2
-OUT = f"{S}/v8/{JOB}"; os.makedirs(OUT, exist_ok=True)
+OUT = f"{S}/v8/{OUTJOB}"; os.makedirs(OUT, exist_ok=True)
 
 # ---------------- recitation jobs ----------------
 OPEN = str.maketrans({"ٗ": "ࣰ", "ٞ": "ࣱ", "ٖ": "ࣲ"})
@@ -152,6 +153,31 @@ elif JOB in ("kahf2", "saff", "furqan67"):
         if len(ws) > 10:
             h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, n_, tr)]
         else: SPEC.append((ws, st, end, n_, tr))
+elif JOB == "jinn":
+    AUDIO = f"{S}/w12/voice.wav"; stt = json.load(open(f"{S}/w12/stt.json")); V = verses(72, range(1, 14))
+    TITLE = ("Bacaan Surah Al-Jinn", "Ayat 1 – 13  •  Maqam Ajam")
+    BS = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ".split()
+    TJ = {1: "Katakanlah (wahai Muhammad): \"Telah diwahyukan kepadaku bahawa sekumpulan jin telah mendengar (Al-Quran), lalu mereka berkata: 'Sesungguhnya kami telah mendengar Al-Quran yang menakjubkan,",
+          2: "yang memberi petunjuk ke jalan yang benar, lalu kami beriman kepadanya, dan kami tidak sekali-kali akan mempersekutukan sesuatu pun dengan Tuhan kami.",
+          3: "Dan bahawa Maha Tinggi keagungan Tuhan kami; Dia tidak beristeri dan tidak beranak.",
+          4: "Dan bahawa orang yang bodoh di antara kami selalu mengatakan perkataan yang melampaui batas terhadap Allah.",
+          5: "Dan sesungguhnya kami menyangka bahawa manusia dan jin tidak sekali-kali akan mengatakan perkara dusta terhadap Allah.",
+          6: "Dan bahawa ada beberapa lelaki dari kalangan manusia meminta perlindungan kepada beberapa lelaki dari kalangan jin, maka jin-jin itu menambahkan mereka dosa dan kesesatan.",
+          7: "Dan bahawa mereka (manusia) menyangka sebagaimana kamu menyangka, bahawa Allah tidak akan membangkitkan sesiapa pun (sebagai rasul).",
+          8: "Dan sesungguhnya kami telah mencari (berita) langit, lalu kami dapati langit itu penuh dengan penjaga yang kuat dan panah-panah api.",
+          9: "Dan sesungguhnya kami dahulu biasa menduduki tempat-tempat di langit untuk mencuri dengar; tetapi sesiapa yang mencuri dengar sekarang, akan mendapati panah api yang mengintainya.",
+          10: "Dan sesungguhnya kami tidak mengetahui sama ada keburukan yang dikehendaki bagi penduduk bumi, ataupun Tuhan mereka menghendaki kebaikan bagi mereka.",
+          11: "Dan sesungguhnya di antara kami ada yang soleh dan ada yang tidak demikian; kami menempuh jalan yang berbeza-beza.",
+          12: "Dan sesungguhnya kami yakin bahawa kami tidak dapat melemahkan Allah di bumi, dan tidak dapat melepaskan diri daripada-Nya dengan melarikan diri.",
+          13: "Dan sesungguhnya ketika kami mendengar petunjuk (Al-Quran), kami beriman kepadanya. Maka sesiapa yang beriman kepada Tuhannya, dia tidak akan takut dirugikan dan tidak pula ditimpa kezaliman.'\""}
+    SG = [(BS, None, "Dengan nama Allah Yang Maha Pemurah, lagi Maha Penyayang.")] + [(V[n], n, TJ[n]) for n in range(1, 14)]
+    assert len(SG) == len(stt), (len(SG), len(stt))
+    SPEC = []
+    for k, (ws, n_, tr) in enumerate(SG):
+        st = from_stt(stt[k], ws); end = stt[k+1]["start"]-0.15 if k < len(SG)-1 else 999
+        if len(ws) > 10:
+            h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, n_, tr)]
+        else: SPEC.append((ws, st, end, n_, tr))
 elif JOB == "kahf":
     AUDIO = f"{S}/v9/voice.wav"; V = verses(18, range(1, 11)); stt = json.load(open(f"{S}/v9/stt.json"))
     TITLE = ("Bacaan Surah Al-Kahf", "Ayat 1 – 10  •  Irama Jiharkah")
@@ -208,7 +234,7 @@ SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr
 
 # ---------------- flat illustration ----------------
 FEMALE = JOB in ("kahf2", "saff", "furqan67")
-FACES = FEMALE or JOB in ("qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
+FACES = FEMALE or JOB in ("jinn", "qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
 AVATAR = JOB in ("kahf103",)
 INK = (52, 46, 44, 255)
 SKIN, SKIN_SH = ((244, 214, 190, 255), (228, 192, 166, 255)) if JOB == "fatir" else ((232, 183, 140, 255), (214, 160, 118, 255))
@@ -327,7 +353,7 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mout
             d.line(S_(410, 640, 590, 640), fill=(40, 160, 150, 255), width=5*s)
             d.line(S_(160, 760, 330, 690), fill=(40, 160, 150, 255), width=5*s); d.line(S_(840, 760, 670, 690), fill=(40, 160, 150, 255), width=5*s)
         return im.resize((1000, 1500), Image.LANCZOS)
-    kc = {"maroon": ((132, 34, 40), (158, 62, 66)), "white": ((250, 249, 245), (205, 200, 190)), "black": ((58, 56, 60), (90, 88, 94)), "cream": ((240, 232, 214), (200, 188, 165))}[kop]
+    kc = {"grey": ((150, 152, 156), (118, 120, 126)), "maroon": ((132, 34, 40), (158, 62, 66)), "white": ((250, 249, 245), (205, 200, 190)), "black": ((58, 56, 60), (90, 88, 94)), "cream": ((240, 232, 214), (200, 188, 165))}[kop]
     d.chord(S_(318, 105, 682, 420), 180, 360, fill=kc[0] + (255,), outline=INK, width=lw)
     d.rectangle(S_(318, 262, 682, 318), fill=kc[0] + (255,)); d.line(S_(318, 262, 318, 318), fill=INK, width=lw); d.line(S_(682, 262, 682, 318), fill=INK, width=lw)
     d.arc(S_(318, 280, 682, 360), 180, 360, fill=INK, width=lw)
@@ -385,7 +411,48 @@ def make_bg():
     img = np.repeat(col[:, None, :], W, 1).reshape(H, W, 3)
     img *= (1 - 0.018*(np.arange(H) % 6 < 3))[:, None, None]            # fine horizontal lines
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
-BG = make_bg()
+def make_kaaba_bg():
+    """Masjidil Haram at night: sky, clock tower, minarets, lit arcades, the Kaaba, white marble mataf"""
+    y = np.linspace(0, 1, H)[:, None]
+    c0, c1, c2 = np.array([12, 18, 44]), np.array([38, 46, 92]), np.array([120, 96, 96])
+    col = np.where(y < 0.42, c0 + (c1-c0)*(y/0.42), c1 + (c2-c1)*np.clip((y-0.42)/0.12, 0, 1))
+    im = Image.fromarray(np.repeat(col[:, None, :], W, 1).reshape(H, W, 3).astype(np.uint8)).convert("RGBA"); d = ImageDraw.Draw(im)
+    r = np.random.default_rng(5)
+    for k in range(120):
+        x, yy = r.uniform(0, W), r.uniform(0, 600); rr = r.uniform(0.8, 2.0); d.ellipse([x-rr, yy-rr, x+rr, yy+rr], fill=(255, 255, 255, int(r.uniform(80, 220))))
+    # clock tower
+    d.polygon([(150, 1070), (150, 580), (190, 540), (190, 430), (230, 370), (270, 430), (270, 540), (310, 580), (310, 1070)], fill=(52, 56, 84, 255))
+    d.ellipse([180, 450, 280, 550], fill=(230, 246, 236, 255)); d.ellipse([196, 466, 264, 534], fill=(196, 232, 210, 255))
+    d.line([(230, 370), (230, 310)], fill=(220, 200, 120, 255), width=6); d.arc([214, 290, 246, 322], 300, 160, fill=(240, 214, 120, 255), width=5)
+    # minarets
+    for mx, top in ((80, 520), (1000, 480), (930, 560)):
+        d.rectangle([mx-14, top, mx+14, 900], fill=(190, 186, 176, 255)); d.polygon([(mx-16, top), (mx, top-70), (mx+16, top)], fill=(170, 166, 158, 255))
+        for yy in (top+60, top+180): d.rectangle([mx-20, yy, mx+20, yy+10], fill=(255, 220, 150, 255))
+        d.ellipse([mx-5, top-90, mx+5, top-80], fill=(140, 255, 170, 255))
+    # lit arcades (two tiers)
+    d.rectangle([0, 820, W, 1080], fill=(206, 200, 188, 255))
+    for row, (y0, y1) in enumerate(((840, 940), (960, 1060))):
+        for x in range(-20, W, 70):
+            d.rectangle([x+10, y0+30, x+56, y1], fill=(255, 214, 140, 255)); d.pieslice([x+10, y0+8, x+56, y0+52], 180, 360, fill=(255, 214, 140, 255))
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0)); gd = ImageDraw.Draw(glow); gd.rectangle([0, 830, W, 1070], fill=(255, 200, 120, 90))
+    im = Image.alpha_composite(im, glow.filter(ImageFilter.GaussianBlur(40))); d = ImageDraw.Draw(im)
+    # mataf floor
+    d.rectangle([0, 1080, W, H], fill=(236, 234, 228, 255))
+    for k in range(-12, 13): d.line([(W/2 + k*40, 1080), (W/2 + k*260, H)], fill=(222, 220, 214, 255), width=2)
+    # Kaaba (front + side face)
+    kx0, kx1, ky0, ky1 = 120, 640, 640, 1180
+    d.polygon([(kx1, ky0), (kx1+120, ky0+40), (kx1+120, ky1-20), (kx1, ky1)], fill=(14, 14, 16, 255))
+    d.rectangle([kx0, ky0, kx1, ky1], fill=(22, 22, 25, 255))
+    for x in range(kx0+20, kx1, 36): d.line([(x, ky0), (x, ky1)], fill=(30, 30, 34, 255), width=2)
+    for (a, b, c_, dd) in ((kx0, ky0+110, kx1, ky0+160), ):
+        d.rectangle([a, b, c_, dd], fill=(196, 160, 70, 255))
+        d.polygon([(kx1, b), (kx1+120, b+36), (kx1+120, dd+34), (kx1, dd)], fill=(170, 136, 58, 255))
+        for x in range(a+12, c_-10, 30): d.arc([x, b+10, x+24, dd-10], 180, 360, fill=(120, 90, 30, 255), width=3)
+    d.rectangle([kx0+40, ky0+230, kx0+110, ky0+330], fill=(160, 126, 54, 255))
+    d.rectangle([kx1-150, ky1-300, kx1-70, ky1-40], fill=(200, 164, 76, 255), outline=(150, 116, 46, 255), width=4)
+    d.rectangle([kx0, ky1-18, kx1, ky1], fill=(196, 190, 180, 255))
+    return im
+BG = make_kaaba_bg() if KAABA else make_bg()
 PHOTO = JOB in ()
 if PHOTO:
     import cv2; sys.path.insert(0, S); import mouth
@@ -394,6 +461,7 @@ if PHOTO:
     mouth.MX, mouth.MY, mouth.MW = 546, 334, 35
 LOOKS = {"kahf10": dict(skin=((128, 86, 62, 255), (110, 72, 52, 255)), kop=None, hair="curly", eyes="closed", beard="stubble", mic="stand", baju=(250, 250, 250)),
          "kahf4": dict(skin=((222, 182, 148, 255), (204, 162, 128, 255)), kop="black", beard="short", eyes="closed", mic="condenser", scarf=True, baju=(46, 46, 52)),
+         "jinn": dict(skin=((126, 86, 62, 255), (108, 72, 52, 255)), kop="grey", eyes="closed", beard="stubble", mic="stand", baju=(78, 108, 150)),
          "zalzalah": dict(skin=((118, 78, 56, 255), (100, 64, 46, 255)), kop=None, hair="short", glasses=True, beard="stubble", mic="stand", baju=(40, 40, 46))}
 if JOB in LOOKS:
     _lk = LOOKS[JOB]; _old = (SKIN, SKIN_SH); SKIN, SKIN_SH = _lk["skin"]
@@ -409,6 +477,7 @@ if FEMALE:
             (muslimah((196, 214, 232), (226, 232, 240)), 830, 650, 0.74, 2.1), (muslimah((236, 200, 210), (244, 232, 236)), 1130, 700, 0.8, 3.0)]
     SKIN, SKIN_SH = _old
 BACK_IMG = []
+if KAABA: BACK = []
 for spr, x, y, sc, ph in BACK:
     sp = spr.resize((int(1000*sc), int(1500*sc)), Image.LANCZOS)
     arr = np.asarray(sp).astype(np.float32); arr[..., :3] = arr[..., :3]*0.9 + np.array([246, 236, 212])*0.1
@@ -455,14 +524,28 @@ for seg in SEGS:
 bb_ = np.zeros((1000, W, 4), np.uint8); yy_ = np.linspace(-1, 1, 1000)[:, None]
 bb_[..., 3] = (np.exp(-(yy_*2.2)**2)*95).astype(np.uint8).repeat(W, 1); bb_[..., :3] = (60, 42, 24)
 BAND = Image.fromarray(bb_, "RGBA")
-TITLE_IMG = Image.new("RGBA", (W, 230), (0, 0, 0, 0)); td = ImageDraw.Draw(TITLE_IMG)
-td.text((W/2, 20), TITLE[0], font=FTI, fill=(28, 26, 24, 255), anchor="ma")
-td.text((W/2, 105), TITLE[1], font=FTS, fill=(60, 52, 40, 230), anchor="ma")
+TITLE_IMG = Image.new("RGBA", (W, 240), (0, 0, 0, 0)); td = ImageDraw.Draw(TITLE_IMG)
+td.text((W/2, 20), TITLE[0], font=FTI, fill=(255, 255, 255, 255) if KAABA else (28, 26, 24, 255), anchor="ma")
+td.text((W/2, 105), TITLE[1], font=FTS, fill=(240, 220, 170, 255) if KAABA else (60, 52, 40, 230), anchor="ma")
+QARI = {"jinn": "Qari: Nidhoil Ibrahim  •  @nidhoil_ibrahim", "fatir": "Suara: @everyday.tilawah", "zalzalah": "Qari: Zakaria Mohammed",
+        "kahf4": "Qari: Adi Amar Haikal Husin", "kahf2": "Qariah: Mennatallah Ramadan", "saff": "Qariah: Mennatallah Ramadan",
+        "furqan67": "Qariah: Mennatallah Ramadan", "qalam": "Suara: @qo_ran07", "kursi": "Qari: @muzammilhb"}.get(JOB)
+if QARI:
+    td.rounded_rectangle([W/2 - FTS.getlength(QARI)/2 - 26, 156, W/2 + FTS.getlength(QARI)/2 + 26, 212], radius=28,
+                         fill=(255, 255, 255, 40) if KAABA else (60, 46, 30, 28))
+    td.text((W/2, 164), QARI, font=FTS, fill=(255, 255, 255, 255) if KAABA else (70, 56, 36, 255), anchor="ma")
 def smooth01(x): x = min(1, max(0, x)); return x*x*(3-2*x)
 
 def frame(i):
     t = i/FPS; e = float(ENV[min(i, NF-1)])
     c = BG.copy()
+    if KAABA:   # pilgrims in tawaf, moving across the mataf
+        dd = ImageDraw.Draw(c); rr = np.random.default_rng(21)
+        for k in range(140):
+            lane = rr.uniform(0, 1); sz = 0.45 + 0.75*lane; yb = 1110 + 220*lane; v = (14 + 22*lane)*(1 if rr.uniform() < 0.5 else 1)
+            x = (rr.uniform(0, W+200) + v*t) % (W+200) - 100
+            col = (246, 246, 242, 255) if rr.uniform() < 0.7 else (40, 40, 46, 255)
+            dd.ellipse([x-9*sz, yb-44*sz, x+9*sz, yb], fill=col); dd.ellipse([x-6*sz, yb-58*sz, x+6*sz, yb-44*sz], fill=(150, 108, 80, 255))
     for spr, x, y, ph in BACK_IMG:
         br = math.sin(2*math.pi*t/5.2 + ph)
         c.alpha_composite(spr, (int(x), int(y + 3*br)))
@@ -480,7 +563,7 @@ def frame(i):
         md.line([cx-30*k_, cy, cx+30*k_, cy], fill=(110, 55, 50, 255), width=4)
     if not PHOTO:
         f = f.rotate(0.5*math.sin(2*math.pi*t/7.7), resample=Image.BICUBIC, center=(575*sc, 1725*sc))
-        c.alpha_composite(f, (int(W/2 - 575*sc), int(330 - 4*br - (1725*sc-1725))))
+        c.alpha_composite(f, (int(W/2 - 575*sc + (190 if KAABA else 0)), int(330 - 4*br - (1725*sc-1725))))
     c.alpha_composite(FADE)
     z = 1 + 0.05*t/DUR
     if z > 1.001:
