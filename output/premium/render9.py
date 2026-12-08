@@ -521,9 +521,13 @@ for seg in SEGS:
 bb_ = np.zeros((1000, W, 4), np.uint8); yy_ = np.linspace(-1, 1, 1000)[:, None]
 bb_[..., 3] = (np.exp(-(yy_*2.2)**2)*95).astype(np.uint8).repeat(W, 1); bb_[..., :3] = (60, 42, 24)
 BAND = Image.fromarray(bb_, "RGBA")
-TITLE_IMG = Image.new("RGBA", (W, 230), (0, 0, 0, 0)); td = ImageDraw.Draw(TITLE_IMG)
+TITLE_IMG = Image.new("RGBA", (W, 240), (0, 0, 0, 0)); td = ImageDraw.Draw(TITLE_IMG)
 td.text((W/2, 20), TITLE[0], font=FTI, fill=(28, 26, 24, 255), anchor="ma")
 td.text((W/2, 105), TITLE[1], font=FTS, fill=(60, 52, 40, 230), anchor="ma")
+QARI = {"yunus62": "Qari: Zakaria Mohammed", "ahzab35": "Suara: @aldobee_"}.get(JOB)   # same credit pill as the other branch's jobs
+if QARI:
+    td.rounded_rectangle([W/2 - FTS.getlength(QARI)/2 - 26, 156, W/2 + FTS.getlength(QARI)/2 + 26, 212], radius=28, fill=(60, 46, 30, 28))
+    td.text((W/2, 164), QARI, font=FTS, fill=(70, 56, 36, 255), anchor="ma")
 def smooth01(x): x = min(1, max(0, x)); return x*x*(3-2*x)
 
 def frame(i):
