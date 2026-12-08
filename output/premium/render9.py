@@ -152,24 +152,48 @@ elif JOB in ("kahf2", "saff", "furqan67"):
         if len(ws) > 10:
             h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, n_, tr)]
         else: SPEC.append((ws, st, end, n_, tr))
-elif JOB == "ahzab35":
+elif JOB in ("ahzab35", "yunus62"):
     # segment times read off the reference clip's own subtitle changes; word starts spread over voiced audio
-    AUDIO = f"{S}/a1/voice.wav"; V = verses(33, (35,)); v = V[35]
-    TITLE = ("Bacaan Surah Al-Ahzab", "Ayat 35  •  Ganjaran Untuk Lelaki & Wanita Beriman")
-    SG = [(v[0:3], 0.15, 4.2, "Sesungguhnya orang-orang Islam lelaki dan perempuan,"),
-          (v[3:5], 4.3, 7.2, "orang-orang beriman lelaki dan perempuan,"),
-          (v[5:7], 7.2, 11.0, "orang-orang yang taat lelaki dan perempuan,"),
-          (v[7:9], 11.0, 13.7, "orang-orang yang benar lelaki dan perempuan,"),
-          (v[9:11], 13.7, 17.2, "orang-orang yang sabar lelaki dan perempuan,"),
-          (v[11:13], 17.2, 20.7, "orang-orang yang khusyuk lelaki dan perempuan,"),
-          (v[13:15], 20.7, 26.5, "orang-orang yang bersedekah lelaki dan perempuan,"),
-          (v[15:17], 26.5, 33.9, "orang-orang yang berpuasa lelaki dan perempuan,"),
-          (v[17:19], 33.9, 36.9, "orang-orang lelaki yang memelihara kehormatan mereka,"),
-          (v[19:20], 36.9, 38.7, "dan orang-orang perempuan yang memeliharanya,"),
-          (v[20:23], 38.7, 44.0, "orang-orang lelaki yang banyak mengingati Allah,"),
-          (v[20:23], 44.0, 48.2, "orang-orang lelaki yang banyak mengingati Allah,"),
-          (v[23:27], 48.2, 53.5, "dan orang-orang perempuan yang banyak mengingati-Nya, Allah telah menyediakan bagi mereka"),
-          (v[27:30], 53.5, 60.4, "keampunan dan pahala yang besar.")]
+    if JOB == "ahzab35":
+      AUDIO = f"{S}/a1/voice.wav"; V = verses(33, (35,)); v = V[35]; LEAD = 0.0
+      TITLE = ("Bacaan Surah Al-Ahzab", "Ayat 35  •  Ganjaran Untuk Lelaki & Wanita Beriman")
+      SG = [(v[0:3], 0.15, 4.2, None, "Sesungguhnya orang-orang Islam lelaki dan perempuan,"),
+            (v[3:5], 4.3, 7.2, None, "orang-orang beriman lelaki dan perempuan,"),
+            (v[5:7], 7.2, 11.0, None, "orang-orang yang taat lelaki dan perempuan,"),
+            (v[7:9], 11.0, 13.7, None, "orang-orang yang benar lelaki dan perempuan,"),
+            (v[9:11], 13.7, 17.2, None, "orang-orang yang sabar lelaki dan perempuan,"),
+            (v[11:13], 17.2, 20.7, None, "orang-orang yang khusyuk lelaki dan perempuan,"),
+            (v[13:15], 20.7, 26.5, None, "orang-orang yang bersedekah lelaki dan perempuan,"),
+            (v[15:17], 26.5, 33.9, None, "orang-orang yang berpuasa lelaki dan perempuan,"),
+            (v[17:19], 33.9, 36.9, None, "orang-orang lelaki yang memelihara kehormatan mereka,"),
+            (v[19:20], 36.9, 38.7, None, "dan orang-orang perempuan yang memeliharanya,"),
+            (v[20:23], 38.7, 44.0, None, "orang-orang lelaki yang banyak mengingati Allah,"),
+            (v[20:23], 44.0, 48.2, None, "orang-orang lelaki yang banyak mengingati Allah,"),
+            (v[23:27], 48.2, 53.5, None, "dan orang-orang perempuan yang banyak mengingati-Nya, Allah telah menyediakan bagi mereka"),
+            (v[27:30], 53.5, 60.4, 35, "keampunan dan pahala yang besar.")]
+    else:
+      AUDIO = f"{S}/a2/voice.wav"; V = verses(10, range(62, 71)); LEAD = 0.6
+      TITLE = ("Bacaan Surah Yunus", "Ayat 62 – 70  •  Wali-wali Allah Tidak Bersedih")
+      SG = [(V[62], 0.4, 14.1, 62, "Ketahuilah! Sesungguhnya wali-wali Allah, tiada ketakutan terhadap mereka dan mereka pula tidak berdukacita."),
+            (V[63], 15.9, 21.3, 63, "(Iaitu) orang-orang yang beriman serta mereka pula sentiasa bertakwa."),
+            (V[64][:7], 22.5, 27.5, None, "Bagi mereka berita gembira dalam kehidupan dunia dan di akhirat;"),
+            (V[64][7:11], 28.7, 33.0, None, "tiada perubahan bagi janji-janji Allah."),
+            (V[64][11:], 33.7, 38.3, 64, "Itulah kemenangan yang besar."),
+            (V[65][:3], 39.0, 42.1, None, "Dan janganlah engkau (wahai Muhammad) berdukacita oleh kata-kata mereka;"),
+            (V[65][3:7], 43.1, 48.0, None, "sesungguhnya kemuliaan dan kekuasaan itu semuanya milik Allah."),
+            (V[65][7:], 48.7, 52.4, 65, "Dialah Yang Maha Mendengar, lagi Maha Mengetahui."),
+            (V[66][:9], 53.3, 62.3, None, "Ketahuilah! Sesungguhnya milik Allah sesiapa yang ada di langit dan sesiapa yang ada di bumi."),
+            (V[66][9:17], 63.3, 71.4, None, "Dan orang-orang yang menyeru selain Allah itu tidaklah mengikut sekutu-sekutu (yang sebenar);"),
+            (V[66][17:], 72.4, 80.0, 66, "mereka hanya mengikut sangkaan semata-mata, dan mereka hanyalah berdusta."),
+            (V[67][:9], 80.7, 88.9, None, "Dialah yang menjadikan malam untuk kamu berehat padanya, dan siang terang-benderang."),
+            (V[67][9:], 89.8, 97.7, 67, "Sesungguhnya pada yang demikian itu terdapat tanda-tanda bagi kaum yang mahu mendengar."),
+            (V[68][:5], 98.7, 104.1, None, "Mereka berkata: \"Allah mempunyai anak.\" Maha Suci Allah!"),
+            (V[68][5:14], 105.0, 110.3, None, "Dialah Yang Maha Kaya; milik-Nya apa yang ada di langit dan apa yang ada di bumi."),
+            (V[68][14:19], 111.4, 117.6, None, "Kamu tidak mempunyai sebarang bukti tentang (dakwaan) ini."),
+            (V[68][19:], 118.5, 123.9, 68, "Patutkah kamu mengatakan terhadap Allah apa yang kamu tidak ketahui?"),
+            (V[69], 124.9, 134.1, 69, "Katakanlah: \"Sesungguhnya orang-orang yang mengada-adakan dusta terhadap Allah tidak akan berjaya.\""),
+            (V[70][:6], 135.0, 141.7, None, "(Mereka hanya mendapat) kesenangan sementara di dunia, kemudian kepada Kamilah tempat kembali mereka,"),
+            (V[70][6:], 142.6, 152.7, 70, "kemudian Kami rasakan kepada mereka azab yang berat, disebabkan kekufuran mereka.")]
     with wave.open(AUDIO) as w_:
         a_ = np.frombuffer(w_.readframes(w_.getnframes()), np.int16).astype(np.float32).reshape(-1, w_.getnchannels()).mean(1); sr_ = w_.getframerate()
     hp = sr_//100; e_ = np.array([np.sqrt(np.mean(a_[i*hp:(i+1)*hp]**2)) for i in range(len(a_)//hp)])
@@ -180,7 +204,7 @@ elif JOB == "ahzab35":
         ln = np.array([sum(ch.isalpha() and not 0x64B <= ord(ch) <= 0x6DC for ch in w) for w in ws], float)
         c = np.concatenate([[0], np.cumsum(ln)])[:-1]/ln.sum()
         return [idx[min(len(idx)-1, int(f*len(idx)))]/100 for f in c]
-    SPEC = [(ws, spread(ws, t0, t1), t1-0.1, 35 if k == len(SG)-1 else None, tr) for k, (ws, t0, t1, tr) in enumerate(SG)]
+    SPEC = [(ws, spread(ws, max(0.0, t0-LEAD), t1), t1-0.1, n_, tr) for ws, t0, t1, n_, tr in SG]
 elif JOB == "kahf":
     AUDIO = f"{S}/v9/voice.wav"; V = verses(18, range(1, 11)); stt = json.load(open(f"{S}/v9/stt.json"))
     TITLE = ("Bacaan Surah Al-Kahf", "Ayat 1 – 10  •  Irama Jiharkah")
@@ -237,7 +261,7 @@ SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr
 
 # ---------------- flat illustration ----------------
 FEMALE = JOB in ("kahf2", "saff", "furqan67")
-FACES = FEMALE or JOB in ("ahzab35", "qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
+FACES = FEMALE or JOB in ("ahzab35", "yunus62", "qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
 AVATAR = JOB in ("kahf103",)
 INK = (52, 46, 44, 255)
 SKIN, SKIN_SH = ((244, 214, 190, 255), (228, 192, 166, 255)) if JOB == "fatir" else ((232, 183, 140, 255), (214, 160, 118, 255))
@@ -280,6 +304,16 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mout
     d.ellipse(S_(420, 990, 575, 1095), fill=SKIN_SH, outline=INK, width=lw)
     d.rounded_rectangle(S_(470, 960, 640, 1060), radius=48*s, fill=SKIN, outline=INK, width=lw)
     for k in range(3): d.arc(S_(470+k*32, 985, 520+k*32, 1045), 120, 240, fill=INK, width=3*s)
+    if L.get("mushaf"):   # open mushaf held in both hands at the chest, as in the clip
+        gc, pc = (36, 96, 72, 255), (250, 244, 226, 255)
+        d.polygon(S_(270, 900, 500, 935, 500, 1080, 270, 1045), fill=gc, outline=INK, width=lw)
+        d.polygon(S_(730, 900, 500, 935, 500, 1080, 730, 1045), fill=gc, outline=INK, width=lw)
+        d.polygon(S_(284, 884, 500, 916, 500, 1062, 284, 1030), fill=pc, outline=INK, width=4*s)
+        d.polygon(S_(716, 884, 500, 916, 500, 1062, 716, 1030), fill=(244, 236, 214, 255), outline=INK, width=4*s)
+        for k in range(6):
+            y = 914 + k*20
+            d.line(S_(304, y-6, 486, y+22), fill=(150, 140, 120, 255), width=2*s); d.line(S_(514, y+22, 696, y-6), fill=(150, 140, 120, 255), width=2*s)
+        for x0 in (232, 698): d.ellipse(S_(x0, 970, x0+70, 1060), fill=SKIN, outline=INK, width=lw)
     # head
     d.ellipse(S_(310, 360, 380, 470), fill=SKIN_SH, outline=INK, width=lw); d.ellipse(S_(620, 360, 690, 470), fill=SKIN_SH, outline=INK, width=lw)
     if avatar is True:
@@ -322,7 +356,7 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mout
                 d.ellipse(S_(476, 548, 524, 578), fill=bc)
             d.line(S_(466, 492, 484, 485, 500, 489, 516, 485, 534, 492), fill=bc, width=8*s, joint="curve")
         if beard == "full":   # full dark beard + moustache
-            bc = (58, 40, 32, 255)
+            bc = L.get("beard_col", (58, 40, 32)) + (255,)
             d.chord(S_(322, 230, 678, 668), 14, 166, fill=bc)
             for sx in (-1, 1): d.polygon(S_(500+sx*170, 330, 500+sx*150, 330, 500+sx*150, 520, 500+sx*172, 500), fill=bc)
             d.chord(S_(452, 486, 548, 540), 180, 360, fill=SKIN)
@@ -422,7 +456,8 @@ if PHOTO:
     _p = Image.open(f"{S}/w4/cut.png"); PH_ARR = np.asarray(_p.resize((int(_p.width*2.2), int(_p.height*2.2)), Image.LANCZOS)).copy()
     _a = PH_ARR[..., 3].astype(np.float32); _a[:, :60] *= np.linspace(0, 1, 60)[None, :]; PH_ARR[..., 3] = _a.astype(np.uint8)
     mouth.MX, mouth.MY, mouth.MW = 546, 334, 35
-LOOKS = {"ahzab35": dict(skin=((240, 206, 178, 255), (222, 184, 154, 255)), kop="white", beard="full", eyes="closed", mic="stand", baju=(40, 40, 46), hair_col=(58, 40, 32)),
+LOOKS = {"yunus62": dict(skin=((138, 94, 68, 255), (118, 78, 56, 255)), kop=None, hair="short", glasses=True, beard="full", beard_col=(30, 26, 28), mic=None, mushaf=True, baju=(228, 156, 126)),
+         "ahzab35": dict(skin=((240, 206, 178, 255), (222, 184, 154, 255)), kop="white", beard="full", eyes="closed", mic="stand", baju=(40, 40, 46), hair_col=(58, 40, 32)),
          "kahf10": dict(skin=((128, 86, 62, 255), (110, 72, 52, 255)), kop=None, hair="curly", eyes="closed", beard="stubble", mic="stand", baju=(250, 250, 250)),
          "kahf4": dict(skin=((222, 182, 148, 255), (204, 162, 128, 255)), kop="black", beard="short", eyes="closed", mic="condenser", scarf=True, baju=(46, 46, 52)),
          "zalzalah": dict(skin=((118, 78, 56, 255), (100, 64, 46, 255)), kop=None, hair="short", glasses=True, beard="stubble", mic="stand", baju=(40, 40, 46))}
