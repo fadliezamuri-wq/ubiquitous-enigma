@@ -12,8 +12,8 @@ export const H = 1920;
 export const NAMA_SALURAN = "Anak Soleh";
 export const HANDLE = "@anaksoleh.tv";
 
-// Fail audio dalam public/. Tukar kepada "langkah-pulang.mp3" untuk guna lagu instrumental.
-export const LAGU = "suara-asal.m4a";
+// Fail audio dalam public/. Tukar kepada "suara-asal.m4a" untuk guna suara video rujukan (tidak di-commit).
+export const LAGU = "langkah-pulang.mp3";
 
 export const julat = (
   f: number,
