@@ -178,6 +178,25 @@ elif JOB == "jinn":
         if len(ws) > 10:
             h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, n_, tr)]
         else: SPEC.append((ws, st, end, n_, tr))
+elif JOB in ("nahl1", "nahl2", "nahl3"):
+    pt = int(JOB[-1]); D_ = f"{S}/w15/p{pt}"; AUDIO = f"{D_}/voice.wav"; stt = json.load(open(f"{D_}/stt.json"))
+    n_ = 71 + pt; v = verses(16, (n_,))[n_]
+    TITLE = ("Bacaan Surah An-Nahl", f"Ayat {n_}  •  Bahagian {pt}/3")
+    SG = {1: [(v[:6], "Dan Allah menjadikan bagi kamu pasangan (isteri) dari jenis kamu sendiri,"),
+              (v[6:12], "dan menjadikan bagi kamu dari pasangan kamu, anak-anak dan cucu-cicit,"),
+              (v[6:15], "dan menjadikan bagi kamu dari pasangan kamu, anak-anak dan cucu-cicit, serta memberi kamu rezeki dari yang baik-baik."),
+              (v[15:], "Maka mengapa mereka beriman kepada yang batil, dan mengingkari nikmat Allah?")],
+          2: [(v[:13], "Dan mereka menyembah selain Allah, sesuatu yang tidak berkuasa memberi rezeki kepada mereka sedikit pun dari langit dan bumi,"),
+              (v[4:], "yang tidak berkuasa memberi rezeki kepada mereka sedikit pun dari langit dan bumi, dan tidak mampu berbuat apa-apa.")],
+          3: [(v[:4], "Maka janganlah kamu mengadakan perumpamaan-perumpamaan bagi Allah."),
+              (v[4:], "Sesungguhnya Allah mengetahui, sedang kamu tidak mengetahui.")]}[pt]
+    assert len(SG) == len(stt), (len(SG), len(stt))
+    SPEC = []
+    for k, (ws, tr) in enumerate(SG):
+        st = from_stt(stt[k], ws); end = stt[k+1]["start"]-0.15 if k < len(SG)-1 else 999; nn = n_ if k == len(SG)-1 else None
+        if len(ws) > 10:
+            h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, nn, tr)]
+        else: SPEC.append((ws, st, end, nn, tr))
 elif JOB == "baqarah154":
     AUDIO = f"{S}/w14/voice.wav"; raw = json.load(open(f"{S}/w14/stt.json"))[:6]; V = verses(2, (154, 155, 156))
     TITLE = ("Bacaan Surah Al-Baqarah", "Ayat 154 – 156  •  Ujian & Kesabaran")
@@ -298,7 +317,7 @@ SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr
 
 # ---------------- flat illustration ----------------
 FEMALE = JOB in ("kahf2", "saff", "furqan67")
-FACES = FEMALE or JOB in ("jinn", "baqarah154", "yunus", "ahzab35", "qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
+FACES = FEMALE or JOB.startswith("nahl") or JOB in ("jinn", "baqarah154", "yunus", "ahzab35", "qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
 AVATAR = JOB in ("kahf103",)
 INK = (52, 46, 44, 255)
 SKIN, SKIN_SH = ((244, 214, 190, 255), (228, 192, 166, 255)) if JOB == "fatir" else ((232, 183, 140, 255), (214, 160, 118, 255))
@@ -531,6 +550,7 @@ LOOKS = {"baqarah154": dict(skin=((236, 200, 170, 255), (218, 178, 146, 255)), k
          "kahf4": dict(skin=((222, 182, 148, 255), (204, 162, 128, 255)), kop="black", beard="short", eyes="closed", mic="condenser", scarf=True, baju=(46, 46, 52)),
          "jinn": dict(skin=((126, 86, 62, 255), (108, 72, 52, 255)), kop="grey", eyes="closed", beard="stubble", mic="stand", baju=(78, 108, 150)),
          "zalzalah": dict(skin=((118, 78, 56, 255), (100, 64, 46, 255)), kop=None, hair="short", glasses=True, beard="stubble", mic="stand", baju=(40, 40, 46))}
+for _j in ("nahl1", "nahl2", "nahl3"): LOOKS[_j] = dict(skin=((236, 200, 170, 255), (218, 178, 146, 255)), kop="white", beard="short", eyes="closed", mic="stand", baju=(36, 36, 44))
 if JOB in LOOKS:
     _lk = LOOKS[JOB]; _old = (SKIN, SKIN_SH); SKIN, SKIN_SH = _lk["skin"]
     FRONT = person(_lk["kop"], baju=_lk["baju"], mic=False, mouth=False, hair=_lk.get("hair_col", (24, 22, 26)), avatar=_lk).resize((1150, 1725), Image.LANCZOS)
@@ -595,7 +615,7 @@ BAND = Image.fromarray(bb_, "RGBA")
 TITLE_IMG = Image.new("RGBA", (W, 240), (0, 0, 0, 0)); td = ImageDraw.Draw(TITLE_IMG)
 td.text((W/2, 20), TITLE[0], font=FTI, fill=(255, 255, 255, 255) if KAABA else (28, 26, 24, 255), anchor="ma")
 td.text((W/2, 105), TITLE[1], font=FTS, fill=(240, 220, 170, 255) if KAABA else (60, 52, 40, 230), anchor="ma")
-QARI = {"jinn": "Qari: Nidhoil Ibrahim  •  @nidhoil_ibrahim", "fatir": "Suara: @everyday.tilawah", "zalzalah": "Qari: Zakaria Mohammed", "yunus": "Qari: Zakaria Mohammed", "baqarah154": "Sumber: Masjid As-Sunnah  •  @sunnahmoschee",
+QARI = {"jinn": "Qari: Nidhoil Ibrahim  •  @nidhoil_ibrahim", "fatir": "Suara: @everyday.tilawah", "zalzalah": "Qari: Zakaria Mohammed", "yunus": "Qari: Zakaria Mohammed", "nahl1": "Qari: Muhammed Yahya Yildizhan", "nahl2": "Qari: Muhammed Yahya Yildizhan", "nahl3": "Qari: Muhammed Yahya Yildizhan", "baqarah154": "Sumber: Masjid As-Sunnah  •  @sunnahmoschee",
         "kahf4": "Qari: Adi Amar Haikal Husin", "kahf2": "Qariah: Mennatallah Ramadan", "saff": "Qariah: Mennatallah Ramadan",
         "furqan67": "Qariah: Mennatallah Ramadan", "qalam": "Suara: @qo_ran07", "kursi": "Qari: @muzammilhb"}.get(JOB)
 if QARI:
