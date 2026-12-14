@@ -303,6 +303,21 @@ else:
           "Wahai Tuhan kami, kurniakanlah kepada kami apa yang telah Engkau janjikan melalui rasul-rasul-Mu, dan janganlah Engkau hinakan kami pada hari kiamat. Sesungguhnya Engkau tidak memungkiri janji."]
     SPEC = [(WS[k], from_stt(stt[k], WS[k]), stt[k+1]["start"]-0.15 if k < 7 else 999, NUMS[k], TR[k]) for k in range(8)]
 
+INTRO = {"nahl1": "Alhamdulillah sahabat, Surah An-Nahl ayat 72, bahagian satu. Dengar sampai habis, share dan follow jika bermanfaat.",
+         "nahl2": "Sambungan Surah An-Nahl ayat 73, bahagian dua. Jangan lupa tonton bahagian satu.",
+         "nahl3": "Bahagian terakhir Surah An-Nahl ayat 74. Share kepada sahabat yang perlu peringatan ini."}.get(JOB)
+OFF = 0.0
+if INTRO:   # the creator's own spoken intro first, level-matched to the recitation, then the recitation shifted by OFF
+    def _rd(p_):
+        with wave.open(p_) as w_: return np.frombuffer(w_.readframes(w_.getnframes()), np.int16).astype(np.float32).reshape(-1, w_.getnchannels()), w_.getframerate()
+    q_, sr_ = _rd(AUDIO); v_, _ = _rd(f"{S}/w15/intro/intro{JOB[-1]}.wav")
+    lv = lambda x: np.sqrt(np.mean(np.sort((x.mean(1)**2).reshape(-1)[: len(x)//1024*1024].reshape(-1, 1024).mean(1))[-len(x)//2048:]))
+    v_ = v_*min(4.0, lv(q_)/lv(v_)); gap = np.zeros((int(0.35*sr_), 2), np.float32)
+    mix = np.concatenate([v_, gap, q_]); OFF = (len(v_)+len(gap))/sr_
+    AUDIO = f"{OUT}/with_intro.wav"
+    with wave.open(AUDIO, "wb") as w_:
+        w_.setnchannels(2); w_.setsampwidth(2); w_.setframerate(sr_); w_.writeframes(np.clip(mix, -32768, 32767).astype(np.int16).tobytes())
+    SPEC = [(ws, [x+OFF for x in st], t1+OFF, n_, tr) for ws, st, t1, n_, tr in SPEC]
 with wave.open(AUDIO) as w:
     sr = w.getframerate(); ch = w.getnchannels()
     a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32).reshape(-1, ch).mean(1)/32768
@@ -313,6 +328,7 @@ ENV = np.zeros(NF); m = 0
 for i, e in enumerate(raw): m += (e-m)*(0.3 if e > m else 0.06); ENV[i] = m
 MOUTH = np.zeros(NF); m = 0
 for i, e in enumerate(raw): m += (e-m)*(0.6 if e > m else 0.35); MOUTH[i] = m
+MOUTH[:int(OFF*FPS)] = 0
 SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr=tr) for ws, st, t1, n_, tr in SPEC]
 
 # ---------------- flat illustration ----------------
@@ -622,6 +638,16 @@ if QARI:
     td.rounded_rectangle([W/2 - FTS.getlength(QARI)/2 - 26, 156, W/2 + FTS.getlength(QARI)/2 + 26, 212], radius=28,
                          fill=(255, 255, 255, 40) if KAABA else (60, 46, 30, 28))
     td.text((W/2, 164), QARI, font=FTS, fill=(255, 255, 255, 255) if KAABA else (70, 56, 36, 255), anchor="ma")
+INTRO_IMG = None
+if INTRO:
+    FIN = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", 50)
+    ti = Image.new("RGBA", (W, 520), (0, 0, 0, 0)); d_ = ImageDraw.Draw(ti); y_ = 10; line, out_ = "", []
+    for wd in INTRO.split():
+        if FIN.getlength(line+" "+wd) > 900 and line: out_.append(line); line = wd
+        else: line = (line+" "+wd).strip()
+    out_.append(line)
+    for ln in out_: d_.text((W/2, y_), ln, font=FIN, fill=(255, 255, 255, 255), anchor="ma"); y_ += 66
+    INTRO_IMG = shadowed(ti, 4, 1.6); INTRO_H = y_
 def smooth01(x): x = min(1, max(0, x)); return x*x*(3-2*x)
 
 def frame(i):
@@ -657,6 +683,12 @@ def frame(i):
     if z > 1.001:
         zw, zh = int(W/z), int(H/z); c = c.crop(((W-zw)//2, int((H-zh)*0.55), (W-zw)//2+zw, int((H-zh)*0.55)+zh)).resize((W, H), Image.BICUBIC)
     c.alpha_composite(TITLE_IMG, (0, 230))
+    if INTRO_IMG is not None and t < OFF:
+        fa_ = smooth01(t/0.3)*smooth01((OFF-0.15-t)/0.3)
+        if fa_ > 0:
+            ty = int(1320 - INTRO_H/2 + 14*(1-fa_)); band = BAND.copy(); band.putalpha(band.split()[3].point(lambda v, f=fa_: int(v*f)))
+            im_ = INTRO_IMG.copy(); im_.putalpha(im_.split()[3].point(lambda v, f=fa_: int(v*f)))
+            c.alpha_composite(band, (0, ty + INTRO_H//2 - 500)); c.alpha_composite(im_, (0, ty))
     for seg in SEGS:
         fa_ = smooth01((t-seg["t0"])/0.4)*smooth01((seg["t1"]-t)/0.4)
         if fa_ <= 0: continue
@@ -671,7 +703,7 @@ def frame(i):
         ty = int(min(1320 - seg["h"]/2, 1480 - seg["h"]) + 14*(1-fa_))
         band = BAND.copy(); band.putalpha(band.split()[3].point(lambda v, f=fa_: int(v*f)))
         c.alpha_composite(band, (0, ty + seg["h"]//2 - 500)); c.alpha_composite(lay, (0, ty))
-    out = np.asarray(c.convert("RGB")).astype(np.float32)*(0.25+0.75*smooth01(t/0.8))*(0.25+0.75*smooth01((DUR-t)/1.0))
+    out = np.asarray(c.convert("RGB")).astype(np.float32)*(0.25+0.75*smooth01(t/0.8) if not INTRO else 1)*(0.25+0.75*smooth01((DUR-t)/1.0))
     return np.clip(out, 0, 255).astype(np.uint8).tobytes()
 
 if __name__ == "__main__":
