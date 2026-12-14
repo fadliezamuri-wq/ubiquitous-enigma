@@ -312,7 +312,7 @@ if INTRO:   # the creator's own spoken intro first, level-matched to the recitat
         with wave.open(p_) as w_: return np.frombuffer(w_.readframes(w_.getnframes()), np.int16).astype(np.float32).reshape(-1, w_.getnchannels()), w_.getframerate()
     q_, sr_ = _rd(AUDIO); v_, _ = _rd(f"{S}/w15/intro/intro{JOB[-1]}.wav")
     lv = lambda x: np.sqrt(np.mean(np.sort((x.mean(1)**2).reshape(-1)[: len(x)//1024*1024].reshape(-1, 1024).mean(1))[-len(x)//2048:]))
-    v_ = v_*min(4.0, lv(q_)/lv(v_)); gap = np.zeros((int(0.35*sr_), 2), np.float32)
+    gap = np.zeros((int(0.35*sr_), 2), np.float32)
     mix = np.concatenate([v_, gap, q_]); OFF = (len(v_)+len(gap))/sr_
     AUDIO = f"{OUT}/with_intro.wav"
     with wave.open(AUDIO, "wb") as w_:
