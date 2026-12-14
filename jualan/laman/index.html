@@ -104,6 +104,7 @@
   .harga.utama .btn { background: var(--hitam); color: #fff; }
   .harga:not(.utama) .btn { background: #fff; color: var(--hitam); }
   .jimat { font-weight: 800; color: var(--hijau); }
+  .harga s.asal { font-weight: 700; opacity: .6; font-size: 18px; }
 
   /* Langkah */
   .langkah { counter-reset: l; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -448,7 +449,7 @@ $("#hargaGrid").innerHTML = cfg.pakej.map((p) => {
   const kombo = p.id === "kombo";
   const jimat = kombo && jumlahAsing > p.harga ? `<div class="jimat">Jimat ${rm(jumlahAsing - p.harga)}</div>` : "";
   return `<div class="harga ${kombo ? "utama" : ""}">${kombo ? '<span class="lencana">PALING POPULAR</span>' : ""}
-    <h3>${esc(p.nama)}</h3><b>${rm(p.harga)}</b>${jimat}
+    <h3>${esc(p.nama)}</h3>${p.hargaAsal > p.harga ? `<s class="asal">${rm(p.hargaAsal)}</s>` : ""}<b>${rm(p.harga)}</b>${jimat}
     <ul>${(FAEDAH[p.id] || []).map((f) => `<li>${f}</li>`).join("")}</ul>
     <a class="btn" href="#pesan" data-pilih="${esc(p.id)}">Pilih pakej ini</a></div>`;
 }).join("");

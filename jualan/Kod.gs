@@ -34,7 +34,7 @@ const KONFIG = {
   PAKEJ: {
     resepi: { nama: "Buku Resepi", harga: 29, buku: ["resepi"] },
     latihan: { nama: "Buku Latihan", harga: 29, buku: ["latihan"] },
-    kombo: { nama: "Pakej Kombo (2 Buku)", harga: 49, buku: ["resepi", "latihan"] },
+    kombo: { nama: "Pakej Kombo (2 Buku)", harga: 39, buku: ["resepi", "latihan"] },
   },
   TAJUK_BUKU: { resepi: "Buku Resepi: 100 Hidangan Malaysia", latihan: "Buku Latihan: 13 Program Bentuk Badan" },
   NAMA_PENGHANTAR: "BentukBadan",
