@@ -20,7 +20,14 @@ def from_stt(sg, ws):
     st = [w[0] for w in sg["words"]]; n, m = len(ws), len(st)
     return [st[min(m-1, round(k*m/n))] for k in range(n)] if n != m else st
 
-if JOB == "hadid":
+JJ = json.load(open(f"{S}/jobs/{JOB}.json")) if os.path.exists(f"{S}/jobs/{JOB}.json") else None
+if JJ:   # generic job written by prep.py: audio, title, credit, look and aligned segments
+    AUDIO = JJ["audio"]; TITLE = tuple(JJ["title"]); SPEC = []
+    for ws, st, end, n_, tr in JJ["segs"]:
+        if len(ws) > 10:
+            h = len(ws)//2; SPEC += [(ws[:h], st[:h], st[h]-0.1, None, tr), (ws[h:], st[h:], end, n_, tr)]
+        else: SPEC.append((ws, st, end, n_, tr))
+elif JOB == "hadid":
     AUDIO = f"{S}/voice.wav"; V = verses(57, (28, 29))
     TITLE = ("Bacaan Surah Al-Hadid", "Ayat 28 – 29  •  Tenang Di Waktu Malam")
     SPEC = [(V[28][:11], [3.4, 6.2, 7.1, 8.1, 8.8, 9.2, 10.6, 11.9, 13.0, 14.0, 14.4], 19.75, None,
@@ -306,11 +313,13 @@ else:
 INTRO = {"nahl1": "Alhamdulillah sahabat, Surah An-Nahl ayat 72, bahagian satu. Dengar sampai habis, share dan follow jika bermanfaat.",
          "nahl2": "Sambungan Surah An-Nahl ayat 73, bahagian dua. Jangan lupa tonton bahagian satu.",
          "nahl3": "Bahagian terakhir Surah An-Nahl ayat 74. Share kepada sahabat yang perlu peringatan ini."}.get(JOB)
+INTRO_WAV = f"{S}/w15/intro/intro{JOB[-1]}.wav"
+if JJ and JJ.get("intro") and os.path.exists(JJ.get("intro_wav", "")): INTRO, INTRO_WAV = JJ["intro"], JJ["intro_wav"]
 OFF = 0.0
 if INTRO:   # the creator's own spoken intro first, level-matched to the recitation, then the recitation shifted by OFF
     def _rd(p_):
         with wave.open(p_) as w_: return np.frombuffer(w_.readframes(w_.getnframes()), np.int16).astype(np.float32).reshape(-1, w_.getnchannels()), w_.getframerate()
-    q_, sr_ = _rd(AUDIO); v_, _ = _rd(f"{S}/w15/intro/intro{JOB[-1]}.wav")
+    q_, sr_ = _rd(AUDIO); v_, _ = _rd(INTRO_WAV)
     lv = lambda x: np.sqrt(np.mean(np.sort((x.mean(1)**2).reshape(-1)[: len(x)//1024*1024].reshape(-1, 1024).mean(1))[-len(x)//2048:]))
     gap = np.zeros((int(0.35*sr_), 2), np.float32)
     mix = np.concatenate([v_, gap, q_]); OFF = (len(v_)+len(gap))/sr_
@@ -333,7 +342,7 @@ SEGS = [dict(words=ws, starts=st, t0=st[0]-0.35, t1=min(t1, DUR-0.3), num=n_, tr
 
 # ---------------- flat illustration ----------------
 FEMALE = JOB in ("kahf2", "saff", "furqan67")
-FACES = FEMALE or JOB.startswith("nahl") or JOB in ("jinn", "baqarah154", "yunus", "ahzab35", "qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
+FACES = FEMALE or bool(JJ) or JOB.startswith("nahl") or JOB in ("jinn", "baqarah154", "yunus", "ahzab35", "qalam", "kahf103", "fatir", "kahf10", "kahf4", "zalzalah")
 AVATAR = JOB in ("kahf103",)
 INK = (52, 46, 44, 255)
 SKIN, SKIN_SH = ((244, 214, 190, 255), (228, 192, 166, 255)) if JOB == "fatir" else ((232, 183, 140, 255), (214, 160, 118, 255))
@@ -567,6 +576,7 @@ LOOKS = {"baqarah154": dict(skin=((236, 200, 170, 255), (218, 178, 146, 255)), k
          "jinn": dict(skin=((126, 86, 62, 255), (108, 72, 52, 255)), kop="grey", eyes="closed", beard="stubble", mic="stand", baju=(78, 108, 150)),
          "zalzalah": dict(skin=((118, 78, 56, 255), (100, 64, 46, 255)), kop=None, hair="short", glasses=True, beard="stubble", mic="stand", baju=(40, 40, 46))}
 for _j in ("nahl1", "nahl2", "nahl3"): LOOKS[_j] = dict(skin=((236, 200, 170, 255), (218, 178, 146, 255)), kop="white", beard="short", eyes="closed", mic="stand", baju=(36, 36, 44))
+if JJ: LOOKS[JOB] = {k: (tuple(tuple(x) for x in v) if k == "skin" else tuple(v) if isinstance(v, list) else v) for k, v in JJ["look"].items()}
 if JOB in LOOKS:
     _lk = LOOKS[JOB]; _old = (SKIN, SKIN_SH); SKIN, SKIN_SH = _lk["skin"]
     FRONT = person(_lk["kop"], baju=_lk["baju"], mic=False, mouth=False, hair=_lk.get("hair_col", (24, 22, 26)), avatar=_lk).resize((1150, 1725), Image.LANCZOS)
@@ -633,7 +643,7 @@ td.text((W/2, 20), TITLE[0], font=FTI, fill=(255, 255, 255, 255) if KAABA else (
 td.text((W/2, 105), TITLE[1], font=FTS, fill=(240, 220, 170, 255) if KAABA else (60, 52, 40, 230), anchor="ma")
 QARI = {"jinn": "Qari: Nidhoil Ibrahim  •  @nidhoil_ibrahim", "fatir": "Suara: @everyday.tilawah", "zalzalah": "Qari: Zakaria Mohammed", "yunus": "Qari: Zakaria Mohammed", "nahl1": "Qari: Muhammed Yahya Yildizhan", "nahl2": "Qari: Muhammed Yahya Yildizhan", "nahl3": "Qari: Muhammed Yahya Yildizhan", "baqarah154": "Sumber: Masjid As-Sunnah  •  @sunnahmoschee",
         "kahf4": "Qari: Adi Amar Haikal Husin", "kahf2": "Qariah: Mennatallah Ramadan", "saff": "Qariah: Mennatallah Ramadan",
-        "furqan67": "Qariah: Mennatallah Ramadan", "qalam": "Suara: @qo_ran07", "kursi": "Qari: @muzammilhb"}.get(JOB)
+        "furqan67": "Qariah: Mennatallah Ramadan", "qalam": "Suara: @qo_ran07", "kursi": "Qari: @muzammilhb"}.get(JOB) if not JJ else JJ["qari"]
 if QARI:
     td.rounded_rectangle([W/2 - FTS.getlength(QARI)/2 - 26, 156, W/2 + FTS.getlength(QARI)/2 + 26, 212], radius=28,
                          fill=(255, 255, 255, 40) if KAABA else (60, 46, 30, 28))
