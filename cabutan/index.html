@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cabutan Nama Rawak</title>
+<meta name="claude:search" content="Cabutan bertuah: masukkan senarai nama, pilih tempoh putaran 5 hingga 30 saat, dan tekan Cabut untuk memutar nama secara rawak sebelum pemenang dipaparkan. Paparan besar dengan nama berputar laju yang perlahan di hujung, bunyi tik, konfeti dan senarai sejarah pemenang bersama masa. Seperti roda nama atau lucky draw name picker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6b25a,#2a1606);--bg2:light-dark(#fde3b8,#4a2508);
+--card:light-dark(#fffaf1,#1d130b);--ink:light-dark(#2b1d10,#f8ecdc);--mute:light-dark(#7a6450,#b9a48c);
+--line:light-dark(#ecd9bf,#3d2b1c);--blue:light-dark(#1556e0,#5b8dff);--roll:light-dark(#3b3530,#e9e1d6);
+--field:light-dark(#fff,#140d07)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0,var(--bg2),var(--bg));color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:12px;justify-content:center;position:relative}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 4px;font-weight:900;text-align:center}
+.sub{text-align:center;color:var(--mute);margin:0 0 16px;font-size:15px}
+.icons{position:absolute;right:0;top:8px;display:flex;gap:6px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ic{width:44px;height:44px;background:var(--card);color:var(--ink);border:1px solid var(--line);display:grid;place-items:center}
+.ic svg{width:22px;height:22px}
+.stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;min-height:clamp(220px,38vh,420px);display:grid;place-items:center;padding:24px 20px 34px;overflow:hidden;box-shadow:0 12px 40px #6b3a0a33}
+#show{font-weight:900;text-transform:none;text-align:center;line-height:1.08;font-size:clamp(30px,6.6vw,76px);color:var(--roll);overflow-wrap:anywhere;width:100%}
+#show.win{color:var(--blue);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+#show.idle{color:var(--mute);font-weight:700;font-size:clamp(22px,3.6vw,36px)}
+#show ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:clamp(20px,3.4vw,38px)}
+#show ol li span{color:var(--mute);font-size:.6em;margin-right:.4em}
+@keyframes pop{0%{transform:scale(.6);opacity:.2}100%{transform:scale(1);opacity:1}}
+.bar{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--blue)}
+#left{position:absolute;right:14px;top:10px;color:var(--mute);font-weight:700;font-variant-numeric:tabular-nums}
+#cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:center;margin:18px 0}
+#go{background:var(--blue);color:#fff;font-weight:900;font-size:20px;padding:0 40px;height:56px;box-shadow:0 6px 0 #0b3592}
+#go:active{transform:translateY(3px);box-shadow:0 3px 0 #0b3592}
+#go:disabled{opacity:.55;cursor:not-allowed}
+label{font-weight:700;font-size:15px}
+.num{display:flex;align-items:center;gap:8px}
+input[type=number]{width:76px;height:44px;font:inherit;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg b{font-size:15px;margin-right:4px}
+.seg button{height:44px;min-width:52px;padding:0 10px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.icons{position:static}header{flex-direction:column;gap:0}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ph h2{font-size:18px;margin:0}
+.sm{background:transparent;border:1px solid var(--line);color:var(--ink);height:40px;padding:0 12px;font-size:14px;font-weight:700}
+textarea{width:100%;height:260px;resize:vertical;font:15px/1.5 ui-monospace,Consolas,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-weight:500;font-size:14px}
+.chk input{width:20px;height:20px;margin-top:1px;accent-color:var(--blue)}
+#hist{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto}
+#hist li{display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);font-weight:700}
+#hist li:first-child{color:var(--blue)}
+#hist time{color:var(--mute);font-weight:500;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);font-size:14px;padding:10px 4px}
+.note{color:var(--mute);font-size:13px;text-align:center;margin-top:18px}
+.stage:fullscreen{border-radius:0;min-height:100vh}
+.stage:fullscreen #show{font-size:clamp(40px,8vw,120px)}
+@media(prefers-reduced-motion:reduce){#show.win{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Cabutan Nama Rawak</h1>
+  <div class="icons">
+    <button class="ic" id="snd" aria-label="Bunyi: hidup" title="Bunyi"></button>
+    <button class="ic" id="fs" aria-label="Skrin penuh" title="Skrin penuh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+<p class="sub">Masukkan nama satu setiap baris (atau pisahkan dengan koma), pilih tempoh, lalu tekan Cabut.</p>
+
+<section class="stage" id="stage">
+  <canvas id="cv"></canvas>
+  <div id="left"></div>
+  <div id="show" class="idle">Sedia untuk cabutan</div>
+  <div class="bar"><i id="prog"></i></div>
+</section>
+
+<div class="ctrl">
+  <button id="go">Cabut</button>
+  <div class="num"><label for="cnt">Bilangan</label><input id="cnt" type="number" min="1" value="1"></div>
+  <div class="seg" id="dur" role="group" aria-label="Tempoh putaran"><b>Tempoh</b></div>
+</div>
+
+<div class="grid">
+  <section class="panel">
+    <div class="ph"><h2 id="nlabel">Nama (0)</h2>
+      <div style="display:flex;gap:6px"><button class="sm" id="shuf">Kocok</button><button class="sm" id="undo" disabled>Pulihkan</button></div></div>
+    <textarea id="names" spellcheck="false" aria-labelledby="nlabel"></textarea>
+    <label class="chk"><input type="checkbox" id="rm" checked>Keluarkan semua entri yang sepadan tepat dengan nama terpilih</label>
+  </section>
+  <section class="panel">
+    <div class="ph"><h2>Senarai pemenang</h2>
+      <div style="display:flex;gap:6px"><button class="sm" id="copy">Salin</button><button class="sm" id="clr">Kosongkan</button></div></div>
+    <ul id="hist"></ul>
+  </section>
+</div>
+<p class="note">Pemenang dipilih menggunakan nombor rawak kriptografi pelayar. Tekan Space atau Enter untuk cabut.</p>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('cabutan:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cabutan:'+k,JSON.stringify(v))}catch(e){}}};
+const SAMPLE=['MOHAMAD ALI BIN ABG MUHIE','NURUL SHELLA BINTI SULAIMAN','MOHAMAD AZWAN BIN JOHARI','Dorani Binti Zawawi','MUAZAM BIN MANTARIL','AHMAD BIN RAMBLI','NUR SYAHEERAH BINTI MOHD GHADZALI','Hermawan Demo bin Alias','DAYANG MELATI BINTI ABANG TAHIR','MUHAYA BINTI ABDUL RAZAK','SITI HAIZA SHAQIERRA BINTI SHAIMI','MOHD FADZLI BIN ISMAIL','WAN FAREEZ BIN WAN AHMAD','Ahmad Fakrur Razi','MADELINE BINTI AYUB','Mohd Izzudin bin Nasir'];
+const DURS=[5,10,15,20,25,30];
+const ta=$('names'),show=$('show'),go=$('go'),cnt=$('cnt'),hist=$('hist'),prog=$('prog'),left=$('left'),rm=$('rm');
+let dur=store.get('dur',10),sound=store.get('sound',true),history=store.get('hist',[]),busy=false,undoText=null;
+ta.value=store.get('names',SAMPLE.join('\n'));
+rm.checked=store.get('rm',true);
+
+const list=()=>ta.value.split(/[\n,]/).map(s=>s.trim()).filter(Boolean);
+const count=()=>{$('nlabel').textContent='Nama ('+list().length+')'};
+ta.addEventListener('input',()=>{store.set('names',ta.value);count()});
+rm.addEventListener('change',()=>store.set('rm',rm.checked));
+count();
+
+// tempoh
+$('dur').insertAdjacentHTML('beforeend',DURS.map(d=>`<button data-d="${d}" aria-pressed="${d===dur}">${d} saat</button>`).join(''));
+$('dur').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;dur=+b.dataset.d;store.set('dur',dur);
+  for(const x of $('dur').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b)});
+
+// bunyi
+const SON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+const SOFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+const paintSnd=()=>{$('snd').innerHTML=sound?SON:SOFF;$('snd').setAttribute('aria-label','Bunyi: '+(sound?'hidup':'mati'))};
+paintSnd();
+$('snd').addEventListener('click',()=>{sound=!sound;store.set('sound',sound);paintSnd()});
+let ac=null;
+const audio=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac};
+const tone=(f,t0,len,vol,type)=>{const a=ac;if(!a||!sound)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.value=f;
+  g.gain.setValueAtTime(vol,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+len);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+len+.02)};
+const tick=()=>tone(1400+Math.random()*300,0,.03,.05);
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,i===3?.6:.16,.12,'triangle'));
+
+// rawak kriptografi
+const rnd=n=>{const a=new Uint32Array(1),lim=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+
+// paparan
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=ts=>new Date(ts).toLocaleTimeString('ms-MY',{hour:'numeric',minute:'2-digit',second:'2-digit'});
+const renderHist=()=>{hist.innerHTML=history.length?history.map(h=>`<li><span>${esc(h.n)}</span><time>${esc(fmt(h.t))}</time></li>`).join(''):'<li class="empty">Belum ada pemenang.</li>'};
+renderHist();
+
+// konfeti
+const cv=$('cv'),cx=cv.getContext('2d');let parts=[],raf=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const confetti=()=>{if(reduce)return;const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1;cv.width=r.width*dp;cv.height=r.height*dp;cx.setTransform(dp,0,0,dp,0,0);
+  const C=['#1556e0','#f6b25a','#e8452c','#2bb673','#ffd23f','#ff6fb5'];
+  for(let i=0;i<160;i++)parts.push({x:r.width/2,y:r.height*.55,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,s:Math.random()*7+4,c:C[i%C.length],a:Math.random()*6,va:(Math.random()-.5)*.4,l:0});
+  const step=()=>{cx.clearRect(0,0,r.width,r.height);parts=parts.filter(p=>p.l<180&&p.y<r.height+20);
+    for(const p of parts){p.l++;p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+    raf=parts.length?requestAnimationFrame(step):0};
+  if(!raf)raf=requestAnimationFrame(step)};
+
+// cabut
+const draw=()=>{
+  if(busy)return;
+  const names=list();
+  if(!names.length){show.className='idle';show.textContent='Senarai nama kosong';return}
+  let n=Math.max(1,Math.floor(+cnt.value||1));
+  const pool=names.map((v,i)=>i);const win=[];
+  while(win.length<n&&pool.length){const k=rnd(pool.length);const idx=pool.splice(k,1)[0];const nm=names[idx];
+    if(rm.checked&&win.includes(nm))continue;win.push(nm);
+    if(rm.checked)for(let j=pool.length-1;j>=0;j--)if(names[pool[j]]===nm)pool.splice(j,1)}
+  n=win.length;
+  busy=true;go.disabled=true;audio();
+  show.className='';
+  const D=dur*1000,t0=performance.now();let last=-1;
+  const frame=()=>{const t=performance.now()-t0;const f=Math.min(1,t/D);
+    prog.style.width=(f*100)+'%';left.textContent=Math.ceil((D-t)/1000)+' s';
+    if(f>=1){finish();return}
+    requestAnimationFrame(frame)};
+  // nama berubah: laju di awal, perlahan di hujung
+  const spin=()=>{const t=performance.now()-t0;if(t>=D)return;const f=t/D;
+    const gap=45+520*f**3;let i;do i=rnd(names.length);while(names.length>1&&i===last);last=i;
+    show.textContent=names[i];tick();setTimeout(spin,Math.min(gap,D-t))};
+  const finish=()=>{
+    prog.style.width='100%';left.textContent='';
+    show.className='win';
+    if(n===1)show.textContent=win[0];
+    else show.innerHTML='<ol>'+win.map((w,i)=>`<li><span>${i+1}.</span>${esc(w)}</li>`).join('')+'</ol>';
+    const now=Date.now();history=win.map(w=>({n:w,t:now})).reverse().concat(history);store.set('hist',history);renderHist();
+    if(rm.checked){undoText=ta.value;const set=new Set(win);
+      const keep=ta.value.split('\n').map(line=>line.split(',').filter(s=>!set.has(s.trim())).join(',')).filter(l=>l.trim()!=='');
+      ta.value=keep.join('\n');store.set('names',ta.value);count();$('undo').disabled=false}
+    fanfare();confetti();
+    setTimeout(()=>{busy=false;go.disabled=false;prog.style.width='0'},900)};
+  spin();requestAnimationFrame(frame)};
+go.addEventListener('click',draw);
+document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!/TEXTAREA|INPUT|BUTTON/.test(e.target.tagName)){e.preventDefault();draw()}});
+
+$('undo').addEventListener('click',()=>{if(undoText==null||busy)return;ta.value=undoText;undoText=null;store.set('names',ta.value);count();$('undo').disabled=true});
+$('shuf').addEventListener('click',()=>{if(busy)return;const a=list();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}ta.value=a.join('\n');store.set('names',ta.value)});
+let clrArm=0;
+$('clr').addEventListener('click',e=>{if(!history.length)return;if(Date.now()-clrArm>3000){clrArm=Date.now();e.target.textContent='Pasti?';setTimeout(()=>e.target.textContent='Kosongkan',3000);return}
+  history=[];store.set('hist',history);renderHist();e.target.textContent='Kosongkan';clrArm=0});
+$('copy').addEventListener('click',e=>{const txt=history.map(h=>h.n+'\t'+fmt(h.t)).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>{e.target.textContent='Disalin';setTimeout(()=>e.target.textContent='Salin',1500)}).catch(()=>{e.target.textContent='Gagal';setTimeout(()=>e.target.textContent='Salin',1500)})});
+$('fs').addEventListener('click',()=>{const s=$('stage');try{document.fullscreenElement?document.exitFullscreen():s.requestFullscreen().catch(()=>{})}catch(e){}});
+}
+</script>
+</body>
+</html>
