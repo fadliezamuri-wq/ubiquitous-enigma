@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
+@font-face{font-family:Amiri;src:url(amiri.woff)}</style>
+<script type="importmap">{"imports":{"three":"./package/build/three.module.js","three/addons/":"./package/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const P = new URLSearchParams(location.search);
+const MODE = P.get('mode') || 'bg';
+const W = +(P.get('w') || 540), H = +(P.get('h') || 960);
+await document.fonts.load('80px Amiri');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: MODE === 'mic', preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.82;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(52, W / H, 0.1, 200);
+
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
+  return t;
+}
+// 8-point star (khatam) lattice
+function starPattern(g, w, h, cell, bg, line, lw) {
+  g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = line; g.lineWidth = lw;
+  for (let y = 0; y <= h + cell; y += cell) for (let x = 0; x <= w + cell; x += cell) {
+    const r = cell * 0.42;
+    for (const rot of [0, Math.PI / 4]) {
+      g.beginPath();
+      for (let k = 0; k < 4; k++) { const a = rot + k * Math.PI / 2; const px = x + r * Math.cos(a), py = y + r * Math.sin(a);
+        if (!k) g.moveTo(px, py); else g.lineTo(px, py); }
+      g.closePath(); g.stroke();
+    }
+    g.beginPath(); g.arc(x, y, cell * 0.12, 0, 7); g.stroke();
+    g.beginPath(); g.moveTo(x + cell * .42, y); g.lineTo(x + cell * .58, y); g.moveTo(x, y + cell * .42); g.lineTo(x, y + cell * .58); g.stroke();
+  }
+}
+function pointedArch(hw, springY, rise) {   // returns array of Vector2 from left base, up, over, down
+  const pts = []; const N = 28;
+  for (let i = 0; i <= N; i++) { const t = i / N; const a = Math.PI * t;
+    const x = -hw * Math.cos(a); const y = springY + Math.sin(a) * rise + (1 - Math.abs(Math.cos(a))) ** 2.2 * rise * 0.35;
+    pts.push(new THREE.Vector2(x, y)); }
+  return pts;
+}
+
+if (MODE === 'bg') {
+  scene.fog = new THREE.FogExp2(0x140a22, 0.03);
+  scene.background = new THREE.Color(0x0b0614);
+  scene.add(new THREE.HemisphereLight(0x6a5aa8, 0x2a1010, 0.55));
+  scene.add(new THREE.AmbientLight(0x30204a, 0.4));
+
+  // carpet with prayer rows
+  const carpet = canvasTex(512, 1024, (g, w, h) => {
+    g.fillStyle = '#7a1420'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 128) {
+      g.fillStyle = '#5c0e18'; g.fillRect(0, y, w, 10); g.fillStyle = '#c9a04a'; g.fillRect(0, y + 10, w, 5);
+      for (let x = 32; x < w; x += 64) { g.strokeStyle = 'rgba(214,170,90,.55)'; g.lineWidth = 3; g.beginPath();
+        g.moveTo(x - 22, y + 118); g.lineTo(x - 22, y + 60); g.quadraticCurveTo(x, y + 30, x + 22, y + 60); g.lineTo(x + 22, y + 118); g.stroke(); }
+    }
+  }, [4, 6]);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 80), new THREE.MeshStandardMaterial({ map: carpet, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.z = -20; scene.add(floor);
+
+  const marble = new THREE.MeshStandardMaterial({ color: 0xe9dfcf, roughness: 0.35, metalness: 0.05 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc79a45, roughness: 0.3, metalness: 0.9, emissive: 0x2a1a05 });
+  const wallPat = canvasTex(512, 512, (g, w, h) => starPattern(g, w, h, 128, '#e6dac6', 'rgba(170,130,70,.55)', 4), [6, 3]);
+  const wallMat = new THREE.MeshStandardMaterial({ map: wallPat, roughness: 0.6 });
+
+  // arcades on both sides: wall with pointed-arch openings + columns
+  const bay = 4, z0 = 4, nb = 9;
+  for (const sx of [-1, 1]) {
+    const s = new THREE.Shape(); s.moveTo(z0, 0); s.lineTo(z0 - bay * nb, 0); s.lineTo(z0 - bay * nb, 9); s.lineTo(z0, 9); s.lineTo(z0, 0);
+    for (let b = 0; b < nb; b++) {
+      const c = z0 - bay * (b + 0.5); const hw = bay / 2 - 0.42;
+      const pts = pointedArch(hw, 4.6, hw * 1.1).map(p => new THREE.Vector2(c + p.x, p.y));
+      const hole = new THREE.Path(); hole.moveTo(c - hw, 0); pts.forEach(p => hole.lineTo(p.x, p.y)); hole.lineTo(c + hw, 0); hole.lineTo(c - hw, 0);
+      s.holes.push(hole);
+    }
+    const geo = new THREE.ExtrudeGeometry(s, { depth: 0.6, bevelEnabled: false });
+    const wall = new THREE.Mesh(geo, wallMat); wall.rotation.y = -Math.PI / 2; wall.position.x = sx > 0 ? 4.0 : -3.4;
+    scene.add(wall);
+    for (let b = 0; b <= nb; b++) {
+      const z = z0 - bay * b;
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 4.6, 32), marble); col.position.set(sx * 3.1, 2.3, z); scene.add(col);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.28, 0.35, 32), gold); cap.position.set(sx * 3.1, 4.6, z); scene.add(cap);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.42, 0.3, 32), marble); base.position.set(sx * 3.1, 0.15, z); scene.add(base);
+    }
+    // outer wall with glowing night windows
+    const ow = new THREE.Mesh(new THREE.PlaneGeometry(40, 9), new THREE.MeshStandardMaterial({ color: 0x1c1430, roughness: 0.9 }));
+    ow.rotation.y = -sx * Math.PI / 2; ow.position.set(sx * 8, 4.5, -14); scene.add(ow);
+    for (let b = 0; b < nb; b++) {
+      const sh = new THREE.Shape(); const pts = pointedArch(0.7, 2.4, 0.8); sh.moveTo(-0.7, 0); pts.forEach(p => sh.lineTo(p.x, p.y)); sh.lineTo(0.7, 0);
+      const win = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.35, 0.45, 1.2) }));
+      win.rotation.y = -sx * Math.PI / 2; win.position.set(sx * 7.95, 2.2, z0 - bay * (b + 0.5)); scene.add(win);
+    }
+  }
+  // ceiling with gold coffers
+  const ceilTex = canvasTex(512, 512, (g, w, h) => { starPattern(g, w, h, 256, '#2a1a2e', 'rgba(200,150,70,.7)', 6); }, [4, 10]);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(20, 80), new THREE.MeshStandardMaterial({ map: ceilTex, roughness: 0.8 }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 9, -20); scene.add(ceil);
+
+  // qibla wall + mihrab
+  const zq = z0 - bay * nb;
+  const qw = new THREE.Mesh(new THREE.PlaneGeometry(20, 9), new THREE.MeshStandardMaterial({ map: canvasTex(1024, 512, (g, w, h) => starPattern(g, w, h, 96, '#163a4a', 'rgba(220,180,90,.8)', 3)), roughness: 0.6 }));
+  qw.position.set(0, 4.5, zq + 0.05); scene.add(qw);
+  const mh = new THREE.Shape(); { const p = pointedArch(1.5, 3.2, 1.8); mh.moveTo(-1.5, 0); p.forEach(q => mh.lineTo(q.x, q.y)); mh.lineTo(1.5, 0); }
+  const frameS = new THREE.Shape(); { const p = pointedArch(1.85, 3.2, 2.2); frameS.moveTo(-1.85, 0); p.forEach(q => frameS.lineTo(q.x, q.y)); frameS.lineTo(1.85, 0); frameS.holes.push(new THREE.Path(mh.getPoints())); }
+  const mframe = new THREE.Mesh(new THREE.ExtrudeGeometry(frameS, { depth: 0.25, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04 }), gold);
+  mframe.position.set(0, 0, zq + 0.1); scene.add(mframe);
+  const nicheTex = canvasTex(512, 1024, (g, w, h) => {
+    const gr = g.createRadialGradient(w / 2, h * .55, 20, w / 2, h * .55, h * .7); gr.addColorStop(0, '#ffd890'); gr.addColorStop(.5, '#b06a20'); gr.addColorStop(1, '#3a1a08');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h); g.globalAlpha = .55; starPattern(g, w, h, 96, 'rgba(0,0,0,0)', '#fff2c8', 3); });
+  const niche = new THREE.Mesh(new THREE.ShapeGeometry(mh), new THREE.MeshBasicMaterial({ map: nicheTex }));
+  niche.geometry.computeBoundingBox(); { const uv = niche.geometry.attributes.uv, pos = niche.geometry.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) + 1.5) / 3, pos.getY(i) / 6.3); }
+  niche.position.set(0, 0, zq + 0.12); scene.add(niche);
+  // calligraphy band
+  const cal = canvasTex(2048, 256, (g, w, h) => { g.fillStyle = '#0e2a36'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8b060'; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, h - 20);
+    g.fillStyle = '#f2d48a'; g.font = '150px Amiri'; g.textAlign = 'center'; g.direction = 'rtl'; g.textBaseline = 'middle';
+    g.fillText('بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ', w / 2, h / 2 + 10); });
+  const band = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.1), new THREE.MeshStandardMaterial({ map: cal, emissive: 0xffffff, emissiveMap: cal, emissiveIntensity: 0.35, roughness: 0.5 }));
+  band.position.set(0, 7.5, zq + 0.15); scene.add(band);
+  const mihrabLight = new THREE.PointLight(0xffb15a, 30, 14, 1.6); mihrabLight.position.set(0, 3, zq + 1.5); scene.add(mihrabLight);
+
+  // hanging lanterns
+  const lanterns = [];
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xffc46a, emissive: 0xffa53a, emissiveIntensity: 3.2 });
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x8a6a30, metalness: 0.9, roughness: 0.35 });
+  for (let z = 2; z > zq + 2; z -= 3.2) for (const x of [-1.7, 1.7]) {
+    const g = new THREE.Group(); const y = 5.6 + 0.4 * Math.sin(z);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.12, 0.42, 6), lampMat); g.add(body);
+    const top = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.25, 6), capMat); top.position.y = 0.33; g.add(top);
+    const bot = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.18, 6), capMat); bot.rotation.x = Math.PI; bot.position.y = -0.3; g.add(bot);
+    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 9 - y), capMat); chain.position.y = (9 - y) / 2 + 0.4; g.add(chain);
+    g.position.set(x, y, z); scene.add(g); lanterns.push(g);
+  }
+  const pl = [];
+  for (const [x, z] of [[-1.7, 0], [1.7, 0], [-1.7, -7], [1.7, -7], [0, -16]]) { const l = new THREE.PointLight(0xffa850, 9, 11, 1.7); l.position.set(x, 5.2, z); scene.add(l); pl.push(l); }
+
+  // light shafts from side windows
+  const shaftTex = canvasTex(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(160,170,255,.0)'); gr.addColorStop(.2, 'rgba(160,170,255,.5)'); gr.addColorStop(1, 'rgba(160,170,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const shafts = [];
+  for (let b = 0; b < 5; b++) for (const sx of [-1, 1]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 9), new THREE.MeshBasicMaterial({ map: shaftTex, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    m.position.set(sx * 5.2, 2.6, z0 - bay * (b + 0.5)); m.rotation.z = sx * 0.75; m.rotation.y = sx * 0.3; scene.add(m); shafts.push(m);
+  }
+  // dust motes
+  const N = 2200, pos = new Float32Array(N * 3), seed = new Float32Array(N);
+  for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - .5) * 7; pos[i * 3 + 1] = Math.random() * 8; pos[i * 3 + 2] = 5 - Math.random() * 34; seed[i] = Math.random() * 100; }
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const dotTex = canvasTex(32, 32, (g) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,230,180,1)'); gr.addColorStop(1, 'rgba(255,230,180,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); });
+  const dust = new THREE.Points(dg, new THREE.PointsMaterial({ size: 0.05, map: dotTex, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(dust);
+  const base = pos.slice();
+
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.7, 0.6, 0.82); composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  window.renderAt = (t, e, dur) => {
+    const u = t / dur, ease = u * u * (3 - 2 * u);
+    camera.position.set(0.25 * Math.sin(t * 0.13), 1.55 + 0.05 * Math.sin(t * 0.21), 6.5 - 3.2 * ease);
+    camera.lookAt(0.1 * Math.sin(t * 0.09), 2.6, -26);
+    lanterns.forEach((g, k) => { g.rotation.z = 0.035 * Math.sin(t * 0.8 + k); });
+    pl.forEach((l, k) => { l.intensity = 8 + 2.5 * e + 0.6 * Math.sin(t * 3.1 + k * 1.7); });
+    mihrabLight.intensity = 22 + 22 * e;
+    lampMat.emissiveIntensity = 2.8 + 1.2 * e;
+    shafts.forEach((m, k) => m.material.opacity = 0.12 + 0.06 * Math.sin(t * 0.4 + k));
+    const p = dg.attributes.position.array;
+    for (let i = 0; i < N; i++) { p[i * 3] = base[i * 3] + 0.25 * Math.sin(t * 0.3 + seed[i]); p[i * 3 + 1] = (base[i * 3 + 1] + t * 0.06 * (1 + (seed[i] % 1))) % 8; }
+    dg.attributes.position.needsUpdate = true;
+    bloom.strength = 0.75 + 0.35 * e;
+    composer.render();
+  };
+} else {
+  // studio microphone on a stand (rendered alone with transparent background)
+  scene.add(new THREE.HemisphereLight(0xb8a8ff, 0x402020, 1.0));
+  const key = new THREE.DirectionalLight(0xffc27a, 3.2); key.position.set(-2, 3, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x9aa8ff, 2.5); rim.position.set(3, 2, -3); scene.add(rim);
+  const metal = new THREE.MeshStandardMaterial({ color: 0x1a1a1f, metalness: 0.85, roughness: 0.32 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xbfc4cc, metalness: 1, roughness: 0.18 });
+  const grilleTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#2a2a30'; g.fillRect(0, 0, w, h); g.strokeStyle = '#6c6c78'; g.lineWidth = 2;
+    for (let i = 0; i < w; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, [4, 4]);
+  const grille = new THREE.MeshStandardMaterial({ map: grilleTex, metalness: 0.8, roughness: 0.4 });
+  const mic = new THREE.Group();
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 48, 32), grille); head.scale.set(1, 1.25, 1); head.position.y = 2.2; mic.add(head);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.06, 16, 48), chrome); ring.rotation.x = Math.PI / 2; ring.position.y = 1.85; mic.add(ring);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.26, 1.9, 48), metal); body.position.y = 0.85; mic.add(body);
+  const clip = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), metal); clip.position.y = -0.2; mic.add(clip);
+  const gooseneck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 6, 24), chrome); gooseneck.position.y = -3.4; mic.add(gooseneck);
+  mic.rotation.z = -0.32; mic.rotation.x = -0.25; scene.add(mic);
+  camera.position.set(0, 0.5, 9); camera.lookAt(0, 0.3, 0);
+  window.renderAt = () => renderer.render(scene, camera);
+}
+window.ready = true;
+</script></body></html>
