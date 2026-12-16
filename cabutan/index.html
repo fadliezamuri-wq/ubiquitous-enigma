@@ -43,11 +43,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .stage.spin #ptag{display:block}
 .prizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:6px}
 .pc{position:relative}
-.sel{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px 10px;border:2px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);text-align:center;font-weight:700;font-size:14px;line-height:1.25;min-height:150px}
+.sel{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:42px 10px 10px;border:2px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);text-align:center;font-weight:700;font-size:14px;line-height:1.25;min-height:150px}
 .sel[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px #f1c84b44}
 .pc img{height:90px;max-width:100%;object-fit:contain}
 .pc .ph0{height:90px;display:grid;place-items:center;color:var(--mute);font-size:30px}
 .pc em{font-style:normal;font-size:12px;color:var(--blue)}
+.star{position:absolute;top:4px;left:4px;height:32px;padding:0 8px;border-radius:8px;background:transparent;color:var(--mute);font-size:12px;font-weight:700;border:1px solid var(--line)}
+.star[aria-pressed=true]{background:#e8452c;color:#fff;border-color:#e8452c}
 .del{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:8px;background:transparent;color:var(--mute);font-size:18px;line-height:1}
 .del:hover{color:#ff8a7a}
 .add{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
@@ -60,6 +62,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #hist li small{display:block;font-weight:500;color:var(--mute);font-size:13px}
 @keyframes rise{0%{transform:translateY(40px) rotate(-8deg) scale(.7);opacity:0}100%{transform:none;opacity:1}}
 @media(max-width:600px){.stage{flex-direction:column}.gbar{height:130px}.prize{max-width:100%}}
+#party{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,var(--flash,#1a4a33) 0,#04110b 70%);overflow:hidden;transition:opacity .8s}
+#party[hidden]{display:none}#party.out{opacity:0}
+#fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lights{position:absolute;inset:0;pointer-events:none}
+#lights i{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 10px 3px var(--c),0 0 28px 8px var(--c);animation:blink 1s steps(1) infinite}
+#lights i:nth-child(odd){animation-delay:.5s}
+@keyframes blink{50%{opacity:.2;box-shadow:none}}
+.pcard{position:relative;z-index:2;text-align:center;padding:24px;max-width:min(92vw,1000px);animation:rise 1s cubic-bezier(.2,1.4,.4,1)}
+.ribbon{display:inline-block;background:linear-gradient(#ff5a3c,#b32616);color:#fff;font-weight:900;padding:8px 28px;border-radius:999px;font-size:clamp(18px,2.6vw,30px);box-shadow:0 6px 0 #6d140a;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#pp-img{display:block;margin:18px auto 8px;height:clamp(140px,30vh,320px);max-width:80vw;object-fit:contain;border-radius:14px;filter:drop-shadow(0 0 30px #f1c84b88)}
+#pp-prize{color:var(--blue);font-weight:700;font-size:clamp(16px,2vw,24px)}
+#pp-name{font-weight:900;line-height:1.05;font-size:clamp(34px,7vw,96px);color:transparent;background:linear-gradient(180deg,#fff7c9,#f1c84b 45%,#b9801c);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 4px 0 #000a);margin-top:10px;overflow-wrap:anywhere}
+.pp-sub{color:#fff;font-weight:900;font-size:clamp(22px,3.4vw,44px);margin-top:8px}
+#pp-close{position:absolute;z-index:3;right:20px;bottom:44px;height:48px;padding:0 18px;background:#ffffff22;color:#fff;border:1px solid #ffffff66;font-weight:700}
 @keyframes pop{0%{transform:scale(.6);opacity:.2}100%{transform:scale(1);opacity:1}}
 .bar{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--line)}
 .bar i{display:block;height:100%;width:0;background:var(--blue)}
@@ -94,7 +111,7 @@ textarea{width:100%;height:260px;resize:vertical;font:15px/1.5 ui-monospace,Cons
 .empty{color:var(--mute);font-size:14px;padding:10px 4px}
 .note{color:var(--mute);font-size:13px;text-align:center;margin-top:18px}
 html:fullscreen body{overflow:auto}
-@media(prefers-reduced-motion:reduce){#show.win,.stage.won .prize{animation:none}}
+@media(prefers-reduced-motion:reduce){#show.win,.stage.won .prize,#lights i,.ribbon,.pcard{animation:none}}
 </style>
 </head>
 <body>
@@ -139,7 +156,8 @@ html:fullscreen body{overflow:auto}
   </section>
 </div>
 <section class="panel" style="margin-top:18px">
-  <div class="ph"><h2>Hadiah</h2><span style="color:var(--mute);font-size:14px">Pilih hadiah sebelum tekan Cabut. Gambar hadiah keluar bersama nama pemenang.</span></div>
+  <div class="ph"><h2>Hadiah</h2><button class="sm" id="ptest">Cuba sambutan</button></div>
+  <p style="color:var(--mute);font-size:14px;margin:0 0 6px">Pilih hadiah sebelum tekan Cabut. Tekan ★ Utama untuk tandakan hadiah utama: pemenangnya dapat sambutan bunga api, sorakan dan lampu berkelip selama 30 saat.</p>
   <div class="prizes" id="prizes"></div>
   <form class="add" id="addf">
     <input type="text" id="pnew" placeholder="Nama hadiah, contoh: Peti sejuk 2 pintu" aria-label="Nama hadiah" maxlength="80">
@@ -148,6 +166,11 @@ html:fullscreen body{overflow:auto}
     <p id="pmsg"></p>
   </form>
 </section>
+<div id="party" hidden role="dialog" aria-modal="true" aria-label="Sambutan hadiah utama">
+  <canvas id="fw"></canvas><div id="lights"></div>
+  <div class="pcard"><div class="ribbon">Hadiah Utama</div><img id="pp-img" alt=""><div id="pp-prize"></div><div id="pp-name"></div><div class="pp-sub">Tahniah!</div></div>
+  <button id="pp-close">Tutup <span id="pp-left"></span></button>
+</div>
 <p class="note">Pemenang dipilih menggunakan nombor rawak kriptografi pelayar. Tekan Space atau Enter untuk cabut.</p>
 </main>
 
@@ -198,20 +221,22 @@ renderHist();
 
 // hadiah
 let prizes=store.get('prizes',null);if(!Array.isArray(prizes))prizes=[{id:'emas',name:'Jongkong Emas YAPEIM Gold 1g',img:'gold'}];
+for(const p of prizes)if(p.id==='emas'&&p.main===undefined)p.main=true;
 let cur=store.get('prize','emas');
 const pimgSrc=p=>p.img==='gold'?GOLD:(p.img||'');
 const curP=()=>prizes.find(p=>p.id===cur)||null;
 const savePrizes=()=>{try{localStorage.setItem('cabutan:prizes',JSON.stringify(prizes));return true}catch(e){return false}};
 const renderPrize=()=>{const p=curP(),f=$('prize');f.className='prize'+(p?(pimgSrc(p)?'':' noimg'):' none');
-  if(p){const src=pimgSrc(p);if(src)$('pimg').src=src;$('pimg').alt=p.name;$('pname').textContent=p.name;$('ptag').textContent='Hadiah: '+p.name}else $('ptag').textContent='';
-  $('psel').innerHTML=prizes.length?prizes.map(p=>`<option value="${esc(p.id)}"${p.id===cur?' selected':''}>${esc(p.name)}</option>`).join(''):'<option value="">Tiada hadiah</option>';
-  $('prizes').innerHTML=prizes.map(p=>`<div class="pc"><button type="button" class="sel" data-id="${esc(p.id)}" aria-pressed="${p.id===cur}">${pimgSrc(p)?`<img alt="" src="${esc(pimgSrc(p))}">`:'<span class="ph0">?</span>'}<span>${esc(p.name)}</span>${p.id===cur?'<em>Dipilih</em>':''}</button><button type="button" class="del" data-del="${esc(p.id)}" aria-label="Buang ${esc(p.name)}">×</button></div>`).join('')};
+  if(p){const src=pimgSrc(p);if(src)$('pimg').src=src;$('pimg').alt=p.name;$('pname').textContent=p.name;$('ptag').textContent=(p.main?'Hadiah utama: ':'Hadiah: ')+p.name}else $('ptag').textContent='';
+  $('psel').innerHTML=prizes.length?prizes.map(p=>`<option value="${esc(p.id)}"${p.id===cur?' selected':''}>${p.main?'★ ':''}${esc(p.name)}</option>`).join(''):'<option value="">Tiada hadiah</option>';
+  $('prizes').innerHTML=prizes.map(p=>`<div class="pc"><button type="button" class="sel" data-id="${esc(p.id)}" aria-pressed="${p.id===cur}">${pimgSrc(p)?`<img alt="" src="${esc(pimgSrc(p))}">`:'<span class="ph0">?</span>'}<span>${esc(p.name)}</span>${p.id===cur?'<em>Dipilih</em>':''}</button><button type="button" class="star" data-main="${esc(p.id)}" aria-pressed="${!!p.main}" title="Hadiah utama dapat sambutan bunga api 30 saat">★ Utama</button><button type="button" class="del" data-del="${esc(p.id)}" aria-label="Buang ${esc(p.name)}">×</button></div>`).join('')};
 $('psel').addEventListener('change',e=>{if(busy){e.target.value=cur;return}cur=e.target.value;store.set('prize',cur);renderPrize()});
 renderPrize();
 let delArm='',delT=0;
 $('prizes').addEventListener('click',e=>{if(busy)return;const d=e.target.closest('[data-del]');
   if(d){const id=d.dataset.del;if(delArm!==id||Date.now()-delT>3000){delArm=id;delT=Date.now();d.textContent='Buang?';d.style.width='auto';d.style.padding='0 8px';return}
     prizes=prizes.filter(p=>p.id!==id);if(cur===id)cur=prizes[0]?prizes[0].id:'';store.set('prize',cur);savePrizes();delArm='';renderPrize();return}
+  const st=e.target.closest('[data-main]');if(st){const p=prizes.find(x=>x.id===st.dataset.main);if(p){p.main=!p.main;savePrizes();renderPrize()}return}
   const b=e.target.closest('.sel');if(!b)return;cur=b.dataset.id;store.set('prize',cur);renderPrize();
   });
 let newImg='';
@@ -232,6 +257,80 @@ const confetti=()=>{if(reduce)return;const r=cv.getBoundingClientRect(),dp=devic
     for(const p of parts){p.l++;p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
     raf=parts.length?requestAnimationFrame(step):0};
   if(!raf)raf=requestAnimationFrame(step)};
+
+// ===== sambutan hadiah utama =====
+const party=$('party'),fw=$('fw'),fx=fw.getContext('2d');
+let pOn=false,pEnd=0,pTimers=[],pMaster=null,fwP=[],fwR=[],fwRaf=0,W=0,H=0;
+const R=(a,b)=>a+Math.random()*(b-a);
+const COLS=['#ff3b3b','#ffd23f','#2bd96b','#3bb3ff','#ff5ec8','#ff9a1f','#b06bff','#ffffff'];
+const FLASH=['#5a1d6e','#14507a','#6e4a0c','#0f5a3a','#6e1430','#123d6e'];
+const fwSize=()=>{const dp=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;fw.width=W*dp;fw.height=H*dp;fx.setTransform(dp,0,0,dp,0,0)};
+const lights=()=>{const L=$('lights'),gap=64,nx=Math.max(4,Math.floor(W/gap)),ny=Math.max(3,Math.floor(H/gap));let h='',k=0;
+  const dot=(x,y)=>{h+=`<i style="left:${x}px;top:${y}px;--c:${COLS[k++%7]}"></i>`};
+  for(let i=0;i<=nx;i++){const x=10+i*(W-38)/nx;dot(x,10);dot(x,H-28)}
+  for(let j=1;j<ny;j++){const y=10+j*(H-38)/ny;dot(10,y);dot(W-28,y)}
+  L.innerHTML=h};
+// bunyi
+const noiseBuf=(sec,fill)=>{const a=ac,b=a.createBuffer(2,Math.floor(a.sampleRate*sec),a.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);fill?fill(d,a.sampleRate):d.forEach((_,i)=>d[i]=Math.random()*2-1)}return b};
+let clapBuf=null,crackBuf=null,whiteBuf=null;
+const buildBufs=()=>{if(clapBuf)return;whiteBuf=noiseBuf(3);
+  clapBuf=noiseBuf(30,(d,sr)=>{const T=30;let t=0;while(t<T){const dens=t<1.5?10+t*20:t>24?Math.max(3,40-(t-24)*6):40;t+=-Math.log(Math.random())/dens;
+      const s=Math.floor(t*sr),len=Math.floor(R(.006,.02)*sr),amp=R(.15,.6),k=R(4,9)/len;for(let i=0;i<len&&s+i<d.length;i++)d[s+i]+=(Math.random()*2-1)*amp*Math.exp(-i*k)}});
+  crackBuf=noiseBuf(1.6,(d,sr)=>{for(let n=0;n<70;n++){const s=Math.floor(R(.05,1.5)*sr),len=Math.floor(.003*sr),amp=R(.2,.9);for(let i=0;i<len&&s+i<d.length;i++)d[s+i]+=(Math.random()*2-1)*amp*(1-i/len)}})};
+const env=(g,t,a,peak,hold,rel)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.linearRampToValueAtTime(0,t+a+hold+rel)};
+const woo=()=>{if(!pMaster)return;const a=ac,t=a.currentTime+R(0,.2),d=R(.7,1.6),f=R(170,420);
+  const o=a.createOscillator(),v=a.createOscillator(),vg=a.createGain(),f1=a.createBiquadFilter(),f2=a.createBiquadFilter(),g=a.createGain(),pn=a.createStereoPanner?a.createStereoPanner():null;
+  o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*R(1.3,1.7),t+d*.45);o.frequency.linearRampToValueAtTime(f*1.2,t+d);
+  v.frequency.value=R(4.5,6.5);vg.gain.value=f*.03;v.connect(vg).connect(o.frequency);
+  f1.type='bandpass';f1.frequency.value=R(550,800);f1.Q.value=5;f2.type='bandpass';f2.frequency.value=R(1000,1300);f2.Q.value=6;
+  env(g,t,.12,R(.05,.11),d-.4,.28);o.connect(f1);o.connect(f2);f1.connect(g);f2.connect(g);
+  if(pn){pn.pan.value=R(-.9,.9);g.connect(pn).connect(pMaster)}else g.connect(pMaster);o.start(t);v.start(t);o.stop(t+d+.1);v.stop(t+d+.1)};
+const whistle=()=>{if(!pMaster)return;const a=ac,t=a.currentTime,o=a.createOscillator(),g=a.createGain(),b=R(1900,2500);
+  o.frequency.setValueAtTime(b,t);o.frequency.linearRampToValueAtTime(b*1.3,t+.25);o.frequency.linearRampToValueAtTime(b*1.1,t+.7);env(g,t,.04,.035,.5,.15);o.connect(g).connect(pMaster);o.start(t);o.stop(t+.8)};
+const boom=(pan)=>{if(!pMaster)return;const a=ac,t=a.currentTime;
+  const s=a.createBufferSource(),lp=a.createBiquadFilter(),g=a.createGain();s.buffer=whiteBuf;lp.type='lowpass';lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(120,t+1);
+  g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+1.4);s.connect(lp).connect(g);
+  const c=a.createBufferSource(),hp=a.createBiquadFilter(),cg=a.createGain();c.buffer=crackBuf;hp.type='highpass';hp.frequency.value=2500;cg.gain.value=.25;c.connect(hp).connect(cg);
+  let out=pMaster;if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;p.connect(pMaster);out=p}
+  g.connect(out);cg.connect(out);s.start(t);s.stop(t+1.5);c.start(t+.25)};
+const rocketSnd=()=>{if(!pMaster)return;const a=ac,t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(1600,t+.8);env(g,t,.05,.02,.55,.2);o.connect(g).connect(pMaster);o.start(t);o.stop(t+.85)};
+const cheerStart=()=>{if(!sound||!audio())return;buildBufs();const a=ac,t=a.currentTime;pMaster=a.createGain();pMaster.gain.value=.9;pMaster.connect(a.destination);
+  // gemuruh orang ramai
+  const r=a.createBufferSource(),bp=a.createBiquadFilter(),lp=a.createBiquadFilter(),rg=a.createGain(),lfo=a.createOscillator(),lg=a.createGain();
+  r.buffer=whiteBuf;r.loop=true;bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.6;lp.type='lowpass';lp.frequency.value=3200;
+  rg.gain.setValueAtTime(0,t);rg.gain.linearRampToValueAtTime(.5,t+1);rg.gain.setValueAtTime(.42,t+24);rg.gain.linearRampToValueAtTime(0,t+30);
+  lfo.frequency.value=.35;lg.gain.value=.12;lfo.connect(lg).connect(rg.gain);r.connect(bp).connect(lp).connect(rg).connect(pMaster);r.start(t);lfo.start(t);r.stop(t+30.2);lfo.stop(t+30.2);
+  // tepukan
+  const c=a.createBufferSource(),hp=a.createBiquadFilter(),cg=a.createGain();c.buffer=clapBuf;hp.type='highpass';hp.frequency.value=700;cg.gain.value=.55;c.connect(hp).connect(cg).connect(pMaster);c.start(t)};
+// bunga api
+const launch=()=>{const x=W*R(.12,.88),ty=H*R(.1,.45),g=.12;fwR.push({x,y:H,vx:R(-1,1),vy:-Math.sqrt(2*g*(H-ty)),g,h:Math.floor(R(0,360))});rocketSnd()};
+const explode=r=>{const n=Math.floor(R(80,140)),ring=Math.random()<.3,sp=R(3.5,6.5),h2=Math.random()<.4?(r.h+R(60,180))%360:r.h;
+  for(let i=0;i<n;i++){const an=Math.PI*2*i/n+R(-.05,.05),v=ring?sp:R(.5,1)*sp;fwP.push({x:r.x,y:r.y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,l:0,m:R(55,95),h:i%2?r.h:h2})}
+  boom(Math.max(-1,Math.min(1,(r.x/W)*2-1)))};
+const fwStep=()=>{fx.globalCompositeOperation='destination-out';fx.fillStyle='rgba(0,0,0,.2)';fx.fillRect(0,0,W,H);fx.globalCompositeOperation='lighter';
+  fwR=fwR.filter(r=>{r.x+=r.vx;r.y+=r.vy;r.vy+=r.g;fx.fillStyle=`hsl(${r.h},100%,75%)`;fx.fillRect(r.x-1.5,r.y-1.5,3,3);if(r.vy>=-.5){explode(r);return false}return true});
+  fwP=fwP.filter(p=>{p.l++;p.vx*=.975;p.vy=p.vy*.975+.06;p.x+=p.vx;p.y+=p.vy;const a=1-p.l/p.m;if(a<=0)return false;
+    fx.fillStyle=`hsla(${p.h},100%,${55+25*a}%,${a})`;fx.fillRect(p.x-1.4,p.y-1.4,2.8,2.8);return true});
+  fwRaf=(pOn||fwP.length||fwR.length)?requestAnimationFrame(fwStep):0};
+const stopParty=()=>{if(!pOn)return;pOn=false;pTimers.forEach(clearInterval);pTimers=[];
+  if(pMaster&&ac){const m=pMaster,t=ac.currentTime;m.gain.cancelScheduledValues(t);m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0,t+.8);setTimeout(()=>m.disconnect(),1000)}pMaster=null;
+  party.classList.add('out');setTimeout(()=>{party.hidden=true;party.classList.remove('out');fx.clearRect(0,0,W,H);fwP=[];fwR=[]},800);go.focus()};
+const celebrate=(names,p)=>{if(pOn)stopParty();pOn=true;party.hidden=false;party.classList.remove('out');fwSize();lights();
+  const src=p?pimgSrc(p):'';$('pp-img').hidden=!src;if(src)$('pp-img').src=src;$('pp-img').alt=p?p.name:'';$('pp-prize').textContent=p?p.name:'';
+  $('pp-name').innerHTML=names.map(esc).join('<br>');$('pp-name').style.fontSize=names.length>2?'clamp(24px,4vw,52px)':'';
+  pEnd=Date.now()+30000;cheerStart();$('pp-close').focus();
+  let fi=0;
+  pTimers.push(setInterval(()=>{const s=Math.ceil((pEnd-Date.now())/1000);$('pp-left').textContent='('+Math.max(0,s)+')';if(s<=0)stopParty()},250));
+  pTimers.push(setInterval(()=>{party.style.setProperty('--flash',FLASH[fi++%FLASH.length]);
+    for(const b of $('lights').children)b.style.setProperty('--c',COLS[(+b.dataset.k||0)+fi&7])},500));
+  [...$('lights').children].forEach((b,i)=>b.dataset.k=i);
+  if(!reduce){pTimers.push(setInterval(()=>{if(Date.now()>pEnd-2500)return;const n=Math.random()<.25?3:1;for(let i=0;i<n;i++)setTimeout(launch,i*180)},650));launch();setTimeout(launch,250);
+    if(!fwRaf)fwRaf=requestAnimationFrame(fwStep)}
+  pTimers.push(setInterval(()=>{if(!pMaster||Date.now()>pEnd-4000)return;const left=(pEnd-Date.now())/1000;const k=left>8?3:1;for(let i=0;i<k;i++)if(Math.random()<.75)woo();if(Math.random()<.35)whistle()},400))};
+$('pp-close').addEventListener('click',stopParty);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pOn)stopParty()});
+addEventListener('resize',()=>{if(pOn){fwSize();lights()}});
+$('ptest').addEventListener('click',()=>{audio();const p=curP();celebrate(['Contoh Nama Pemenang'],p)});
 
 // cabut
 const draw=()=>{
@@ -264,7 +363,7 @@ const draw=()=>{
     if(rm.checked){undoText=ta.value;const set=new Set(win);
       const keep=ta.value.split('\n').map(line=>line.split(',').filter(s=>!set.has(s.trim())).join(',')).filter(l=>l.trim()!=='');
       ta.value=keep.join('\n');store.set('names',ta.value);count();$('undo').disabled=false}
-    fanfare();confetti();
+    fanfare();confetti();if(pz&&pz.main)setTimeout(()=>celebrate(win,pz),700);
     setTimeout(()=>{busy=false;go.disabled=false;prog.style.width='0'},900)};
   spin();requestAnimationFrame(frame)};
 go.addEventListener('click',draw);
