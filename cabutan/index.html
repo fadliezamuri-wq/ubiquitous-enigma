@@ -252,9 +252,10 @@ const paintSnd=()=>{$('snd').innerHTML=sound?SON:SOFF;$('snd').setAttribute('ari
 paintSnd();
 $('snd').addEventListener('click',()=>{sound=!sound;store.set('sound',sound);paintSnd()});
 let ac=null;
-const audio=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac};
+let bus=null;
+const audio=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.connect(ac.destination)}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac};
 const tone=(f,t0,len,vol,type)=>{const a=ac;if(!a||!sound)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.value=f;
-  g.gain.setValueAtTime(vol,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+len);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+len+.02)};
+  g.gain.setValueAtTime(vol,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+len);o.connect(g).connect(bus);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+len+.02)};
 const tick=()=>tone(1400+Math.random()*300,0,.03,.05);
 const fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,i===3?.6:.16,.12,'triangle'));
 
@@ -344,7 +345,7 @@ const boom=(pan)=>{if(!pMaster)return;const a=ac,t=a.currentTime;
   let out=pMaster;if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;p.connect(pMaster);out=p}
   g.connect(out);cg.connect(out);s.start(t);s.stop(t+1.5);c.start(t+.25)};
 const rocketSnd=()=>{if(!pMaster)return;const a=ac,t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(1600,t+.8);env(g,t,.05,.02,.55,.2);o.connect(g).connect(pMaster);o.start(t);o.stop(t+.85)};
-const cheerStart=()=>{if(!sound||!audio())return;buildBufs();const a=ac,t=a.currentTime;pMaster=a.createGain();pMaster.gain.value=.9;pMaster.connect(a.destination);
+const cheerStart=()=>{if(!sound||!audio())return;buildBufs();const a=ac,t=a.currentTime;pMaster=a.createGain();pMaster.gain.value=.9;pMaster.connect(bus);
   // gemuruh orang ramai
   const r=a.createBufferSource(),bp=a.createBiquadFilter(),lp=a.createBiquadFilter(),rg=a.createGain(),lfo=a.createOscillator(),lg=a.createGain();
   r.buffer=whiteBuf;r.loop=true;bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.6;lp.type='lowpass';lp.frequency.value=3200;
@@ -436,13 +437,20 @@ const pickType=()=>['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;co
 const stopRec=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
 const startRec=async()=>{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||!window.MediaRecorder){toast(HOWTO);return}
-  const opt={video:{frameRate:30,width:{ideal:1920},height:{ideal:1080}},audio:true,preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include',surfaceSwitching:'exclude'};
-  try{try{recStream=await navigator.mediaDevices.getDisplayMedia(opt)}catch(e){if(e&&e.name==='NotReadableError'){opt.audio=false;recStream=await navigator.mediaDevices.getDisplayMedia(opt)}else throw e}}
+  audio();
+  const opt={video:{frameRate:30,width:{ideal:1920},height:{ideal:1080}},audio:false,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude'};
+  let disp;
+  try{disp=await navigator.mediaDevices.getDisplayMedia(opt)}
   catch(e){toast(HOWTO+'<br><small>Kalau kau sendiri tekan Batal, abaikan mesej ni.</small>');return}
+  // bunyi diambil terus dari page (tik, fanfare, sorakan, bunga api), tak bergantung pada 'Share tab audio'
+  let tap=null;
+  try{if(ac&&bus){tap=ac.createMediaStreamDestination();bus.connect(tap)}}catch(e){tap=null}
+  recStream=new MediaStream([...disp.getVideoTracks(),...(tap?tap.stream.getAudioTracks():[])]);
+  recStream._disp=disp;recStream._tap=tap;
   const type=pickType();recChunks=[];
-  try{rec=new MediaRecorder(recStream,type?{mimeType:type,videoBitsPerSecond:8e6}:undefined)}catch(e){recStream.getTracks().forEach(t=>t.stop());toast(HOWTO);return}
+  try{rec=new MediaRecorder(recStream,type?{mimeType:type,videoBitsPerSecond:8e6,audioBitsPerSecond:192000}:undefined)}catch(e){disp.getTracks().forEach(t=>t.stop());if(tap){try{bus.disconnect(tap)}catch(_){}}toast(HOWTO);return}
   rec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
-  rec.onstop=()=>{recStream.getTracks().forEach(t=>t.stop());clearInterval(recTick);$('rec').classList.remove('on');$('rect').textContent='';root.classList.remove('recording');
+  rec.onstop=()=>{recStream.getTracks().forEach(t=>t.stop());disp.getTracks().forEach(t=>t.stop());if(tap){try{bus.disconnect(tap)}catch(e){}}clearInterval(recTick);$('rec').classList.remove('on');$('rect').textContent='';root.classList.remove('recording');
     const mt=(rec.mimeType||type||'video/webm').split(';')[0],ext=mt.includes('mp4')?'mp4':'webm',blob=new Blob(recChunks,{type:mt});
     const d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`cabutan-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.${ext}`;
     const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
@@ -450,7 +458,7 @@ const startRec=async()=>{
   recStream.getVideoTracks()[0].addEventListener('ended',stopRec);
   rec.start(1000);recT0=Date.now();$('rec').classList.add('on');root.classList.add('recording');$('rec').setAttribute('aria-label','Henti rakaman');
   recTick=setInterval(()=>{const t=Math.floor((Date.now()-recT0)/1000);$('rect').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},500);
-  toast(recStream.getAudioTracks().length?'Sedang merakam. Tekan butang merah untuk berhenti dan simpan video.':'Sedang merakam <b>tanpa bunyi</b>. Untuk ada bunyi, pilih tab ini dan tandakan "Share tab audio". Tekan butang merah untuk berhenti.',5000)};
+  toast(!recStream.getAudioTracks().length?'Sedang merakam <b>tanpa bunyi</b>: pelayar ini tak benarkan bunyi page dirakam. Tekan butang merah untuk berhenti.':!sound?'Sedang merakam, tapi <b>bunyi page sedang dimatikan</b>. Tekan butang speaker untuk hidupkan bunyi.':'Sedang merakam dengan bunyi. Tekan butang merah untuk berhenti dan simpan video.',5000)};
 $('rec').addEventListener('click',e=>{e.currentTarget.blur();if(rec)stopRec();else startRec()});
 
 // mod siaran (skrin penuh untuk projektor / live streaming)
