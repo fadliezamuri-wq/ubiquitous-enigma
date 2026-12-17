@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cabutan Bertuah Bulan Infaq</title>
-<meta name="claude:search" content="Cabutan bertuah kempen Bulan Infaq dengan logo dan sepanduk kempen di atas, tema hijau gelap dan emas. Masukkan senarai nama, pilih tempoh putaran 5 hingga 30 saat, dan tekan Cabut untuk memutar nama secara rawak sebelum pemenang dipaparkan. Boleh tambah hadiah dengan gambar sendiri. Nama berputar dan perlahan di hujung, pemenang dalam huruf emas dengan konfeti. Seperti lucky draw name picker.">
+<meta name="claude:search" content="Cabutan bertuah kempen Bulan Infaq dengan logo dan sepanduk kempen di atas, tema hijau gelap dan emas. Masukkan senarai nama, pilih tempoh putaran 5 hingga 30 saat, dan tekan Cabut untuk memutar nama secara rawak sebelum pemenang dipaparkan. Boleh tambah hadiah dengan gambar sendiri. Nama berputar dan perlahan di hujung, pemenang dalam huruf emas dengan konfeti. Ada mod siaran skrin penuh untuk projektor dan live streaming. Seperti lucky draw name picker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -110,7 +110,26 @@ textarea{width:100%;height:260px;resize:vertical;font:15px/1.5 ui-monospace,Cons
 #hist time{color:var(--mute);font-weight:500;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .empty{color:var(--mute);font-size:14px;padding:10px 4px}
 .note{color:var(--mute);font-size:13px;text-align:center;margin-top:18px}
-html:fullscreen body{overflow:auto}
+html.present body{overflow:hidden}
+html.present main{max-width:none;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:2vh 2.5vw;gap:1.5vh}
+html.present .sub,html.present .grid,html.present #ppanel,html.present .note{display:none}
+html.present .top{height:21vh;margin:0;flex:none}
+html.present .banner{height:100%;width:auto;max-width:none;flex:none}
+html.present .logo{padding:1vh 1.2vw}html.present .logo img{height:calc(21vh - 2vh - 4px)}
+html.present header{flex:none}html.present h1{margin:0;font-size:clamp(28px,4.4vh,56px)}
+html.present .icons{top:0}
+html.present .stage{flex:1 1 0;min-height:0}
+html.present #show{font-size:clamp(40px,min(8vw,13vh),150px)}
+html.present #show.idle{font-size:clamp(28px,5vh,60px)}
+html.present .gbar{height:min(42vh,34vw)}
+html.present .prize figcaption{font-size:clamp(16px,2.6vh,28px)}
+html.present #ptag,html.present #left{font-size:clamp(15px,2.2vh,24px)}
+html.present .ctrl{position:fixed;left:50%;bottom:2vh;transform:translateX(-50%);z-index:20;margin:0;padding:12px 16px;width:max-content;max-width:96vw;background:#0c2a1dee;border:1px solid var(--gold2);border-radius:16px;box-shadow:0 10px 30px #000a;transition:opacity .4s}
+html.present:not(.ui) .ctrl:not(:focus-within),html.present:not(.ui) .icons{opacity:0;pointer-events:none}
+html.present .icons{transition:opacity .4s}
+html.present:not(.ui){cursor:none}
+#phint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#000c;color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s}
+#phint.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#show.win,.stage.won .prize,#lights i,.ribbon,.pcard{animation:none}}
 </style>
 </head>
@@ -121,7 +140,7 @@ html:fullscreen body{overflow:auto}
   <h1>Cabutan Bertuah</h1>
   <div class="icons">
     <button class="ic" id="snd" aria-label="Bunyi: hidup" title="Bunyi"></button>
-    <button class="ic" id="fs" aria-label="Skrin penuh" title="Skrin penuh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ic" id="fs" aria-label="Mod siaran skrin penuh" title="Mod siaran skrin penuh (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
 </header>
 <p class="sub">Masukkan nama satu setiap baris (atau pisahkan dengan koma), pilih tempoh, lalu tekan Cabut.</p>
@@ -155,7 +174,7 @@ html:fullscreen body{overflow:auto}
     <ul id="hist"></ul>
   </section>
 </div>
-<section class="panel" style="margin-top:18px">
+<section class="panel" id="ppanel" style="margin-top:18px">
   <div class="ph"><h2>Hadiah</h2><button class="sm" id="ptest">Cuba sambutan</button></div>
   <p style="color:var(--mute);font-size:14px;margin:0 0 6px">Pilih hadiah sebelum tekan Cabut. Tekan ★ Utama untuk tandakan hadiah utama: pemenangnya dapat sambutan bunga api, sorakan dan lampu berkelip selama 30 saat.</p>
   <div class="prizes" id="prizes"></div>
@@ -171,7 +190,8 @@ html:fullscreen body{overflow:auto}
   <div class="pcard"><div class="ribbon">Hadiah Utama</div><img id="pp-img" alt=""><div id="pp-prize"></div><div id="pp-name"></div><div class="pp-sub">Tahniah!</div></div>
   <button id="pp-close">Tutup <span id="pp-left"></span></button>
 </div>
-<p class="note">Pemenang dipilih menggunakan nombor rawak kriptografi pelayar. Tekan Space atau Enter untuk cabut.</p>
+<div id="phint">Mod siaran · Space untuk cabut · F atau Esc untuk keluar<br><small>Gerakkan tetikus untuk tunjuk butang</small></div>
+<p class="note">Pemenang dipilih menggunakan nombor rawak kriptografi pelayar. Tekan Space atau Enter untuk cabut. Tekan F untuk mod siaran skrin penuh.</p>
 </main>
 
 <script>
@@ -314,7 +334,7 @@ const fwStep=()=>{fx.globalCompositeOperation='destination-out';fx.fillStyle='rg
   fwRaf=(pOn||fwP.length||fwR.length)?requestAnimationFrame(fwStep):0};
 const stopParty=()=>{if(!pOn)return;pOn=false;pTimers.forEach(clearInterval);pTimers=[];
   if(pMaster&&ac){const m=pMaster,t=ac.currentTime;m.gain.cancelScheduledValues(t);m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0,t+.8);setTimeout(()=>m.disconnect(),1000)}pMaster=null;
-  party.classList.add('out');setTimeout(()=>{party.hidden=true;party.classList.remove('out');fx.clearRect(0,0,W,H);fwP=[];fwR=[]},800);go.focus()};
+  party.classList.add('out');setTimeout(()=>{party.hidden=true;party.classList.remove('out');fx.clearRect(0,0,W,H);fwP=[];fwR=[]},800);if(!document.documentElement.classList.contains('present'))go.focus()};
 const celebrate=(names,p)=>{if(pOn)stopParty();pOn=true;party.hidden=false;party.classList.remove('out');fwSize();lights();
   const src=p?pimgSrc(p):'';$('pp-img').hidden=!src;if(src)$('pp-img').src=src;$('pp-img').alt=p?p.name:'';$('pp-prize').textContent=p?p.name:'';
   $('pp-name').innerHTML=names.map(esc).join('<br>');$('pp-name').style.fontSize=names.length>2?'clamp(24px,4vw,52px)':'';
@@ -328,7 +348,7 @@ const celebrate=(names,p)=>{if(pOn)stopParty();pOn=true;party.hidden=false;party
     if(!fwRaf)fwRaf=requestAnimationFrame(fwStep)}
   pTimers.push(setInterval(()=>{if(!pMaster||Date.now()>pEnd-4000)return;const left=(pEnd-Date.now())/1000;const k=left>8?3:1;for(let i=0;i<k;i++)if(Math.random()<.75)woo();if(Math.random()<.35)whistle()},400))};
 $('pp-close').addEventListener('click',stopParty);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pOn)stopParty()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pOn){e.preventDefault();stopParty()}});
 addEventListener('resize',()=>{if(pOn){fwSize();lights()}});
 $('ptest').addEventListener('click',()=>{audio();const p=curP();celebrate(['Contoh Nama Pemenang'],p)});
 
@@ -376,7 +396,20 @@ $('clr').addEventListener('click',e=>{if(!history.length)return;if(Date.now()-cl
   history=[];store.set('hist',history);renderHist();e.target.textContent='Kosongkan';clrArm=0});
 $('copy').addEventListener('click',e=>{const txt=history.map(h=>h.n+'\t'+(h.p||'')+'\t'+fmt(h.t)).join('\n');
   navigator.clipboard.writeText(txt).then(()=>{e.target.textContent='Disalin';setTimeout(()=>e.target.textContent='Salin',1500)}).catch(()=>{e.target.textContent='Gagal';setTimeout(()=>e.target.textContent='Salin',1500)})});
-$('fs').addEventListener('click',()=>{const s=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():s.requestFullscreen().catch(()=>{})}catch(e){}});
+// mod siaran (skrin penuh untuk projektor / live streaming)
+const root=document.documentElement;let uiT=0,hintT=0;
+const showUI=()=>{if(!root.classList.contains('present'))return;root.classList.add('ui');clearTimeout(uiT);uiT=setTimeout(()=>root.classList.remove('ui'),2500)};
+const setPresent=on=>{root.classList.toggle('present',on);
+  if(on){try{if(!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen().catch(()=>{})}catch(e){}
+    $('phint').classList.add('on');clearTimeout(hintT);hintT=setTimeout(()=>$('phint').classList.remove('on'),3000);showUI()}
+  else{root.classList.remove('ui');$('phint').classList.remove('on');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+  if(pOn){fwSize();lights()}};
+$('fs').addEventListener('click',e=>{setPresent(!root.classList.contains('present'));e.currentTarget.blur()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&root.classList.contains('present'))setPresent(false)});
+addEventListener('mousemove',showUI);addEventListener('touchstart',showUI,{passive:true});
+document.addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName))return;
+  if(e.key==='f'||e.key==='F'){e.preventDefault();setPresent(!root.classList.contains('present'))}
+  else if(e.key==='Escape'&&!e.defaultPrevented&&!pOn&&root.classList.contains('present'))setPresent(false)});
 }
 </script>
 </body>
