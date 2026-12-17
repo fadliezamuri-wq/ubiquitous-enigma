@@ -1,0 +1,28 @@
+CAHAYA SUNNAH — Episod 001: Niat (filem cat air)
+================================================
+
+SUARA
+- Pencerita: suara "Imran" (ElevenLabs, model eleven_v4), dijana oleh pemilik projek melalui akaun ElevenLabs mereka.
+- Aiman: suara "Hafiz" (ElevenLabs, eleven_v4).
+- Ayah (Encik Hamid): suara "Zain – Thoughtful Podcast Host" (ElevenLabs, eleven_v4).
+  Penggunaan tertakluk pada Terma Perkhidmatan ElevenLabs dan pelan langganan akaun yang menjananya
+  (semak hak penggunaan komersial sebelum menerbitkan).
+
+FON (SIL Open Font License 1.1 — fonts/OFL.txt; sumber: github.com/google/fonts)
+- Amiri — teks Arab hadis
+- Caveat — nota tulisan tangan
+- Cormorant Garamond — sarikata dan terjemahan
+- IBM Plex Mono — label
+
+BUNYI
+- Semua bunyi persekitaran dan foley (berus, pensel, titisan air, burung, cengkerik, gosokan, sapuan)
+  dijana secara prosedur dalam tools/mix.py. Tiada rakaman pihak ketiga. Tiada muzik.
+
+KOD
+- engine.js dan tools/paper.py diadaptasi daripada demo gaya Watercolor Brush dalam pustaka Lemo-Opuscar
+  (Lesen MIT, Copyright (c) 2026 SecondFirst Pty Ltd, trading as LemoLab — lihat LICENSE).
+- rig.js, film.js dan alat lain dalam tools/ ditulis untuk filem ini.
+
+KANDUNGAN
+- Hadis: Sahih al-Bukhari no. 1 (Kitab Bad' al-Wahy), diriwayatkan oleh Umar bin al-Khattab RA.
+  Teks Arab dan terjemahan Melayu perlu disemak oleh ustaz/penyemak bertauliah sebelum diterbitkan.
