@@ -128,6 +128,15 @@ html.present .ctrl{position:fixed;left:50%;bottom:2vh;transform:translateX(-50%)
 html.present:not(.ui) .ctrl:not(:focus-within),html.present:not(.ui) .icons{opacity:0;pointer-events:none}
 html.present .icons{transition:opacity .4s}
 html.present:not(.ui){cursor:none}
+#rec{width:auto;min-width:44px;padding:0 10px;gap:6px;display:flex}
+#rec.on{background:#e8452c;color:#fff;border-color:#e8452c}
+#rec.on svg circle:last-child{fill:#fff;animation:recb 1s steps(1) infinite}
+@keyframes recb{50%{opacity:.2}}
+#rect{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}#rect:empty{display:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;max-width:min(560px,92vw);background:#0c2a1d;color:var(--ink);border:2px solid var(--gold2);border-radius:14px;padding:14px 44px 14px 16px;box-shadow:0 10px 30px #000a;font-size:15px}
+#toast[hidden]{display:none}#toast b{color:var(--blue)}
+#toast button{position:absolute;top:6px;right:6px;width:36px;height:36px;background:transparent;color:var(--ink);font-size:20px}
+html.present.recording .icons{opacity:1;pointer-events:auto}
 #phint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#000c;color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s}
 #phint.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#show.win,.stage.won .prize,#lights i,.ribbon,.pcard{animation:none}}
@@ -140,6 +149,7 @@ html.present:not(.ui){cursor:none}
   <h1>Cabutan Bertuah</h1>
   <div class="icons">
     <button class="ic" id="snd" aria-label="Bunyi: hidup" title="Bunyi"></button>
+    <button class="ic" id="rec" aria-label="Rakam skrin" title="Rakam skrin"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#e8452c"/></svg><span id="rect"></span></button>
     <button class="ic" id="fs" aria-label="Mod siaran skrin penuh" title="Mod siaran skrin penuh (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
 </header>
@@ -190,6 +200,7 @@ html.present:not(.ui){cursor:none}
   <div class="pcard"><div class="ribbon">Hadiah Utama</div><img id="pp-img" alt=""><div id="pp-prize"></div><div id="pp-name"></div><div class="pp-sub">Tahniah!</div></div>
   <button id="pp-close">Tutup <span id="pp-left"></span></button>
 </div>
+<div id="toast" hidden role="status"><div id="toastm"></div><button id="toastx" aria-label="Tutup">×</button></div>
 <div id="phint">Mod siaran · Space untuk cabut · F atau Esc untuk keluar<br><small>Gerakkan tetikus untuk tunjuk butang</small></div>
 <p class="note">Pemenang dipilih menggunakan nombor rawak kriptografi pelayar. Tekan Space atau Enter untuk cabut. Tekan F untuk mod siaran skrin penuh.</p>
 </main>
@@ -396,8 +407,35 @@ $('clr').addEventListener('click',e=>{if(!history.length)return;if(Date.now()-cl
   history=[];store.set('hist',history);renderHist();e.target.textContent='Kosongkan';clrArm=0});
 $('copy').addEventListener('click',e=>{const txt=history.map(h=>h.n+'\t'+(h.p||'')+'\t'+fmt(h.t)).join('\n');
   navigator.clipboard.writeText(txt).then(()=>{e.target.textContent='Disalin';setTimeout(()=>e.target.textContent='Salin',1500)}).catch(()=>{e.target.textContent='Gagal';setTimeout(()=>e.target.textContent='Salin',1500)})});
+// rakam skrin
+const root=document.documentElement;
+let rec=null,recChunks=[],recStream=null,recT0=0,recTick=0;
+const toast=(h,ms)=>{$('toastm').innerHTML=h;$('toast').hidden=false;clearTimeout(toast.t);if(ms)toast.t=setTimeout(()=>$('toast').hidden=true,ms)};
+$('toastx').addEventListener('click',()=>$('toast').hidden=true);
+const HOWTO='<b>Rakaman skrin tak dibenarkan di sini.</b><br>Buka fail <b>index.html</b> terus dalam Chrome atau Edge di komputer, kemudian tekan butang rakam sekali lagi.<br>Atau guna rakaman komputer: Windows <b>Win + Alt + R</b> (Xbox Game Bar), Mac <b>Cmd + Shift + 5</b>, atau OBS Studio.';
+const pickType=()=>['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+const stopRec=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
+const startRec=async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||!window.MediaRecorder){toast(HOWTO);return}
+  const opt={video:{frameRate:30,width:{ideal:1920},height:{ideal:1080}},audio:true,preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include',surfaceSwitching:'exclude'};
+  try{try{recStream=await navigator.mediaDevices.getDisplayMedia(opt)}catch(e){if(e&&e.name==='NotReadableError'){opt.audio=false;recStream=await navigator.mediaDevices.getDisplayMedia(opt)}else throw e}}
+  catch(e){toast(HOWTO+'<br><small>Kalau kau sendiri tekan Batal, abaikan mesej ni.</small>');return}
+  const type=pickType();recChunks=[];
+  try{rec=new MediaRecorder(recStream,type?{mimeType:type,videoBitsPerSecond:8e6}:undefined)}catch(e){recStream.getTracks().forEach(t=>t.stop());toast(HOWTO);return}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+  rec.onstop=()=>{recStream.getTracks().forEach(t=>t.stop());clearInterval(recTick);$('rec').classList.remove('on');$('rect').textContent='';root.classList.remove('recording');
+    const mt=(rec.mimeType||type||'video/webm').split(';')[0],ext=mt.includes('mp4')?'mp4':'webm',blob=new Blob(recChunks,{type:mt});
+    const d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`cabutan-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.${ext}`;
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    toast(`Rakaman disimpan sebagai <b>${name}</b> (${(blob.size/1048576).toFixed(1)} MB) dalam folder Downloads.<br><a href="${url}" download="${name}" style="color:var(--blue)">Muat turun sekali lagi</a>`);rec=null};
+  recStream.getVideoTracks()[0].addEventListener('ended',stopRec);
+  rec.start(1000);recT0=Date.now();$('rec').classList.add('on');root.classList.add('recording');$('rec').setAttribute('aria-label','Henti rakaman');
+  recTick=setInterval(()=>{const t=Math.floor((Date.now()-recT0)/1000);$('rect').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},500);
+  toast(recStream.getAudioTracks().length?'Sedang merakam. Tekan butang merah untuk berhenti dan simpan video.':'Sedang merakam <b>tanpa bunyi</b>. Untuk ada bunyi, pilih tab ini dan tandakan "Share tab audio". Tekan butang merah untuk berhenti.',5000)};
+$('rec').addEventListener('click',e=>{e.currentTarget.blur();if(rec)stopRec();else startRec()});
+
 // mod siaran (skrin penuh untuk projektor / live streaming)
-const root=document.documentElement;let uiT=0,hintT=0;
+let uiT=0,hintT=0;
 const showUI=()=>{if(!root.classList.contains('present'))return;root.classList.add('ui');clearTimeout(uiT);uiT=setTimeout(()=>root.classList.remove('ui'),2500)};
 const setPresent=on=>{root.classList.toggle('present',on);
   if(on){try{if(!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen().catch(()=>{})}catch(e){}
