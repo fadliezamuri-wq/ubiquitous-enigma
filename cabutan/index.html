@@ -139,7 +139,6 @@ html.present:not(.ui){cursor:none}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;max-width:min(560px,92vw);background:#0c2a1d;color:var(--ink);border:2px solid var(--gold2);border-radius:14px;padding:14px 44px 14px 16px;box-shadow:0 10px 30px #000a;font-size:15px}
 #toast[hidden]{display:none}#toast b{color:var(--blue)}
 #toast button{position:absolute;top:6px;right:6px;width:36px;height:36px;background:transparent;color:var(--ink);font-size:20px}
-html.present.recording .icons{opacity:1;pointer-events:auto}
 #phint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#000c;color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s}
 #phint.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#show.win,.stage.won .prize,#lights i,.ribbon,.pcard{animation:none}}
@@ -204,8 +203,8 @@ html.present.recording .icons{opacity:1;pointer-events:auto}
   <button id="pp-close">Tutup <span id="pp-left"></span></button>
 </div>
 <div id="toast" hidden role="status"><div id="toastm"></div><button id="toastx" aria-label="Tutup">×</button></div>
-<div id="phint">Mod siaran · Space untuk cabut · F atau Esc untuk keluar<br><small>Gerakkan tetikus untuk tunjuk butang</small></div>
-<p class="note">Pemenang dipilih menggunakan nombor rawak kriptografi pelayar. Tekan Space atau Enter untuk cabut. Tekan F untuk mod siaran skrin penuh.</p>
+<div id="phint">Mod siaran · Space untuk cabut · R untuk rakam · F atau Esc untuk keluar<br><small>Gerakkan tetikus untuk tunjuk butang</small></div>
+<p class="note">Pemenang dipilih menggunakan nombor rawak kriptografi pelayar. Tekan Space atau Enter untuk cabut. Tekan F untuk mod siaran skrin penuh, R untuk mula atau henti rakam.</p>
 </main>
 
 <script>
@@ -438,27 +437,37 @@ const stopRec=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
 const startRec=async()=>{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||!window.MediaRecorder){toast(HOWTO);return}
   audio();
-  const opt={video:{frameRate:30,width:{ideal:1920},height:{ideal:1080}},audio:false,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude'};
+  // masuk mod siaran skrin penuh dulu (masih dalam klik, jadi pelayar benarkan skrin penuh)
+  if(!root.classList.contains('present'))setPresent(true);
+  const opt={video:{frameRate:30},audio:false,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude'};
   let disp;
   try{disp=await navigator.mediaDevices.getDisplayMedia(opt)}
   catch(e){toast(HOWTO+'<br><small>Kalau kau sendiri tekan Batal, abaikan mesej ni.</small>');return}
   // bunyi diambil terus dari page (tik, fanfare, sorakan, bunga api), tak bergantung pada 'Share tab audio'
   let tap=null;
   try{if(ac&&bus){tap=ac.createMediaStreamDestination();bus.connect(tap)}}catch(e){tap=null}
-  recStream=new MediaStream([...disp.getVideoTracks(),...(tap?tap.stream.getAudioTracks():[])]);
+  // video sentiasa 1920x1080 penuh, walaupun saiz tetingkap berubah semasa rakaman
+  const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=disp;try{await vid.play()}catch(e){}
+  const cvr=document.createElement('canvas');cvr.width=1920;cvr.height=1080;const cr=cvr.getContext('2d');
+  const paint=()=>{const w=vid.videoWidth,h=vid.videoHeight;cr.fillStyle='#0f3324';cr.fillRect(0,0,1920,1080);if(!w||!h)return;
+    const k=Math.min(1920/w,1080/h),dw=w*k,dh=h*k;cr.drawImage(vid,(1920-dw)/2,(1080-dh)/2,dw,dh)};
+  paint();const painter=setInterval(paint,1000/30);
+  const cvs=cvr.captureStream(30);
+  recStream=new MediaStream([...cvs.getVideoTracks(),...(tap?tap.stream.getAudioTracks():[])]);
+  recStream._painter=painter;recStream._vid=vid;
   recStream._disp=disp;recStream._tap=tap;
   const type=pickType();recChunks=[];
-  try{rec=new MediaRecorder(recStream,type?{mimeType:type,videoBitsPerSecond:8e6,audioBitsPerSecond:192000}:undefined)}catch(e){disp.getTracks().forEach(t=>t.stop());if(tap){try{bus.disconnect(tap)}catch(_){}}toast(HOWTO);return}
+  try{rec=new MediaRecorder(recStream,type?{mimeType:type,videoBitsPerSecond:8e6,audioBitsPerSecond:192000}:undefined)}catch(e){clearInterval(painter);disp.getTracks().forEach(t=>t.stop());if(tap){try{bus.disconnect(tap)}catch(_){}}toast(HOWTO);return}
   rec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
-  rec.onstop=()=>{recStream.getTracks().forEach(t=>t.stop());disp.getTracks().forEach(t=>t.stop());if(tap){try{bus.disconnect(tap)}catch(e){}}clearInterval(recTick);$('rec').classList.remove('on');$('rect').textContent='';root.classList.remove('recording');
+  rec.onstop=()=>{clearInterval(painter);vid.srcObject=null;recStream.getTracks().forEach(t=>t.stop());disp.getTracks().forEach(t=>t.stop());if(tap){try{bus.disconnect(tap)}catch(e){}}clearInterval(recTick);$('rec').classList.remove('on');$('rect').textContent='';root.classList.remove('recording');
     const mt=(rec.mimeType||type||'video/webm').split(';')[0],ext=mt.includes('mp4')?'mp4':'webm',blob=new Blob(recChunks,{type:mt});
     const d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`cabutan-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.${ext}`;
     const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
     toast(`Rakaman disimpan sebagai <b>${name}</b> (${(blob.size/1048576).toFixed(1)} MB) dalam folder Downloads.<br><a href="${url}" download="${name}" style="color:var(--blue)">Muat turun sekali lagi</a>`);rec=null};
-  recStream.getVideoTracks()[0].addEventListener('ended',stopRec);
+  disp.getVideoTracks()[0].addEventListener('ended',stopRec);
   rec.start(1000);recT0=Date.now();$('rec').classList.add('on');root.classList.add('recording');$('rec').setAttribute('aria-label','Henti rakaman');
   recTick=setInterval(()=>{const t=Math.floor((Date.now()-recT0)/1000);$('rect').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},500);
-  toast(!recStream.getAudioTracks().length?'Sedang merakam <b>tanpa bunyi</b>: pelayar ini tak benarkan bunyi page dirakam. Tekan butang merah untuk berhenti.':!sound?'Sedang merakam, tapi <b>bunyi page sedang dimatikan</b>. Tekan butang speaker untuk hidupkan bunyi.':'Sedang merakam dengan bunyi. Tekan butang merah untuk berhenti dan simpan video.',5000)};
+  toast(!recStream.getAudioTracks().length?'Sedang merakam <b>tanpa bunyi</b>: pelayar ini tak benarkan bunyi page dirakam. Tekan butang merah untuk berhenti.':!sound?'Sedang merakam, tapi <b>bunyi page sedang dimatikan</b>. Tekan butang speaker untuk hidupkan bunyi.':'Sedang merakam dengan bunyi, skrin penuh 1920×1080. Tekan <b>R</b> atau butang merah untuk berhenti dan simpan video.',2500)};
 $('rec').addEventListener('click',e=>{e.currentTarget.blur();if(rec)stopRec();else startRec()});
 
 // mod siaran (skrin penuh untuk projektor / live streaming)
@@ -474,6 +483,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 addEventListener('mousemove',showUI);addEventListener('touchstart',showUI,{passive:true});
 document.addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName))return;
   if(e.key==='f'||e.key==='F'){e.preventDefault();setPresent(!root.classList.contains('present'))}
+  else if((e.key==='r'||e.key==='R')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(rec)stopRec();else startRec()}
   else if(e.key==='Escape'&&!e.defaultPrevented&&!pOn&&root.classList.contains('present'))setPresent(false)});
 }
 </script>
