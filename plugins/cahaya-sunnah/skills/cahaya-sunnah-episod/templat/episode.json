@@ -1,0 +1,6 @@
+{
+  "vo_lines": {"V1": "Dua", "V2": "Pagi", "V3": "Aiman", "V4": "Di", "V5": "Rasulullah", "V6": "Niat", "V7": "Semoga"},
+  "dialog": {"DLG1": "audio/dlg1.wav", "DLG2": "audio/dlg2.wav", "DLG3": "audio/dlg3.wav"},
+  "order": [["V1", 0.4], ["V2", 0.55], ["DLG1", 0.45], ["V3", 0.35], ["V4", 0.45], ["DLG2", 0.5], ["DLG3", 0.45], ["V5", 2.7], ["V6", 0.9], ["V7", 0.6]],
+  "end_pad": 2.6
+}
