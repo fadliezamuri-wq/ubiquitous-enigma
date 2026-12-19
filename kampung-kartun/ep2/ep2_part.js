@@ -7,8 +7,49 @@ const EMOJI={lembu:'🐄',kerbau:'🐃',zirafah:'🦒',buaya:'🐊',naga:'🐉',
   dolfin:'🐬',lumba:'🐬','ikan lumba-lumba':'🐬',badak:'🦏',kuda_belang:'🦓','kuda belang':'🦓',kanggaru:'🦘',koala:'🐨',serigala:'🐺',musang:'🦊',
   rubah:'🦊',memerang:'🦦',orang_utan:'🦧','orang utan':'🦧',gorila:'🦍',flamingo:'🦩',kalkun:'🦃',ayam_belanda:'🦃','ayam belanda':'🦃',
   unicorn:'🦄',kucing_hitam:'🐈‍⬛',labah:'🕷️','labah-labah':'🕷️',semut:'🐜',kumbang:'🪲',cicak:'🦎',biawak:'🦎',iguana:'🦎',kuda_laut:'🐠'};
-const DRAWN={kucing:'kucing',kambing:'kambing',itik:'itik',ayam:'ayam','anak ayam':'anak',arnab:'arnab',harimau:'harimau'};
-const ICON={TikTok:'🎵',Facebook:'📘',YouTube:'▶️',Instagram:'📸'};
+const DRAWN={'kucing juling':'kucing_juling','kucing milo':'kucing_milo',kucing:'kucing',kambing:'kambing',itik:'itik',ayam:'ayam','anak ayam':'anak',arnab:'arnab',harimau:'harimau'};
+const ICON={Threads:'🧵',TikTok:'🎵',Facebook:'📘',YouTube:'▶️',Instagram:'📸'};
+
+
+// ---------- kucing khas (permintaan penonton) ----------
+function catJuling(x,y,t,s,dir=1){
+  cat(x,y,t,s,dir);
+  g.save();g.translate(x,y);g.scale(s*dir,s);g.translate(52,-90);
+  const w=Math.sin(t*2)*1.5; // mata bergoyang sikit
+  ell(-7,-5,10,11,'#ffffff',INK,3);ell(16,-5,10,11,'#ffffff',INK,3);
+  ell(-2+w*0.3,-3,5,6,INK);ell(11-w*0.3,-3,5,6,INK);   // anak mata ke tengah = juling
+  ell(-1,-6,1.6,1.6,'#fff');ell(12,-6,1.6,1.6,'#fff');
+  g.beginPath();g.moveTo(-2,12);g.quadraticCurveTo(5,18,12,12);g.lineWidth=3;g.strokeStyle=INK;g.stroke(); // senyum
+  g.restore();
+}
+function catMilo(x,y,t,s,dir=1){
+  cat(x,y,t,s,dir);
+  g.save();g.translate(x,y);g.scale(s*dir,s);
+  // baju hijau dengan tulisan MILO
+  g.save();g.beginPath();g.ellipse(0,-55,58,32,0,0,Math.PI*2);g.clip();
+  g.fillStyle='#1f7a3a';g.fillRect(-28,-90,62,70);g.restore();
+  g.beginPath();g.ellipse(0,-55,58,32,0,0,Math.PI*2);g.lineWidth=5;g.strokeStyle=INK;g.stroke();
+  g.save();g.translate(3,-56);g.scale(dir,1);g.font=`900 20px ${F}`;g.textAlign='center';g.textBaseline='middle';
+  g.lineWidth=4;g.strokeStyle='#0d4a22';g.strokeText('MILO',0,0);g.fillStyle='#fff';g.fillText('MILO',0,0);g.restore();
+  // cawan hijau dengan serbuk milo bertimbun + sudu
+  const bob=Math.sin(t*6)*3;
+  g.save();g.translate(96,-62+bob);
+  g.beginPath();g.ellipse(0,-30,24,16,0,Math.PI,0);fs('#8a5a2e',4);           // timbunan serbuk
+  for(const [dx,dy] of[[-10,-40],[6,-44],[14,-34],[-4,-48]])ell(dx,dy,3,2.5,'#5e3a1a');
+  rr(-22,-30,44,46,8);fs('#1f7a3a',5);
+  g.save();g.scale(dir,1);g.font=`900 13px ${F}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText('MILO',0,-8);g.restore();
+  g.beginPath();g.ellipse(26,-6,8,11,0,-1.4,1.4);g.lineWidth=5;g.strokeStyle=INK;g.stroke();   // pemegang
+  g.beginPath();g.moveTo(-6,-36);g.lineTo(-26,-66+bob);g.lineWidth=6;g.strokeStyle=INK;g.stroke();g.lineWidth=3;g.strokeStyle='#c9ccd1';g.stroke(); // sudu
+  g.restore();
+  // tangan pegang cawan
+  ell(76,-56+bob,11,9,'#f0962f',INK,4);
+  // comot serbuk milo di mulut + mulut mengunyah
+  g.save();g.translate(52,-90);
+  for(const [dx,dy] of[[4,14],[14,18],[20,12],[8,20]])ell(dx,dy,2.6,2.2,'#6b4322');
+  const chew=Math.abs(Math.sin(t*8))*3;ell(8,14,5,2+chew,INK);
+  g.restore();g.restore();
+}
+DRAW.kucing_juling=catJuling;DRAW.kucing_milo=catMilo;
 
 let DATA={platform:'',entries:[]},PEOPLE=[],TL={},VW={intro:[],outro:[]};
 
@@ -16,7 +57,8 @@ function setupEp2(data,vw){
   DATA=data;VW=vw;const N=data.entries.length;
   // placement: jittered grid over valid land
   const P=rng(1234),pts=[];
-  const ok=(x,y)=>Math.abs(y-riverY(x))>150&&!(x<730&&y>1150&&y<1770)&&!(Math.abs(x-1000)<330&&y<1250)&&!(Math.abs(x-1000)<300&&y>2420&&y<2720)&&!(x>1540&&x<1760&&y>1450&&y<1640);
+  const TREES=[[300,1050],[1720,1120],[250,2480],[1780,2500],[1600,2950],[380,2950],[1850,1850]];
+  const ok=(x,y)=>!TREES.some(([tx,ty])=>Math.abs(x-tx)<210&&y>ty-400&&y<ty+60)&&Math.abs(y-riverY(x))>150&&!(x<730&&y>1150&&y<1770)&&!(Math.abs(x-1000)<330&&y<1250)&&!(Math.abs(x-1000)<300&&y>2420&&y<2720)&&!(x>1540&&x<1760&&y>1450&&y<1640);
   let sp=N<=20?230:N<=45?170:N<=90?125:95;
   for(let tries=0;pts.length<N&&tries<60;tries++){
     const cand=[];for(let y=1220;y<3000;y+=sp*0.5)for(let x=200;x<1820;x+=sp*0.5)cand.push([x+(P()-.5)*sp*.4,y+(P()-.5)*sp*.4]);
@@ -27,7 +69,7 @@ function setupEp2(data,vw){
   // order: nearest-neighbour walk so the camera glides
   const order=[];let cur=[1000,1300];const left=pts.slice();
   while(left.length){let bi=0,bd=1e9;left.forEach((p,i)=>{const d=Math.hypot(p[0]-cur[0],p[1]-cur[1]);if(d<bd){bd=d;bi=i}});cur=left.splice(bi,1)[0];order.push(cur)}
-  const scale=N<=20?1.0:N<=45?0.85:N<=90?0.66:0.52;
+  const scale=N<=10?1.3:N<=20?1.0:N<=45?0.85:N<=90?0.66:0.52;
   const slot=N<=12?1.6:N<=25?1.15:N<=50?0.8:N<=100?0.5:0.35;
   TL.introEnd=9.6;TL.paradeStart=9.8;TL.slot=slot;TL.paradeEnd=TL.paradeStart+N*slot+0.6;
   TL.overview=TL.paradeEnd;TL.outro=TL.overview+2.6;TL.end=TL.outro+12.6+3.0;
@@ -52,7 +94,7 @@ function camEp2(t){
   if(t<2.6)return[1000,1900,0.5];
   if(t<TL.paradeStart){const u=ease(prog(t,2.6,4));return[1000,lerp(1900,1850,u),lerp(0.5,0.55,u)]}
   if(t<TL.overview&&N){const f=(t-TL.paradeStart)/TL.slot,i=clamp(Math.floor(f),0,N-1),u=ease(clamp((f-i)/0.6,0,1));
-    const a=PEOPLE[Math.max(0,i-1)],b=PEOPLE[i],z=N<=20?1.0:N<=45?0.85:0.7;
+    const a=PEOPLE[Math.max(0,i-1)],b=PEOPLE[i],z=N<=10?1.2:N<=20?1.0:N<=45?0.85:0.7;
     const zz=i===0?lerp(0.55,z,ease(prog(t,TL.paradeStart,0.8))):z;return[lerp(a.x,b.x,u),lerp(a.y,b.y,u)-60,zz]}
   const last=PEOPLE[N-1]||{x:1000,y:1900};const u=ease(prog(t,TL.overview,1.6));
   return[lerp(last.x,1000,u),lerp(last.y,2000,u),lerp(N<=20?1:0.8,0.47,u)];

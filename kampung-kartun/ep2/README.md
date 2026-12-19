@@ -35,6 +35,7 @@ Video Episod 2 dijana automatik daripada senarai komen. Satu video untuk setiap 
 
 ## Haiwan
 - Dilukis khas: kucing, kambing, itik, ayam, anak ayam, arnab, harimau.
+- Kucing khas permintaan penonton: `kucing juling` (mata juling) dan `kucing milo` (baju hijau MILO + makan serbuk Milo). Tulis nilai `animal` tepat begitu dalam fail `.json`.
 - Lain-lain (lembu, zirafah, naga, buaya, panda, …): guna emoji kartun. Senarai dalam `EMOJI` di `ep2_part.js`; haiwan yang tak dikenali jadi 🐾.
 
 ## Fail
