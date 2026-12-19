@@ -1,4 +1,16 @@
-{"platform": "Threads", "entries": [
- {"user": "pengguna_threads1", "animal": "kucing juling", "name": "Juling"},
- {"user": "pengguna_threads2", "animal": "kucing milo", "name": "Milo"}
-]}
+{
+ "platform": "Threads",
+ "mode": "update",
+ "entries": [
+  {
+   "user": "watayakunija",
+   "animal": "kucing juling",
+   "name": "Juling"
+  },
+  {
+   "user": "sikukucing_",
+   "animal": "kucing milo",
+   "name": "Milo"
+  }
+ ]
+}

@@ -72,7 +72,7 @@ function setupEp2(data,vw){
   const scale=N<=10?1.3:N<=20?1.0:N<=45?0.85:N<=90?0.66:0.52;
   const slot=N<=12?1.6:N<=25?1.15:N<=50?0.8:N<=100?0.5:0.35;
   TL.introEnd=9.6;TL.paradeStart=9.8;TL.slot=slot;TL.paradeEnd=TL.paradeStart+N*slot+0.6;
-  TL.overview=TL.paradeEnd;TL.outro=TL.overview+2.6;TL.end=TL.outro+12.6+3.0;
+  TL.overview=TL.paradeEnd;TL.outro=TL.overview+2.6;TL.outroLen=data.mode==='update'?13.7:12.6;TL.end=TL.outro+TL.outroLen+3.0;
   PEOPLE=data.entries.map((e,i)=>{const a=(e.animal||'').toLowerCase().trim();
     return{...e,key:DRAWN[a]||null,emoji:DRAWN[a]?null:(EMOJI[a]||EMOJI[a.replace(/ /g,'_')]||'🐾'),x:(order[i]||[1000,2000])[0],y:(order[i]||[1000,2000])[1],
       t0:TL.paradeStart+i*slot,dir:P()>.5?1:-1,s:scale}});
@@ -103,7 +103,7 @@ function camEp2(t){
 // caption for VO segments
 let PH2=null;
 function caption2(t){
-  const segs=[[VW.intro,0.3],[VW.outro,TL.outro]];
+  const segs=[[VW.intro,0.3],[DATA.mode==='update'?VW.outro_update:VW.outro,TL.outro]];
   for(const [ws,off] of segs){const tt=t-off;
     const ph=[];let cur=[];ws.forEach(w=>{cur.push(w);if(/[.!?,]$/.test(w[0])){ph.push(cur);cur=[]}});if(cur.length)ph.push(cur);
     const p=ph.find(p=>tt>=p[0][1]-0.1&&tt<p[p.length-1][2]+0.25);if(!p)continue;
@@ -137,7 +137,7 @@ function overlays2(t){
   // intro
   const qs=1-prog(t,2.7,0.5);
   if(qs>0){g.fillStyle=`rgba(70,70,80,${0.4*qs})`;g.fillRect(0,0,W,H);bigText('dulu... sunyi sepi',W/2,420,84,'#dfe6ea',back(prog(t,0.6,0.4))*qs)}
-  woodSign(W/2,520,[{t:'EPISOD 2',s:120,c:'#ffe066'},{t:'Penduduk Baru!',s:64}],inout(t,2.8,6.6,0.45),-0.02);
+  woodSign(W/2,520,DATA.mode==='update'?[{t:'UPDATE',s:120,c:'#ffe066'},{t:'Penduduk Pertama!',s:64}]:[{t:'EPISOD 2',s:120,c:'#ffe066'},{t:'Penduduk Baru!',s:64}],inout(t,2.8,6.6,0.45),-0.02);
   if(t>2.8&&t<4.5)confetti(t,2.8);
   if(DATA.platform){const s=back(prog(t,3.2,0.4))*(1-prog(t,TL.paradeStart,0.3));
     if(s>0){g.save();g.translate(W/2,840);g.scale(s,s);g.font=`900 44px ${F}`;const lab=`${ICON[DATA.platform]||'⭐'} EDISI ${DATA.platform.toUpperCase()}`;const w=g.measureText(lab).width+70;
@@ -146,14 +146,17 @@ function overlays2(t){
   residentCard(t);
   // overview
   const ov=back(prog(t,TL.overview+0.4,0.5))*(1-prog(t,TL.outro+4.3,0.3));
-  if(ov>0)woodSign(W/2,1380,[{t:`${PEOPLE.length} PENDUDUK BARU!`,s:76},{t:'Kampung Kita dah meriah 🎉',s:48,c:'#ffe7a8'}],ov,-0.02);
+  if(ov>0)woodSign(W/2,1380,DATA.mode==='update'?[{t:`${PEOPLE.length} PENDUDUK PERTAMA!`,s:70},{t:'Terima kasih geng! 🎉',s:48,c:'#ffe7a8'}]:[{t:`${PEOPLE.length} PENDUDUK BARU!`,s:76},{t:'Kampung Kita dah meriah 🎉',s:48,c:'#ffe7a8'}],ov,-0.02);
   if(t>TL.overview+0.3&&t<TL.overview+3)confetti(t,TL.overview+0.3);
-  woodSign(W/2,1380,[{t:'CARI HAIWAN KORANG 🔍',s:62},{t:'& tag kawan!',s:58,c:'#ffe7a8'}],inout(t,TL.outro+4.4,TL.outro+8.5,0.4),0.02);
+  if(DATA.mode==='update')woodSign(W/2,1380,[{t:'TAMBAH LAGI GAIS! 🙌',s:66},{t:'Kita nak meriah!',s:58,c:'#ffe7a8'}],inout(t,TL.outro+4.4,TL.outro+7.7,0.4),0.02);
+  else woodSign(W/2,1380,[{t:'CARI HAIWAN KORANG 🔍',s:62},{t:'& tag kawan!',s:58,c:'#ffe7a8'}],inout(t,TL.outro+4.4,TL.outro+8.5,0.4),0.02);
   // end
-  const e=back(prog(t,TL.outro+8.6,0.5));
-  if(e>0){g.fillStyle=`rgba(25,30,15,${0.4*clamp((t-TL.outro-8.6)/0.4,0,1)})`;g.fillRect(0,0,W,H);
-    woodSign(W/2,800,[{t:'NANTIKAN',s:64,c:'#ffe7a8'},{t:'EPISOD 3',s:120},{t:'Cabaran baru! 👀',s:60}],e,-0.02);
-    bigText('Follow supaya tak terlepas!',W/2,1260,52,'#ffffff',back(prog(t,TL.outro+10,0.4)));}
+  const e=back(prog(t,TL.outro+(DATA.mode==='update'?7.7:8.6),0.5));
+  if(e>0){g.fillStyle=`rgba(25,30,15,${0.4*clamp((t-TL.outro-(DATA.mode==='update'?7.7:8.6))/0.4,0,1)})`;g.fillRect(0,0,W,H);
+    if(DATA.mode==='update'){woodSign(W/2,780,[{t:'KOMEN SEKARANG!',s:72,c:'#ffe7a8'},{t:'HAIWAN + NAMA',s:100},{t:'Haiwan apa pun boleh 🐾',s:50,c:'#ffe7a8'}],e,-0.02);
+      bigText('⏰ Tutup: Ahad 27 Dis, 9 malam',W/2,1220,50,'#ffffff',back(prog(t,TL.outro+10.4,0.4)));}
+    else{woodSign(W/2,800,[{t:'NANTIKAN',s:64,c:'#ffe7a8'},{t:'EPISOD 3',s:120},{t:'Cabaran baru! 👀',s:60}],e,-0.02);
+    bigText('Follow supaya tak terlepas!',W/2,1260,52,'#ffffff',back(prog(t,TL.outro+10,0.4)));}}
   g.save();rr(40,60,310,70,35);g.fillStyle='rgba(255,247,224,.92)';g.fill();g.lineWidth=4;g.strokeStyle=INK;g.stroke();txt('🌾 Kampung Kita',195,97,34,INK);g.restore();
 }
 

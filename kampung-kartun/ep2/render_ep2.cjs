@@ -17,9 +17,9 @@ const prev=process.argv[4];
   if(prev){fs.mkdirSync('preview',{recursive:true});for(const t of prev.split(',').map(Number)){const d=await p.evaluate(t=>window.renderFrame(t),t);fs.writeFileSync(`preview/p${t}.jpg`,Buffer.from(d.split(',')[1],'base64'))}await b.close();return}
   const music=path.join(__dirname,'.music.wav');execFileSync('python3',[path.join(__dirname,'music.py'),String(total),music]);
   const FPS=30,N=Math.ceil(total*FPS),od=(TL.outro*1000|0);
-  const vol=`if(between(t,0,9.6)+between(t,${TL.outro.toFixed(2)},${(TL.outro+12.6).toFixed(2)}),0.18,0.5)`;
+  const vol=`if(between(t,0,9.6)+between(t,${TL.outro.toFixed(2)},${(TL.outro+TL.outroLen).toFixed(2)}),0.18,0.5)`;
   const ff=spawn('ffmpeg',['-y','-v','error','-f','image2pipe','-framerate',String(FPS),'-i','-',
-    '-i',path.join(__dirname,'intro.mp3'),'-i',path.join(__dirname,'outro.mp3'),'-i',music,
+    '-i',path.join(__dirname,'intro.mp3'),'-i',path.join(__dirname,data.mode==='update'?'outro_update.mp3':'outro.mp3'),'-i',music,
     '-filter_complex',`[1:a]adelay=300|300,volume=1.5[a1];[2:a]adelay=${od}|${od},volume=1.5[a2];[3:a]volume='${vol}':eval=frame[m];[a1][a2][m]amix=inputs=3:normalize=0,alimiter=limit=0.95[a]`,
     '-map','0:v','-map','[a]','-c:v','libx264','-pix_fmt','yuv420p','-crf','21','-preset','medium','-c:a','aac','-b:a','160k','-t',total.toFixed(2),'-movflags','+faststart',out],{stdio:['pipe','inherit','inherit']});
   for(let i=0;i<N;i++){const d=await p.evaluate(t=>window.renderFrame(t),i/FPS);
