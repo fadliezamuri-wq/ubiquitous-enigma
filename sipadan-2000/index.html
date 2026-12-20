@@ -36,6 +36,7 @@ header p{margin:0 0 16px;color:var(--mut)}
 #scene{font-weight:700}
 .note{color:var(--mut);font-size:14px;margin-top:14px}
 @media(prefers-reduced-motion:reduce){#cap{transition:none}}
+body.film main{max-width:none;padding:0}body.film header,body.film #bar,body.film .note,body.film #big{display:none!important}body.film #player{border-radius:0}
 </style>
 </head>
 <body>
@@ -329,8 +330,8 @@ scene(35, 'emas', 3, .2, [[1, 'Rundingan melibatkan beberapa pihak, termasuk ker
   s += mtext(110, 260, 'Rundingan', 110, INK, seg(u, .3, 1.3));
   s += mtext(110, 380, 'dan pulang', 110, h[0], seg(u, .5, 1.5));
   STEPS.forEach(([t0, a, b], i) => {
-    const y = 510 + i * 175, q = seg(u, t0, t0 + 1);
-    s += `<rect x="110" y="${y - 50}" width="12" height="${160 * eo(q)}" rx="6" fill="${h[0]}"/>`;
+    const y = 470 + i * 150, q = seg(u, t0, t0 + 1);
+    s += `<rect x="110" y="${y - 50}" width="12" height="${140 * eo(q)}" rx="6" fill="${h[0]}"/>`;
     s += mtext(150, y, a, 46, INK, q, { w: 900, ls: 0 });
     s += mtext(150, y + 52, b.length > 26 ? b.slice(0, b.lastIndexOf(' ', 26)) : b, 38, h[0], seg(u, t0 + .2, t0 + 1.2), { w: 600, ls: 0 });
     if (b.length > 26) s += mtext(150, y + 98, b.slice(b.lastIndexOf(' ', 26) + 1), 38, h[0], seg(u, t0 + .3, t0 + 1.3), { w: 600, ls: 0 });
@@ -402,6 +403,10 @@ scene(10, 'emas', 4, .25, [[.5, 'Sumber rujukan animasi ini.']], (u, h) => {
   s += meta(8, h[0]);
   return s;
 }, () => HUE.emas[0]);
+
+// ---------- film mode (video render): timing from the voice-over replaces the scene lengths and caption cues ----------
+const FILM = window.FILM_TIMING || null;
+if (FILM) S.forEach((sc, i) => { if (FILM.d?.[i]) sc.d = FILM.d[i]; if (FILM.cues?.[i]) sc.cap = FILM.cues[i]; });
 
 // ---------- timeline ----------
 const ST = []; let acc = 0; S.forEach(s => { ST.push(acc); acc += s.d; });
@@ -475,7 +480,8 @@ addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') $('next').click();
   else if (e.key === 'ArrowLeft') $('prev').click();
 });
-document.fonts?.ready.then(() => ui(render(T)));
+if (FILM) document.body.classList.add('film');
+document.fonts?.ready.then(() => { ui(render(T)); window.READY = true; });
 ui(render(0));
 }
 </script>

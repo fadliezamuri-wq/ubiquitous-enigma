@@ -1,0 +1,281 @@
+{
+ "d": [
+  20,
+  30,
+  25,
+  35,
+  35,
+  20,
+  20,
+  30,
+  10
+ ],
+ "lines": [
+  {
+   "id": "s1_1",
+   "scene": 0,
+   "t": 1.5,
+   "text": "Pulau Sipadan terletak di luar pantai timur Sabah.",
+   "say": "Pulau Sipadan terletak di luar pantai timur Sabah."
+  },
+  {
+   "id": "s1_2",
+   "scene": 0,
+   "t": 7,
+   "text": "Ia terkenal sebagai lokasi menyelam.",
+   "say": "Ia terkenal sebagai lokasi menyelam."
+  },
+  {
+   "id": "s1_3",
+   "scene": 0,
+   "t": 12.5,
+   "text": "Sipadan: permata dasar laut Sabah.",
+   "say": "Sipadan, permata dasar laut Sabah."
+  },
+  {
+   "id": "s2_1",
+   "scene": 1,
+   "t": 1,
+   "text": "Petang Ahad, 23 April 2000.",
+   "say": "Petang Ahad, dua puluh tiga April, dua ribu."
+  },
+  {
+   "id": "s2_2",
+   "scene": 1,
+   "t": 5,
+   "text": "Suasana di resort Pulau Sipadan tenang.",
+   "say": "Suasana di resort Pulau Sipadan tenang."
+  },
+  {
+   "id": "s2_3",
+   "scene": 1,
+   "t": 10,
+   "text": "Kira-kira enam lelaki bersenjata tiba dengan sebuah bot laju.",
+   "say": "Kira-kira enam lelaki bersenjata tiba dengan sebuah bot laju."
+  },
+  {
+   "id": "s2_4",
+   "scene": 1,
+   "t": 16,
+   "text": "Mereka ialah kumpulan penjenayah bersenjata Abu Sayyaf.",
+   "say": "Mereka ialah kumpulan penjenayah bersenjata Abu Sayyaf."
+  },
+  {
+   "id": "s2_5",
+   "scene": 1,
+   "t": 21.5,
+   "text": "Mereka membawa pergi orang-orang yang berada di ruang makan resort.",
+   "say": "Mereka membawa pergi orang-orang yang berada di ruang makan resort."
+  },
+  {
+   "id": "s3_1",
+   "scene": 2,
+   "t": 1,
+   "text": "Siapakah 21 orang itu?",
+   "say": "Siapakah dua puluh satu orang itu?"
+  },
+  {
+   "id": "s3_2",
+   "scene": 2,
+   "t": 3,
+   "text": "Sepuluh pelancong.",
+   "say": "Sepuluh pelancong."
+  },
+  {
+   "id": "s3_3",
+   "scene": 2,
+   "t": 9,
+   "text": "Tujuh pekerja resort.",
+   "say": "Tujuh pekerja resort."
+  },
+  {
+   "id": "s3_4",
+   "scene": 2,
+   "t": 13.5,
+   "text": "Tiga renjer Jabatan Hidupan Liar.",
+   "say": "Tiga renjer Jabatan Hidupan Liar."
+  },
+  {
+   "id": "s3_5",
+   "scene": 2,
+   "t": 16.5,
+   "text": "Seorang anggota polis.",
+   "say": "Seorang anggota polis."
+  },
+  {
+   "id": "s3_6",
+   "scene": 2,
+   "t": 19,
+   "text": "Mereka pelancong, pekerja dan penjawat awam yang sedang menjalankan tugas.",
+   "say": "Mereka pelancong, pekerja dan penjawat awam yang sedang menjalankan tugas."
+  },
+  {
+   "id": "s4_1",
+   "scene": 3,
+   "t": 1,
+   "text": "Mangsa dibawa menyeberangi laut ke Pulau Jolo, Sulu, di selatan Filipina.",
+   "say": "Mangsa dibawa menyeberangi laut ke Pulau Jolo, Sulu, di selatan Filipina."
+  },
+  {
+   "id": "s4_2",
+   "scene": 3,
+   "t": 7.5,
+   "text": "Mereka ditahan di dalam hutan.",
+   "say": "Mereka ditahan di dalam hutan."
+  },
+  {
+   "id": "s4_3",
+   "scene": 3,
+   "t": 13,
+   "text": "Mereka hidup dalam keadaan yang sukar.",
+   "say": "Mereka hidup dalam keadaan yang sukar."
+  },
+  {
+   "id": "s4_4",
+   "scene": 3,
+   "t": 17,
+   "text": "Ada yang ditempatkan di pondok usang.",
+   "say": "Ada yang ditempatkan di pondok usang."
+  },
+  {
+   "id": "s4_5",
+   "scene": 3,
+   "t": 22,
+   "text": "Selepas beberapa hari, mereka dipaksa berpindah ke lokasi baharu setiap malam.",
+   "say": "Selepas beberapa hari, mereka dipaksa berpindah ke lokasi baharu setiap malam."
+  },
+  {
+   "id": "s4_6",
+   "scene": 3,
+   "t": 29,
+   "text": "Hari demi hari, mereka terus bersabar dan berharap.",
+   "say": "Hari demi hari, mereka terus bersabar dan berharap."
+  },
+  {
+   "id": "s5_1",
+   "scene": 4,
+   "t": 1,
+   "text": "Rundingan melibatkan beberapa pihak, termasuk kerajaan Filipina dan Libya.",
+   "say": "Rundingan melibatkan beberapa pihak, termasuk kerajaan Filipina dan Libya."
+  },
+  {
+   "id": "s5_2",
+   "scene": 4,
+   "t": 7.5,
+   "text": "Tebusan dibebaskan secara berperingkat.",
+   "say": "Tebusan dibebaskan secara berperingkat."
+  },
+  {
+   "id": "s5_3",
+   "scene": 4,
+   "t": 13,
+   "text": "Pada 20 Ogos 2000, kumpulan terakhir rakyat Malaysia pulang.",
+   "say": "Pada dua puluh Ogos, dua ribu, kumpulan terakhir rakyat Malaysia pulang."
+  },
+  {
+   "id": "s5_4",
+   "scene": 4,
+   "t": 21,
+   "text": "Pada September 2000, empat tebusan Eropah terakhir diserahkan kepada wakil kerajaan masing-masing di Tripoli, Libya.",
+   "say": "Pada September, dua ribu, empat tebusan Eropah terakhir diserahkan kepada wakil kerajaan masing-masing di Tripoli, Libya."
+  },
+  {
+   "id": "s5_5",
+   "scene": 4,
+   "t": 30.5,
+   "text": "Namun, masih ada seorang lagi.",
+   "say": "Namun, masih ada seorang lagi."
+  },
+  {
+   "id": "s6_1",
+   "scene": 5,
+   "t": 1,
+   "text": "Tinggal seorang: seorang pekerja resort warga Filipina.",
+   "say": "Tinggal seorang: seorang pekerja resort warga Filipina."
+  },
+  {
+   "id": "s6_2",
+   "scene": 5,
+   "t": 8,
+   "text": "Pada Jun 2003, dia akhirnya bebas.",
+   "say": "Pada Jun, dua ribu tiga, dia akhirnya bebas."
+  },
+  {
+   "id": "s6_3",
+   "scene": 5,
+   "t": 13,
+   "text": "Kesemua 21 mangsa terselamat.",
+   "say": "Kesemua dua puluh satu mangsa terselamat."
+  },
+  {
+   "id": "s7_1",
+   "scene": 6,
+   "t": 1,
+   "text": "Keadilan mengambil masa, tetapi ia tiba.",
+   "say": "Keadilan mengambil masa, tetapi ia tiba."
+  },
+  {
+   "id": "s7_2",
+   "scene": 6,
+   "t": 4,
+   "text": "Disember 2003: ketua penculik ditangkap oleh tentera Filipina.",
+   "say": "Disember, dua ribu tiga. ketua penculik ditangkap oleh tentera Filipina."
+  },
+  {
+   "id": "s7_3",
+   "scene": 6,
+   "t": 11,
+   "text": "Oktober 2024: mahkamah di Taguig, Filipina menjatuhkan hukuman penjara seumur hidup kepada 17 anggota kumpulan itu.",
+   "say": "Oktober, dua ribu dua puluh empat. mahkamah di Taguig, Filipina menjatuhkan hukuman penjara seumur hidup kepada tujuh belas anggota kumpulan itu."
+  },
+  {
+   "id": "s8_1",
+   "scene": 7,
+   "t": 0.5,
+   "text": "Keselamatan perairan negara ialah tanggungjawab bersama.",
+   "say": "Keselamatan perairan negara ialah tanggungjawab bersama."
+  },
+  {
+   "id": "s8_2",
+   "scene": 7,
+   "t": 4.5,
+   "text": "Insiden Sipadan antara insiden awal yang mendorong tumpuan kepada keselamatan perairan Pantai Timur Sabah.",
+   "say": "Insiden Sipadan antara insiden awal yang mendorong tumpuan kepada keselamatan perairan Pantai Timur Sabah."
+  },
+  {
+   "id": "s8_3",
+   "scene": 7,
+   "t": 9,
+   "text": "Kini, Angkatan Tugas Bersama 2 (ATB2) mengawal perairan itu.",
+   "say": "Kini, Angkatan Tugas Bersama Dua, atau A-T-B Dua, mengawal perairan itu."
+  },
+  {
+   "id": "s8_4",
+   "scene": 7,
+   "t": 12,
+   "text": "Penculikan untuk tebusan ialah jenayah berat, dan pelakunya akhirnya dihukum.",
+   "say": "Penculikan untuk tebusan ialah jenayah berat, dan pelakunya akhirnya dihukum."
+  },
+  {
+   "id": "s8_5",
+   "scene": 7,
+   "t": 18,
+   "text": "Jika nampak aktiviti mencurigakan, laporkan kepada polis di talian 999.",
+   "say": "Jika nampak aktiviti mencurigakan, laporkan kepada polis di talian sembilan, sembilan, sembilan."
+  },
+  {
+   "id": "s8_6",
+   "scene": 7,
+   "t": 24,
+   "text": "Hormati mangsa, dan jangan sebarkan berita palsu.",
+   "say": "Hormati mangsa, dan jangan sebarkan berita palsu."
+  },
+  {
+   "id": "s9_1",
+   "scene": 8,
+   "t": 0.5,
+   "text": "Sumber rujukan animasi ini.",
+   "say": "Sumber rujukan animasi ini."
+  }
+ ]
+}
