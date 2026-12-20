@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sipadan 2000: 21 Nyawa, Satu Pengajaran</title>
+<meta name="claude:search" content="Animasi pendidikan beranimasi kira-kira empat minit tentang insiden penculikan di Pulau Sipadan pada tahun 2000, untuk pelajar sekolah menengah. Penonton menekan main, jeda atau lompat babak sambil membaca sari kata Bahasa Melayu. Ilustrasi rata gaya piktogram geometri tanpa wajah, peta ringkas, garis masa dan kad pengajaran serta kad sumber.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ede2,#121019);--ink:light-dark(#17141f,#efe8dc);--mut:light-dark(#5b5568,#a8a1b6);--acc:#e8a020}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+header h1{font-size:clamp(24px,4vw,40px);line-height:1.05;font-weight:900;margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0 0 16px;color:var(--mut)}
+#player{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;background:#000}
+#st{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0b3d4a}
+#cap{position:absolute;left:3cqw;bottom:3cqw;max-width:60cqw;padding:.55em .9em;border-radius:6px;font-weight:600;font-size:clamp(15px,2.15cqw,30px);line-height:1.3;color:#f6efe2;background:#0b3d4a;transition:opacity .2s}
+#cap:empty{opacity:0;padding:0}
+#big{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;padding:.7em 1.4em;border:0;border-radius:999px;background:#f6efe2;color:#141218;font:800 clamp(18px,2.6cqw,30px) "Inter Tight",sans-serif;cursor:pointer;box-shadow:0 6px 30px #0006}
+#big[hidden]{display:none}
+@container (max-width:640px){#cap{position:static;max-width:none;border-radius:0;font-size:17px;min-height:4.2em}#cap:empty{opacity:1;padding:.55em .9em}}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+#bar button{min-width:44px;height:44px;border:0;border-radius:10px;background:light-dark(#e4dccd,#26222f);color:var(--ink);font:700 16px "Inter Tight",sans-serif;cursor:pointer;padding:0 14px}
+#bar button:focus-visible,#ticks button:focus-visible,#big:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#play{background:var(--ink)!important;color:var(--bg)!important;min-width:96px!important}
+#time{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mut)}
+#ticks{display:flex;gap:4px;width:100%;margin-top:4px}
+#ticks button{flex:1;min-width:0;height:44px;border:0;background:none;padding:0;cursor:pointer;position:relative}
+#ticks button::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:8px;border-radius:4px;background:light-dark(#d6cebf,#2e2a38)}
+#ticks button.done::after{background:light-dark(#a59c8c,#5d566c)}
+#ticks button.on::after{background:var(--acc);height:16px;bottom:6px}
+#scene{font-weight:700}
+.note{color:var(--mut);font-size:14px;margin-top:14px}
+@media(prefers-reduced-motion:reduce){#cap{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Sipadan 2000: 21 Nyawa, Satu Pengajaran</h1>
+<p>Animasi pendidikan untuk pelajar sekolah menengah. Lebih kurang 4 minit, dengan sari kata.</p>
+</header>
+<div id="player">
+<svg id="st" viewBox="0 0 1920 1080" role="img" aria-label="Animasi Sipadan 2000"><g id="bg"></g><g id="fg"></g><g id="tr"></g></svg>
+<div id="cap" aria-live="polite"></div>
+<button id="big" type="button">▶ Mula tonton</button>
+</div>
+<div id="bar">
+<button id="prev" type="button" aria-label="Babak sebelumnya">◀ Babak</button>
+<button id="play" type="button" aria-label="Main">▶ Main</button>
+<button id="next" type="button" aria-label="Babak seterusnya">Babak ▶</button>
+<span id="scene"></span>
+<span id="time">0:00 / 0:00</span>
+<div id="ticks"></div>
+</div>
+<p class="note">Mangsa tidak dinamakan dan dilukis sebagai ikon. Peta dalam animasi ini ialah peta ringkas dan tidak berskala. Kekunci: ruang untuk main/jeda, anak panah kiri/kanan untuk tukar babak.</p>
+</main>
+<script>
+{
+const W = 1920, H = 1080, C = 180;
+const $ = i => document.getElementById(i);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const eio = x => x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? Math.pow(2, 20 * x - 10) / 2 : (2 - Math.pow(2, -20 * x + 10)) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// ---------- palette: five hues × five tones (dark → light), one cream, one ink ----------
+const CR = '#f6efe2', INK = '#141218';
+const HUE = {
+  laut:  ['#08323d', '#0f5a66', '#1a8a96', '#5cbcbf', '#c4e8e3'],
+  senja: ['#4a2032', '#8e3f3a', '#d9703f', '#f2a86b', '#fbdcb6'],
+  malam: ['#16131f', '#29253a', '#423d58', '#6e6890', '#b1accb'],
+  emas:  ['#5a3208', '#a8620f', '#e39a1c', '#f4c65a', '#fbe9b8'],
+  biru:  ['#0c1834', '#1c3263', '#33548e', '#6f8fc0', '#c6d5ec'],
+};
+
+// ---------- pictograms (round caps, discs, capsules; no faces) ----------
+const L = (x1, y1, x2, y2, c, w) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const D = (x, y, r, c, o = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${o < 1 ? ` opacity="${o}"` : ''}/>`;
+function person(x, y, h, c, o = {}) {   // feet at (x,y)
+  const w = h * .11, a = o.a ?? 1, sw = o.walk ? Math.sin(o.walk * 6.283) * .1 * h : 0, lean = o.lean || 0;
+  const hx = x + lean * h * .3;
+  return `<g opacity="${a}">${L(x - h * .07, y - h * .36, x - h * .08 - sw, y - w / 2, c, w)}${L(x + h * .07, y - h * .36, x + h * .08 + sw, y - w / 2, c, w)}`
+    + `<rect x="${hx - h * .15}" y="${y - h * .72}" width="${h * .3}" height="${h * .42}" rx="${h * .13}" fill="${c}"/>`
+    + `${L(hx - h * .15, y - h * .64, hx - h * .2 + sw * .6, y - h * .38, c, w * .9)}${L(hx + h * .15, y - h * .64, hx + h * .2 - sw * .6, y - h * .38, c, w * .9)}`
+    + `${D(hx, y - h * .86, h * .12, c)}</g>`;
+}
+function shadowMan(x, y, h, c, a = 1) {   // a dark, faceless silhouette: no limbs detail, no weapon
+  return `<g opacity="${a}"><rect x="${x - h * .16}" y="${y - h * .76}" width="${h * .32}" height="${h * .76}" rx="${h * .16}" fill="${c}"/>${D(x, y - h * .88, h * .13, c)}</g>`;
+}
+function turtle(x, y, s, rot, c1, c2) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">`
+    + `<ellipse cx="-60" cy="-52" rx="42" ry="16" fill="${c2}" transform="rotate(-30 -60 -52)"/><ellipse cx="-60" cy="52" rx="42" ry="16" fill="${c2}" transform="rotate(30 -60 52)"/>`
+    + `<ellipse cx="62" cy="-48" rx="30" ry="12" fill="${c2}" transform="rotate(35 62 -48)"/><ellipse cx="62" cy="48" rx="30" ry="12" fill="${c2}" transform="rotate(-35 62 48)"/>`
+    + `${D(-112, 0, 26, c2)}<ellipse cx="0" cy="0" rx="92" ry="68" fill="${c1}"/>`
+    + `${D(-30, -20, 18, c2, .55)}${D(28, -22, 18, c2, .55)}${D(-30, 22, 18, c2, .55)}${D(28, 22, 18, c2, .55)}${D(0, 0, 14, c2, .55)}</g>`;
+}
+function fish(x, y, s, c, dir = 1) { return `<g transform="translate(${x} ${y}) scale(${s * dir} ${s})"><ellipse cx="0" cy="0" rx="34" ry="15" fill="${c}"/><path d="M28 0 L52 -16 L52 16Z" fill="${c}"/></g>`; }
+function coral(x, y, s, c) {
+  const br = [[0, 0, 0, -120], [0, -60, -50, -130], [0, -40, 46, -110], [-50, -130, -70, -170], [46, -110, 70, -150], [0, -120, 12, -170]];
+  return `<g transform="translate(${x} ${y}) scale(${s})">${br.map(b => L(b[0], b[1], b[2], b[3], c, 22)).join('')}</g>`;
+}
+function boat(x, y, s, c, wake) {
+  let w = ''; for (let i = 1; i <= 3; i++) w += `<path d="M${120 + i * 50} ${-4 + i * 6} q 30 -10 60 0" stroke="${wake}" stroke-width="8" fill="none" stroke-linecap="round" opacity="${1 - i * .25}"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})">${w}<path d="M-130 -20 L120 -20 L100 18 L-100 18 Z" fill="${c}"/><rect x="-40" y="-56" width="90" height="38" rx="14" fill="${c}"/></g>`;
+}
+function hut(x, y, s, c, old = false) {
+  const r = old ? 'rotate(-5 0 -150)' : '';
+  return `<g transform="translate(${x} ${y}) scale(${s})">${L(-70, 0, -70, -60, c, 12)}${L(70, 0, 70, -60, c, 12)}${L(0, 0, 0, -60, c, 12)}`
+    + `<rect x="-95" y="-74" width="190" height="16" rx="8" fill="${c}"/><rect x="-80" y="-150" width="160" height="78" fill="${c}"/>`
+    + (old ? `<rect x="-20" y="-140" width="30" height="62" fill="${CR}" opacity=".12"/>` : `<rect x="-22" y="-130" width="44" height="58" rx="6" fill="${CR}" opacity=".85"/>`)
+    + `<path d="M-120 -146 L0 -230 L120 -146 Z" fill="${c}" transform="${r}"/></g>`;
+}
+function palm(x, y, h, c) { return `${L(x, y, x + h * .12, y - h, c, h * .07)}<path d="M${x + h * .12 - h * .45} ${y - h + h * .08} a ${h * .45} ${h * .3} 0 0 1 ${h * .9} 0 Z" fill="${c}"/>`; }
+function tree(x, y, h, c1, c2) { return `${L(x, y, x, y - h * .4, c2, h * .07)}<path d="M${x - h * .28} ${y - h * .3} L${x} ${y - h} L${x + h * .28} ${y - h * .3}Z" fill="${c1}"/><path d="M${x - h * .2} ${y - h * .55} L${x} ${y - h * 1.08} L${x + h * .2} ${y - h * .55}Z" fill="${c2}" opacity=".5"/>`; }
+function moon(x, y, r, c, bg) { return `${D(x, y, r, c)}${D(x + r * .42, y - r * .22, r * .92, bg)}`; }
+function scales(x, y, s, c, tilt) {
+  const a = tilt * Math.PI / 180, dx = Math.cos(a) * 190, dy = Math.sin(a) * 190;
+  const pan = (px, py) => `${L(px, py, px - 60, py + 120, c, 6)}${L(px, py, px + 60, py + 120, c, 6)}<path d="M${px - 95} ${py + 120} a 95 52 0 0 0 190 0 Z" fill="${c}"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})">${L(0, 200, 0, -150, c, 22)}<rect x="-110" y="190" width="220" height="34" rx="17" fill="${c}"/>${D(0, -170, 26, c)}`
+    + `${L(-dx, -130 - dy, dx, -130 + dy, c, 18)}${pan(-dx, -130 - dy)}${pan(dx, -130 + dy)}</g>`;
+}
+function shield(x, y, s, c, c2) { return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -190 L150 -130 Q150 90 0 190 Q-150 90 -150 -130 Z" fill="${c}"/>${boat(0, 30, .75, c2, c2)}<path d="M-120 100 q 30 -14 60 0 t 60 0 t 60 0 t 60 0" stroke="${c2}" stroke-width="10" fill="none" stroke-linecap="round"/></g>`; }
+function lockIcon(x, y, s, c, c2) { return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-80 -40 v-50 a80 80 0 0 1 160 0 v50" stroke="${c}" stroke-width="34" fill="none" stroke-linecap="round"/><rect x="-130" y="-50" width="260" height="210" rx="40" fill="${c}"/>${D(0, 40, 28, c2)}${L(0, 50, 0, 110, c2, 22)}</g>`; }
+function phone(x, y, s, c, c2, ring) {
+  let w = ''; for (let i = 0; i < 3; i++) { const r = 150 + i * 46 + (ring % 1) * 46; w += `<path d="M${r * .7} ${-r * .7} a ${r} ${r} 0 0 1 0 ${r * 1.4}" stroke="${c}" stroke-width="12" fill="none" stroke-linecap="round" opacity="${(1 - i / 3) * (1 - ring % 1)}"/>`; }
+  return `<g transform="translate(${x} ${y}) scale(${s})">${w}<rect x="-100" y="-180" width="200" height="360" rx="34" fill="${c}"/><rect x="-78" y="-140" width="156" height="250" rx="10" fill="${c2}"/><text x="0" y="40" text-anchor="middle" font-family="Inter Tight" font-weight="900" font-size="86" fill="${c}">999</text>${D(0, 150, 14, c2)}</g>`;
+}
+function heart(x, y, s, c, c2) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 150 C -200 20 -170 -140 -60 -140 C -20 -140 0 -110 0 -90 C 0 -110 20 -140 60 -140 C 170 -140 200 20 0 150 Z" fill="${c}"/>`
+    + `<g transform="translate(170 120) scale(.55)"><path d="M-110 -40 L40 -110 L40 110 L-110 40 Z" fill="${c2}"/><rect x="-170" y="-40" width="70" height="80" rx="14" fill="${c2}"/>${L(-190, -150, 110, 150, c, 30)}</g></g>`;
+}
+
+// ---------- map (schematic, not to scale): lon/lat → stage ----------
+const MX = lon => 760 + (lon - 117.6) * 233, MY = lat => 80 + (7.4 - lat) * 233;
+const P = (lon, lat) => [MX(lon), MY(lat)];
+function cr(pts, closed) {   // Catmull-Rom → path
+  const n = pts.length, g = i => pts[closed ? (i + n) % n : clamp(i, 0, n - 1)];
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d + (closed ? 'Z' : '');
+}
+const SABAH = [[117.0, 7.6], [117.75, 7.1], [117.9, 6.4], [118.0, 6.0], [118.25, 5.9], [118.4, 5.75], [118.8, 5.55], [119.25, 5.35], [119.28, 5.05], [118.75, 4.98], [118.35, 5.0], [118.45, 4.72], [118.75, 4.5], [118.55, 4.38], [118.2, 4.3], [117.9, 4.2], [117.0, 4.0]].map(p => P(...p));
+const MIND = [[121.85, 7.6], [122.6, 7.6], [122.6, 6.85], [122.15, 6.9], [121.95, 7.15]].map(p => P(...p));
+const SIP = P(118.63, 4.11), JOLO = P(121.0, 5.97);
+function map(t, c) {   // c = {sea, land, isl, ink}
+  let s = `<rect x="700" y="0" width="1220" height="1080" fill="${c.sea}"/>`;
+  s += `<path d="${cr(SABAH, false)} L${MX(117) - 300} ${MY(4)} L${MX(117) - 300} ${MY(7.6)} Z" fill="${c.land}"/><path d="${cr(MIND, true)}" fill="${c.land}"/>`;
+  s += `<ellipse cx="${JOLO[0]}" cy="${JOLO[1]}" rx="105" ry="30" transform="rotate(-8 ${JOLO[0]} ${JOLO[1]})" fill="${c.isl}"/>`;
+  s += `<ellipse cx="${MX(122)}" cy="${MY(6.55)}" rx="70" ry="34" fill="${c.land}"/>`;
+  [[119.85, 5.05, 46], [120.15, 5.25, 26], [120.45, 5.45, 22], [119.55, 4.95, 18]].forEach(([a, b, r]) => s += `<ellipse cx="${MX(a)}" cy="${MY(b)}" rx="${r}" ry="${r * .45}" fill="${c.land}"/>`);
+  s += D(SIP[0], SIP[1], 9, c.isl);
+  return s;
+}
+function label(x, y, txt, c, size = 40, anchor = 'start', w = 700, a = 1) { return `<text x="${x}" y="${y}" fill="${c}" font-family="Inter Tight" font-weight="${w}" font-size="${size}" text-anchor="${anchor}" opacity="${a}">${esc(txt)}</text>`; }
+function route(a, b, bend, p, c, dash = true) {
+  const mx = (a[0] + b[0]) / 2 + bend[0], my = (a[1] + b[1]) / 2 + bend[1];
+  const d = `M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}`;
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) * 1.15;
+  const q = clamp(p), u = 1 - q, x = u * u * a[0] + 2 * u * q * mx + q * q * b[0], y = u * u * a[1] + 2 * u * q * my + q * q * b[1];
+  return { svg: `<path d="${d}" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round" pathLength="1000" stroke-dasharray="${(q * 1000).toFixed(1)} 1000"${dash ? ' opacity=".9"' : ''}/>`, x, y };
+}
+
+// ---------- type: mask slide-up ----------
+let CID = 0;
+function mtext(x, y, str, size, fill, p, o = {}) {
+  if (p <= 0) return '';
+  const id = 'm' + (CID++), e = eo(clamp(p)), anchor = o.anchor || 'start', w = o.w || 900;
+  const cx = anchor === 'middle' ? x - 1900 : x - 30;
+  return `<clipPath id="${id}"><rect x="${cx}" y="${y - size * 1.02}" width="3800" height="${size * 1.32}"/></clipPath>`
+    + `<g clip-path="url(#${id})"><text x="${x}" y="${y + (1 - e) * size * 1.25}" fill="${fill}" font-family="Inter Tight" font-weight="${w}" font-size="${size}" letter-spacing="${o.ls ?? -.02 * size}" text-anchor="${anchor}">${esc(str)}</text></g>`;
+}
+function stageDisc(x, y, r, c, sweepC, t) {
+  const id = 'sd' + (CID++), a = (t * 6) % 360;
+  return `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath>${D(x, y, r, c)}<g clip-path="url(#${id})"><rect x="${x - r}" y="${y - 60}" width="${r * 2}" height="120" fill="${sweepC}" opacity=".07" transform="rotate(${-30 + Math.sin(t * .3) * 20} ${x} ${y})"/></g>`;
+}
+const meta = (k, hue) => label(110, 92, 'Sipadan 2000', hue, 34, 'start', 700, .8) + label(1810, 92, `Babak ${k + 1} daripada 9`, hue, 34, 'end', 700, .8);
+
+// ---------- background pattern: grid of discs and motifs, rows shifted ----------
+function pattern(tones, seed, base, alpha) {
+  const r = rng(seed); let rows = [];
+  for (let j = 0; j < 6; j++) {
+    let s = `<rect x="-360" y="${j * C}" width="${W + 720}" height="${C}" fill="${tones[base]}"/><g opacity="${alpha}">`;
+    for (let i = -2; i < 13; i++) {
+      const x = i * C, y = j * C, k = r(), tone = tones[Math.floor(r() * 5)];
+      if (k < .3) s += D(x + C / 2, y + C / 2, C * .44, tone);
+      else if (k < .5) { const rot = Math.floor(r() * 4) * 90; s += `<path d="M${x} ${y + C} a ${C / 2} ${C / 2} 0 0 1 ${C} 0 Z" fill="${tone}" transform="rotate(${rot} ${x + C / 2} ${y + C / 2})"/>`; }
+      else if (k < .62) { s += D(x + C / 2, y + C / 2, C * .44, tone) + D(x + C / 2, y + C / 2, C * .22, tones[base]); }
+      else if (k < .74) { for (let q = 0; q < 3; q++) s += `<path d="M${x} ${y + C - q * 26} a ${C - q * 52} ${C - q * 52} 0 0 1 ${C - q * 52} ${-(C - q * 52)}" stroke="${tone}" stroke-width="10" fill="none" transform="translate(${q * 26} 0)"/>`; }
+      else if (k < .84) { for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) s += D(x + 40 + a * 50, y + 40 + b * 50, 9, tone); }
+    }
+    rows.push(s + '</g>');
+  }
+  return rows;
+}
+
+// ---------- scenes ----------
+const S = [];
+const scene = (d, hue, base, alpha, cap, draw, capBg) => S.push({ d, hue, base, alpha, cap, draw, capBg });
+const capAt = (cues, u) => { let c = null; for (const q of cues) if (u >= q[0]) c = q; return c ? c[1] : ''; };
+
+// 1 — Sipadan
+scene(20, 'laut', 1, .35, [[1.5, 'Pulau Sipadan terletak di luar pantai timur Sabah.'], [7, 'Ia terkenal sebagai lokasi menyelam.'], [12.5, 'Sipadan: permata dasar laut Sabah.']], (u, h) => {
+  let s = meta(0, h[4]);
+  s += stageDisc(1340, 540, 420, h[2], CR, u);
+  const id = 'c' + (CID++);
+  s += `<clipPath id="${id}"><circle cx="1340" cy="540" r="420"/></clipPath><g clip-path="url(#${id})">`;
+  for (let i = 0; i < 9; i++) { const by = 900 - ((u * 60 + i * 130) % 900), bx = 1080 + i * 62 + Math.sin(u + i) * 12; s += `<circle cx="${bx}" cy="${by}" r="${8 + i % 3 * 4}" fill="none" stroke="${h[4]}" stroke-width="5" opacity=".6"/>`; }
+  s += `<rect x="900" y="830" width="900" height="200" fill="${h[1]}"/>`;
+  s += coral(1060, 860, 1.1, h[3]) + coral(1180, 870, .8, h[4]) + coral(1560, 865, 1.2, h[3]) + coral(1660, 870, .7, h[4]);
+  s += fish(1120 + (u * 40) % 600, 420, .9, h[4], 1) + fish(1700 - (u * 55) % 700, 640, .7, h[4], -1) + fish(1760 - (u * 48 + 300) % 700, 700, .6, h[3], -1);
+  const tx = lerp(1720, 1050, eio(seg(u, 0, 20))), ty = 540 + Math.sin(u * .8) * 26;
+  s += turtle(tx, ty, 1.35, 180 + Math.sin(u * .8) * 6, h[0], h[1]) + '</g>';
+  s += mtext(110, 430, 'Sipadan', 200, CR, seg(u, .4, 1.4));
+  s += mtext(110, 610, '2000', 200, h[4], seg(u, .6, 1.6));
+  s += mtext(116, 720, '21 Nyawa, Satu Pengajaran', 60, CR, seg(u, 1.2, 2.2), { w: 800 });
+  s += label(116, 800, 'Pantai timur Sabah, Malaysia', h[4], 42, 'start', 600, seg(u, 2, 3));
+  return s;
+});
+
+// 2 — Petang 23 April 2000
+scene(30, 'senja', 3, .25, [[1, 'Petang Ahad, 23 April 2000.'], [5, 'Suasana di resort Pulau Sipadan tenang.'], [10, 'Kira-kira enam lelaki bersenjata tiba dengan sebuah bot laju.'], [16, 'Mereka ialah kumpulan penjenayah bersenjata Abu Sayyaf.'], [21.5, 'Mereka membawa pergi orang-orang yang berada di ruang makan resort.']], (u, h) => {
+  const id = 'c' + (CID++), hz = 700;
+  let s = `<rect x="0" y="0" width="${W}" height="${hz}" fill="${h[3]}"/>`;
+  const sy = lerp(330, 760, seg(u, 0, 20));
+  s += `<clipPath id="${id}"><rect x="0" y="0" width="${W}" height="${hz}"/></clipPath><g clip-path="url(#${id})">${D(1360, sy, 230, h[4])}</g>`;
+  s += `<rect x="0" y="${hz}" width="${W}" height="${H - hz}" fill="${h[1]}"/>`;
+  for (let i = 0; i < 6; i++) s += `<rect x="${(i * 330 + u * 20) % 2100 - 150}" y="${hz + 40 + i * 52}" width="${140 + i * 10}" height="10" rx="5" fill="${h[2]}" opacity=".5"/>`;
+  s += `<path d="M880 ${hz + 4} Q 1060 ${hz - 120} 1320 ${hz - 120} Q 1520 ${hz - 120} 1640 ${hz + 4} Z" fill="${h[0]}"/>`;
+  s += palm(1020, hz - 40, 230, h[0]) + palm(1560, hz - 30, 200, h[0]);
+  s += hut(1250, hz - 98, 1.1, h[0]);
+  const bp = eio(seg(u, 8, 16)), bx = lerp(2150, 1700, bp);
+  if (u > 8) s += boat(bx, hz + 70, 1, h[0], h[4]);
+  for (let i = 0; i < 6; i++) { const q = eio(seg(u, 15.5 + i * .35, 19 + i * .35)); if (q > 0) s += shadowMan(lerp(1700 - i * 18, 1480 - i * 44, q), lerp(hz + 40, hz - 105, q), 150, h[0], clamp(q * 3)); }
+  s += mtext(110, 320, 'Petang Ahad', 120, INK, seg(u, .3, 1.3));
+  s += mtext(110, 450, '23 April 2000', 120, h[0], seg(u, .5, 1.5));
+  s += meta(1, INK);
+  const dk = eio(seg(u, 20, 22.5));
+  if (dk > 0) s += `<rect x="0" y="0" width="${W}" height="${H}" fill="${HUE.malam[0]}" opacity="${dk}"/>`;
+  s += mtext(960, 560, '21 orang dibawa pergi.', 120, CR, seg(u, 23, 24.2), { anchor: 'middle' });
+  return s;
+}, u => u > 21 ? HUE.malam[0] : null);
+
+// 3 — Siapa mereka
+const GROUPS = [['10 pelancong', 10, 3], ['7 pekerja resort', 7, 9], ['3 renjer Jabatan Hidupan Liar', 3, 13.5], ['1 anggota polis', 1, 16.5]];
+scene(25, 'biru', 4, .35, [[1, 'Siapakah 21 orang itu?'], [3, 'Sepuluh pelancong.'], [9, 'Tujuh pekerja resort.'], [13.5, 'Tiga renjer Jabatan Hidupan Liar.'], [16.5, 'Seorang anggota polis.'], [19, 'Mereka pelancong, pekerja dan penjawat awam yang sedang menjalankan tugas.']], (u, h) => {
+  let s = meta(2, h[1]), n = 0;
+  const rows = [[0, 330], [1, 570], [2, 810], [3, 810]];
+  rows.forEach(([g, y], ri) => {
+    const [lab, cnt, t0] = GROUPS[g], x0 = g === 3 ? 1560 : 980;
+    s += mtext(x0, y - 150, lab, 44, h[0], seg(u, t0, t0 + .8), { w: 800, ls: 0 });
+    for (let i = 0; i < cnt; i++) {
+      const q = eo(seg(u, t0 + i * .38, t0 + i * .38 + .5)); if (q > 0) n++;
+      s += person(x0 + 40 + i * 84, y + (1 - q) * 30, 118, [h[1], h[2], h[0], h[0]][g], { a: q });
+    }
+  });
+  s += mtext(110, 380, 'Siapa', 150, h[0], seg(u, .3, 1.3));
+  s += mtext(110, 530, 'mereka?', 150, h[1], seg(u, .5, 1.5));
+  s += mtext(110, 790, String(n), 230, h[2], u > 3 ? 1 : 0);
+  s += label(116, 860, 'orang', h[1], 44, 'start', 700, seg(u, 3, 4));
+  return s;
+}, () => HUE.biru[0]);
+
+// 4 — Hutan Jolo
+scene(35, 'malam', 1, .3, [[1, 'Mangsa dibawa menyeberangi laut ke Pulau Jolo, Sulu, di selatan Filipina.'], [7.5, 'Mereka ditahan di dalam hutan.'], [13, 'Mereka hidup dalam keadaan yang sukar.'], [17, 'Ada yang ditempatkan di pondok usang.'], [22, 'Selepas beberapa hari, mereka dipaksa berpindah ke lokasi baharu setiap malam.'], [29, 'Hari demi hari, mereka terus bersabar dan berharap.']], (u, h) => {
+  let s = '';
+  if (u < 12) {
+    s += map(u, { sea: h[1], land: h[2], isl: h[4], ink: CR });
+    const r = route(SIP, JOLO, [60, 120], eio(seg(u, 1.5, 8)), CR);
+    s += r.svg; if (u > 1.5 && u < 8.4) s += boat(r.x, r.y, .32, CR, h[3]);
+    s += D(SIP[0], SIP[1], 16, h[4]) + label(SIP[0] + 30, SIP[1] + 14, 'Sipadan', CR, 42);
+    s += label(MX(117.95), MY(5.5), 'Sabah', h[4], 48, 'start', 800);
+    s += label(MX(117.95), MY(5.5) + 50, 'Malaysia', h[4], 36, 'start', 600);
+    s += label(JOLO[0], JOLO[1] - 60, 'Pulau Jolo, Sulu', CR, 42, 'middle', 800, seg(u, 6, 7));
+    s += label(MX(121.6), MY(6.95), 'Filipina', h[4], 40, 'middle', 700);
+    s += label(1880, 1040, 'Peta ringkas, tidak berskala', h[4], 34, 'end', 600, .8);
+    s += `<rect x="0" y="0" width="700" height="${H}" fill="${h[0]}"/>`;
+    s += mtext(110, 380, 'Ke Pulau', 130, CR, seg(u, .3, 1.3));
+    s += mtext(110, 520, 'Jolo', 130, h[4], seg(u, .5, 1.5));
+    s += label(116, 600, 'Sulu, selatan Filipina', h[3], 40, 'start', 700, seg(u, 1.2, 2.2));
+  } else {
+    const night = u > 22 ? Math.floor((u - 22) / 4) : -1, nu = u > 22 ? ((u - 22) % 4) / 4 : 0;
+    s += `<rect x="0" y="0" width="${W}" height="${H}" fill="${h[0]}"/>`;
+    s += moon(1720, 170, 52, h[4], h[0]);
+    for (let i = 0; i < 9; i++) s += tree(760 + i * 140 + (i % 2) * 40, 640, 380 + (i % 3) * 60, h[2], h[1]);
+    for (let i = 0; i < 26; i++) { const x = (i * 97 + u * 260) % 1300 + 700, y = ((i * 173) % 900 + u * 700) % 1100 - 50; s += L(x, y, x - 14, y + 46, h[3], 4); }
+    s += `<rect x="700" y="640" width="1220" height="440" fill="${h[1]}"/>`;
+    for (let i = 0; i < 8; i++) s += tree(720 + i * 170, 1000, 320 + (i % 2) * 80, h[3], h[2]);
+    const spots = [[1040, 820], [1380, 860], [1700, 810], [1220, 880]];
+    s += hut(spots[0][0] + 10, spots[0][1] - 20, .9, h[0], true);
+    const from = spots[Math.max(0, night) % 4], to = spots[(Math.max(0, night) + 1) % 4], m = night >= 0 ? eio(seg(nu, .35, .85)) : 0;
+    const cx = lerp(from[0], to[0], m), cy = lerp(from[1], to[1], m);
+    for (let i = 0; i < 21; i++) { const a = i * 2.4, rr = 18 + (i % 7) * 11; s += person(cx + Math.cos(a) * rr * 2.1 + 60, cy + 80 + Math.sin(a) * rr * .5, 54, h[4], { a: .9, walk: m > 0 && m < 1 ? u * 1.3 + i * .1 : 0 }); }
+    s += `<rect x="0" y="0" width="700" height="${H}" fill="${h[0]}"/>`;
+    s += mtext(110, 380, 'Hutan', 140, CR, seg(u, 12.3, 13.3));
+    s += mtext(110, 530, 'Jolo', 140, h[3], seg(u, 12.5, 13.5));
+    s += label(116, 610, 'Berpindah setiap malam', h[3], 40, 'start', 700, seg(u, 22, 23));
+  }
+  s += meta(3, h[4]);
+  return s;
+}, () => HUE.malam[0]);
+
+// 5 — Rundingan dan pulang
+const STEPS = [[6, 'Berperingkat', 'Tebusan dibebaskan'], [13, '20 Ogos 2000', 'Kumpulan terakhir rakyat Malaysia pulang'], [21, 'September 2000', '4 tebusan Eropah terakhir diserahkan di Tripoli, Libya']];
+scene(35, 'emas', 3, .2, [[1, 'Rundingan melibatkan beberapa pihak, termasuk kerajaan Filipina dan Libya.'], [7.5, 'Tebusan dibebaskan secara berperingkat.'], [13, 'Pada 20 Ogos 2000, kumpulan terakhir rakyat Malaysia pulang.'], [21, 'Pada September 2000, empat tebusan Eropah terakhir diserahkan kepada wakil kerajaan masing-masing di Tripoli, Libya.'], [30.5, 'Namun, masih ada seorang lagi.']], (u, h) => {
+  let s = map(u, { sea: h[4], land: h[3], isl: h[1], ink: INK });
+  s += label(SIP[0] + 30, SIP[1] + 14, 'Sipadan', h[0], 36, 'start', 700);
+  s += label(MX(117.95), MY(5.5), 'Sabah', h[0], 48, 'start', 800);
+  s += label(JOLO[0], JOLO[1] + 80, 'Jolo', h[0], 40, 'middle', 800);
+  const r1 = route(JOLO, P(118.3, 5.6), [0, -110], eio(seg(u, 13.5, 18)), h[0], false);
+  if (u > 13.5) s += r1.svg + D(r1.x, r1.y, 14, h[0]);
+  const exit = [760, 160], r2 = route(JOLO, exit, [-80, -200], eio(seg(u, 21.5, 27)), h[1], false);
+  if (u > 21.5) { s += r2.svg; for (let i = 0; i < 4; i++) { const rr = route(JOLO, exit, [-80, -200], eio(seg(u, 21.5 + i * .25, 27 + i * .25)), h[1], false); s += person(rr.x, rr.y + 20, 46, h[0]); } s += label(800, 130, 'ke Tripoli, Libya', h[0], 38, 'start', 800, seg(u, 25, 26)); }
+  // 21 icons at the top of the stage: lit one by one as they go home; one remains
+  for (let i = 0; i < 21; i++) { const lit = u > 4 + i * 1.3 && i < 20; s += person(1300 + i * 28.5, 1040, 50, lit ? h[0] : h[2], { a: lit ? 1 : .45 }); }
+  s += label(1300, 970, 'Pulang', h[0], 40, 'start', 800, .9);
+  s += `<rect x="0" y="0" width="700" height="${H}" fill="${h[2]}"/>`;
+  s += mtext(110, 260, 'Rundingan', 110, INK, seg(u, .3, 1.3));
+  s += mtext(110, 380, 'dan pulang', 110, h[0], seg(u, .5, 1.5));
+  STEPS.forEach(([t0, a, b], i) => {
+    const y = 510 + i * 175, q = seg(u, t0, t0 + 1);
+    s += `<rect x="110" y="${y - 50}" width="12" height="${160 * eo(q)}" rx="6" fill="${h[0]}"/>`;
+    s += mtext(150, y, a, 46, INK, q, { w: 900, ls: 0 });
+    s += mtext(150, y + 52, b.length > 26 ? b.slice(0, b.lastIndexOf(' ', 26)) : b, 38, h[0], seg(u, t0 + .2, t0 + 1.2), { w: 600, ls: 0 });
+    if (b.length > 26) s += mtext(150, y + 98, b.slice(b.lastIndexOf(' ', 26) + 1), 38, h[0], seg(u, t0 + .3, t0 + 1.3), { w: 600, ls: 0 });
+  });
+  s += meta(4, INK);
+  return s;
+}, () => HUE.emas[0]);
+
+// 6 — Yang terakhir
+scene(20, 'emas', 1, .3, [[1, 'Tinggal seorang: seorang pekerja resort warga Filipina.'], [8, 'Pada Jun 2003, dia akhirnya bebas.'], [13, 'Kesemua 21 mangsa terselamat.']], (u, h) => {
+  let s = stageDisc(1340, 540, 400, h[3], CR, u);
+  const g = eio(seg(u, 12, 15));
+  for (let i = 0; i < 21; i++) {
+    const a = -Math.PI / 2 + i / 21 * Math.PI * 2, x = 1340 + Math.cos(a) * 330 * g, y = 560 + Math.sin(a) * 330 * g;
+    if (i === 0) s += person(lerp(1340, x, g), lerp(640, y + 40, g), lerp(260, 74, g), h[0]);
+    else s += person(x, y + 40, 74, g > 0 ? h[0] : h[2], { a: g > 0 ? g : .0 });
+  }
+  if (u > 8 && u < 13) s += D(1340, 300, 40 * eo(seg(u, 8, 9)), CR);
+  s += mtext(110, 330, u < 8 ? 'Tinggal' : 'Jun 2003', 140, CR, u < 8 ? seg(u, .3, 1.3) : seg(u, 8, 9));
+  s += mtext(110, 470, u < 8 ? 'seorang' : 'bebas', 140, h[4], u < 8 ? seg(u, .5, 1.5) : seg(u, 8.2, 9.2));
+  s += mtext(110, 690, 'Kesemua 21 mangsa', 72, CR, seg(u, 13, 14), { w: 900 });
+  s += mtext(110, 780, 'terselamat.', 72, h[4], seg(u, 13.2, 14.2), { w: 900 });
+  s += meta(5, h[4]);
+  return s;
+}, () => HUE.emas[0]);
+
+// 7 — Keadilan
+scene(20, 'biru', 0, .35, [[1, 'Keadilan mengambil masa, tetapi ia tiba.'], [4, 'Disember 2003: ketua penculik ditangkap oleh tentera Filipina.'], [11, 'Oktober 2024: mahkamah di Taguig, Filipina menjatuhkan hukuman penjara seumur hidup kepada 17 anggota kumpulan itu.']], (u, h) => {
+  let s = stageDisc(1380, 540, 400, h[1], CR, u);
+  s += scales(1380, 520, 1.25, h[4], Math.sin(u * 1.2) * 12 * (1 - seg(u, 4, 14)));
+  s += mtext(110, 260, 'Keadilan', 130, CR, seg(u, .3, 1.3));
+  const card = (y, t0, a, b, c) => mtext(110, y, a, 60, h[3], seg(u, t0, t0 + 1), { w: 900, ls: 0 }) + mtext(110, y + 60, b, 42, CR, seg(u, t0 + .2, t0 + 1.2), { w: 600, ls: 0 }) + (c ? mtext(110, y + 110, c, 42, CR, seg(u, t0 + .3, t0 + 1.3), { w: 600, ls: 0 }) : '');
+  s += card(420, 4, 'Disember 2003', 'Ketua penculik ditangkap', 'oleh tentera Filipina');
+  s += card(680, 11, 'Oktober 2024', 'Mahkamah di Taguig, Filipina:', 'penjara seumur hidup');
+  const n = Math.round(17 * eo(seg(u, 12, 14)));
+  if (u > 12) s += mtext(1640, 900, String(n), 170, h[3], 1, { anchor: 'middle' }) + label(1640, 965, 'anggota dihukum', CR, 40, 'middle', 700);
+  s += meta(6, h[4]);
+  return s;
+}, () => HUE.biru[0]);
+
+// 8 — Pengajaran
+const LESSON = [
+  [0, 'Keselamatan perairan', 'tanggungjawab bersama', 'Kini ATB2 mengawal Pantai Timur Sabah'],
+  [12, 'Penculikan untuk tebusan', 'ialah jenayah berat', 'Pelakunya akhirnya dihukum'],
+  [18, 'Nampak sesuatu', 'mencurigakan?', 'Laporkan kepada polis: 999'],
+  [24, 'Hormati mangsa', 'Jangan sebar berita palsu', ''],
+];
+scene(30, 'laut', 0, .3, [[.5, 'Keselamatan perairan negara ialah tanggungjawab bersama.'], [4.5, 'Insiden Sipadan antara insiden awal yang mendorong tumpuan kepada keselamatan perairan Pantai Timur Sabah.'], [9, 'Kini, Angkatan Tugas Bersama 2 (ATB2) mengawal perairan itu.'], [12, 'Penculikan untuk tebusan ialah jenayah berat, dan pelakunya akhirnya dihukum.'], [18, 'Jika nampak aktiviti mencurigakan, laporkan kepada polis di talian 999.'], [24, 'Hormati mangsa, dan jangan sebarkan berita palsu.']], (u, h) => {
+  let k = 0; LESSON.forEach((l, i) => { if (u >= l[0]) k = i; });
+  const [t0, a, b, c] = LESSON[k], lu = u - t0;
+  let s = stageDisc(1440, 520, 350, h[2], CR, u);
+  const pop = eo(seg(lu, .2, 1));
+  s += `<g opacity="${pop}">` + [shield(1440, 520, 1.25, h[4], h[1]), lockIcon(1440, 500, 1.05, h[4], h[2]), phone(1440, 520, 1.15, h[4], h[1], u * .8), heart(1400, 540, 1.15, h[4], h[1])][k] + '</g>';
+  s += label(110, 220, `Pengajaran ${k + 1} daripada 4`, h[3], 40, 'start', 700, seg(lu, .1, .6));
+  s += mtext(110, 380, a, 72, CR, seg(lu, .2, 1.1), { w: 900 });
+  s += mtext(110, 470, b, 72, h[3], seg(lu, .35, 1.25), { w: 900 });
+  if (c) s += mtext(110, 580, c, 44, h[4], seg(lu, .6, 1.5), { w: 700, ls: 0 });
+  s += meta(7, h[4]);
+  return s;
+}, () => HUE.laut[0]);
+
+// 9 — Sumber
+const SRC = ['The Star', 'Malay Mail / Bernama', 'Free Malaysia Today (FMT)', 'Philstar', 'Reuters', 'GMA News', 'Jurnal SINERGI (UKM), 2021'];
+scene(10, 'emas', 4, .25, [[.5, 'Sumber rujukan animasi ini.']], (u, h) => {
+  let s = mtext(110, 250, 'Sumber', 130, INK, seg(u, .2, 1.2));
+  SRC.forEach((x, i) => { const col = i < 4 ? 0 : 1; s += mtext(116 + col * 960, 400 + (i % 4) * 90, x, 50, h[0], seg(u, .5 + i * .15, 1.3 + i * .15), { w: 800, ls: 0 }); });
+  s += label(116, 800, 'Animasi pendidikan. Mangsa tidak dinamakan dan dilukis sebagai ikon.', h[1], 40, 'start', 600, seg(u, 2, 3));
+  s += label(116, 850, 'Peta ialah peta ringkas dan tidak berskala.', h[1], 40, 'start', 600, seg(u, 2.2, 3.2));
+  s += meta(8, h[0]);
+  return s;
+}, () => HUE.emas[0]);
+
+// ---------- timeline ----------
+const ST = []; let acc = 0; S.forEach(s => { ST.push(acc); acc += s.d; });
+const DUR = acc; window.DUR = DUR;
+const sceneAt = t => { let k = 0; for (let i = 0; i < ST.length; i++) if (t >= ST[i]) k = i; return k; };
+const bg = $('bg'), fg = $('fg'), tr = $('tr'), cap = $('cap');
+let patK = -1, rowsEl = [];
+function setPattern(k) {
+  const sc = S[k], h = HUE[sc.hue];
+  bg.innerHTML = pattern(h, 101 + k * 17, sc.base, sc.alpha).map(r => `<g>${r}</g>`).join('');
+  rowsEl = [...bg.children]; patK = k;
+}
+function rowsWipe(p, col) {   // grid transition: rows slide in from alternating sides, then out the other way
+  let s = '';
+  for (let j = 0; j < 6; j++) {
+    const a = eio(clamp(p * 2 - j * .05)), b = eio(clamp(p * 2 - 1 - j * .05)), w = W * (a - b);
+    if (w > 0) s += `<rect x="${j % 2 ? W - W * a : W * b}" y="${j * C}" width="${w + 1}" height="${C + 1}" fill="${col}"/>`;
+  }
+  return s;
+}
+function render(t) {
+  t = clamp(t, 0, DUR - 1e-3); CID = 0;
+  const k = sceneAt(t), sc = S[k], u = t - ST[k], h = HUE[sc.hue];
+  // transition window around each scene start (except the first)
+  const TW = RM ? 0 : .9; let wipe = '', drawK = k, du = u;
+  if (TW) {
+    if (k + 1 < S.length && t > ST[k + 1] - TW / 2) { const p = (t - (ST[k + 1] - TW / 2)) / TW; wipe = rowsWipe(p, HUE[S[k + 1].hue][0]); }
+    else if (k > 0 && u < TW / 2) { const p = (u + TW / 2) / TW; wipe = rowsWipe(p, h[0]); }
+  }
+  if (patK !== drawK) setPattern(drawK);
+  rowsEl.forEach((r, j) => r.setAttribute('transform', `translate(${RM ? 0 : ((j % 2 ? 1 : -1) * ((t * 14) % C))} 0)`));
+  let inner = S[drawK].draw(du, HUE[S[drawK].hue]);
+  // sub-wipes inside scenes (map → forest; lesson cards)
+  const sub = drawK === 3 ? [12] : drawK === 7 ? [12, 18, 24] : [];
+  sub.forEach(x => { if (!RM && Math.abs(du - x) < .45) wipe += rowsWipe((du - x + .45) / .9, h[0]); });
+  fg.innerHTML = inner; tr.innerHTML = wipe;
+  const cb = sc.capBg ? sc.capBg(u) : null;
+  cap.style.background = cb || h[0];
+  const c = capAt(sc.cap, u); if (cap.textContent !== c) cap.textContent = c;
+  return k;
+}
+window.render = render;
+
+// ---------- player ----------
+let T = 0, playing = false, last = 0;
+const fmt = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+const ticks = $('ticks');
+ticks.innerHTML = S.map((s, i) => `<button type="button" data-k="${i}" aria-label="Babak ${i + 1}"></button>`).join('');
+const NAMES = ['Pembukaan', 'Petang 23 April 2000', 'Siapa mereka', 'Hutan Jolo', 'Rundingan dan pulang', 'Yang terakhir', 'Keadilan', 'Pengajaran', 'Sumber'];
+function ui(k) {
+  [...ticks.children].forEach((b, i) => { b.classList.toggle('on', i === k); b.classList.toggle('done', i < k); b.title = NAMES[i]; });
+  $('scene').textContent = `${k + 1}. ${NAMES[k]}`;
+  $('time').textContent = `${fmt(T)} / ${fmt(DUR)}`;
+  $('play').textContent = playing ? '❚❚ Jeda' : '▶ Main'; $('play').setAttribute('aria-label', playing ? 'Jeda' : 'Main');
+}
+function frame(now) {
+  if (playing) { T += Math.min(.1, (now - last) / 1000); if (T >= DUR) { T = DUR - .01; playing = false; } }
+  last = now; ui(render(T));
+  if (playing) requestAnimationFrame(frame);
+}
+function play(on) { playing = on ?? !playing; $('big').hidden = true; if (T >= DUR - .05 && playing) T = 0; last = performance.now(); requestAnimationFrame(frame); }
+function go(k) { k = clamp(k, 0, S.length - 1); T = ST[k] + (k ? .46 : 0); $('big').hidden = true; last = performance.now(); requestAnimationFrame(frame); }
+$('big').onclick = () => play(true);
+$('play').onclick = () => play();
+$('prev').onclick = () => { const k = sceneAt(T); go(T - ST[k] > 2 ? k : k - 1); };
+$('next').onclick = () => go(sceneAt(T) + 1);
+ticks.onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.k); };
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); play(); }
+  else if (e.key === 'ArrowRight') $('next').click();
+  else if (e.key === 'ArrowLeft') $('prev').click();
+});
+document.fonts?.ready.then(() => ui(render(T)));
+ui(render(0));
+}
+</script>
+</body>
+</html>
