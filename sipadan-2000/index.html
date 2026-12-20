@@ -212,7 +212,7 @@ const scene = (d, hue, base, alpha, cap, draw, capBg) => S.push({ d, hue, base, 
 const capAt = (cues, u) => { let c = null; for (const q of cues) if (u >= q[0]) c = q; return c ? c[1] : ''; };
 
 // 1 — Sipadan
-scene(20, 'laut', 1, .35, [[1.5, 'Pulau Sipadan terletak di luar pantai timur Sabah.'], [7, 'Ia terkenal sebagai lokasi menyelam.'], [12.5, 'Sipadan: permata dasar laut Sabah.']], (u, h) => {
+scene(20, 'laut', 1, .35, [[1.5, 'Di luar pantai timur Sabah, ada sebuah pulau kecil bernama Sipadan.'], [7, 'Ramai orang datang ke sini untuk menyelam.'], [12.5, 'Kisah kita bermula di sini, pada tahun 2000.']], (u, h) => {
   let s = meta(0, h[4]);
   s += stageDisc(1340, 540, 420, h[2], CR, u);
   const id = 'c' + (CID++);
@@ -231,7 +231,7 @@ scene(20, 'laut', 1, .35, [[1.5, 'Pulau Sipadan terletak di luar pantai timur Sa
 });
 
 // 2 — Petang 23 April 2000
-scene(30, 'senja', 3, .25, [[1, 'Petang Ahad, 23 April 2000.'], [5, 'Suasana di resort Pulau Sipadan tenang.'], [10, 'Kira-kira enam lelaki bersenjata tiba dengan sebuah bot laju.'], [16, 'Mereka ialah kumpulan penjenayah bersenjata Abu Sayyaf.'], [21.5, 'Mereka membawa pergi orang-orang yang berada di ruang makan resort.']], (u, h) => {
+scene(30, 'senja', 3, .25, [[1, 'Hari itu hari Ahad, 23 April 2000. Waktu petang.'], [5, 'Di resort, ada orang sedang berada di ruang makan.'], [10, 'Kemudian sebuah bot laju sampai. Di dalamnya ada lebih kurang enam lelaki bersenjata.'], [16, 'Mereka ialah kumpulan penjenayah bersenjata Abu Sayyaf.'], [21.5, 'Mereka bawa pergi 21 orang dari ruang makan resort itu.']], (u, h) => {
   const id = 'c' + (CID++), hz = 700;
   let s = `<rect x="0" y="0" width="${W}" height="${hz}" fill="${h[3]}"/>`;
   const sy = lerp(330, 760, seg(u, 0, 20));
@@ -255,7 +255,7 @@ scene(30, 'senja', 3, .25, [[1, 'Petang Ahad, 23 April 2000.'], [5, 'Suasana di 
 
 // 3 — Siapa mereka
 const GROUPS = [['10 pelancong', 10, 3], ['7 pekerja resort', 7, 9], ['3 renjer Jabatan Hidupan Liar', 3, 13.5], ['1 anggota polis', 1, 16.5]];
-scene(25, 'biru', 4, .35, [[1, 'Siapakah 21 orang itu?'], [3, 'Sepuluh pelancong.'], [9, 'Tujuh pekerja resort.'], [13.5, 'Tiga renjer Jabatan Hidupan Liar.'], [16.5, 'Seorang anggota polis.'], [19, 'Mereka pelancong, pekerja dan penjawat awam yang sedang menjalankan tugas.']], (u, h) => {
+scene(25, 'biru', 4, .35, [[1, 'Siapa 21 orang ini?'], [3, 'Sepuluh orang pelancong.'], [9, 'Tujuh orang pekerja resort.'], [13.5, 'Tiga orang renjer Jabatan Hidupan Liar.'], [16.5, 'Dan seorang anggota polis.'], [19, 'Ada yang datang melancong. Yang lain bekerja di pulau itu.']], (u, h) => {
   let s = meta(2, h[1]), n = 0;
   const rows = [[0, 330], [1, 570], [2, 810], [3, 810]];
   rows.forEach(([g, y], ri) => {
@@ -274,7 +274,7 @@ scene(25, 'biru', 4, .35, [[1, 'Siapakah 21 orang itu?'], [3, 'Sepuluh pelancong
 }, () => HUE.biru[0]);
 
 // 4 — Hutan Jolo
-scene(35, 'malam', 1, .3, [[1, 'Mangsa dibawa menyeberangi laut ke Pulau Jolo, Sulu, di selatan Filipina.'], [7.5, 'Mereka ditahan di dalam hutan.'], [13, 'Mereka hidup dalam keadaan yang sukar.'], [17, 'Ada yang ditempatkan di pondok usang.'], [22, 'Selepas beberapa hari, mereka dipaksa berpindah ke lokasi baharu setiap malam.'], [29, 'Hari demi hari, mereka terus bersabar dan berharap.']], (u, h) => {
+scene(35, 'malam', 1, .3, [[1, 'Mereka dibawa menyeberang laut ke Pulau Jolo, di Sulu, selatan Filipina.'], [7.5, 'Di sana, mereka ditahan dalam hutan.'], [13, 'Hidup di situ susah.'], [17, 'Ada masanya mereka tinggal dalam pondok usang.'], [22, 'Selepas beberapa hari, mereka dipaksa pindah ke tempat baru. Setiap malam.']], (u, h) => {
   let s = '';
   if (u < 12) {
     s += map(u, { sea: h[1], land: h[2], isl: h[4], ink: CR });
@@ -314,7 +314,7 @@ scene(35, 'malam', 1, .3, [[1, 'Mangsa dibawa menyeberangi laut ke Pulau Jolo, S
 
 // 5 — Rundingan dan pulang
 const STEPS = [[6, 'Berperingkat', 'Tebusan dibebaskan'], [13, '20 Ogos 2000', 'Kumpulan terakhir rakyat Malaysia pulang'], [21, 'September 2000', '4 tebusan Eropah terakhir diserahkan di Tripoli, Libya']];
-scene(35, 'emas', 3, .2, [[1, 'Rundingan melibatkan beberapa pihak, termasuk kerajaan Filipina dan Libya.'], [7.5, 'Tebusan dibebaskan secara berperingkat.'], [13, 'Pada 20 Ogos 2000, kumpulan terakhir rakyat Malaysia pulang.'], [21, 'Pada September 2000, empat tebusan Eropah terakhir diserahkan kepada wakil kerajaan masing-masing di Tripoli, Libya.'], [30.5, 'Namun, masih ada seorang lagi.']], (u, h) => {
+scene(35, 'emas', 3, .2, [[1, 'Beberapa pihak berunding untuk membebaskan mereka, antaranya kerajaan Filipina dan kerajaan Libya.'], [7.5, 'Tebusan dilepaskan berperingkat-peringkat.'], [13, 'Pada 20 Ogos 2000, kumpulan terakhir rakyat Malaysia sampai ke tanah air.'], [21, 'September tahun yang sama, empat tebusan Eropah yang terakhir diserahkan kepada wakil kerajaan mereka di Tripoli, Libya.'], [30.5, 'Tapi masih ada seorang lagi di sana.']], (u, h) => {
   let s = map(u, { sea: h[4], land: h[3], isl: h[1], ink: INK });
   s += label(SIP[0] + 30, SIP[1] + 14, 'Sipadan', h[0], 36, 'start', 700);
   s += label(MX(117.95), MY(5.5), 'Sabah', h[0], 48, 'start', 800);
@@ -341,7 +341,7 @@ scene(35, 'emas', 3, .2, [[1, 'Rundingan melibatkan beberapa pihak, termasuk ker
 }, () => HUE.emas[0]);
 
 // 6 — Yang terakhir
-scene(20, 'emas', 1, .3, [[1, 'Tinggal seorang: seorang pekerja resort warga Filipina.'], [8, 'Pada Jun 2003, dia akhirnya bebas.'], [13, 'Kesemua 21 mangsa terselamat.']], (u, h) => {
+scene(20, 'emas', 1, .3, [[1, 'Dia pekerja resort, warga Filipina.'], [8, 'Dia hanya dibebaskan pada Jun 2003.'], [13, 'Kesemua 21 orang itu terselamat.']], (u, h) => {
   let s = stageDisc(1340, 540, 400, h[3], CR, u);
   const g = eio(seg(u, 12, 15));
   for (let i = 0; i < 21; i++) {
@@ -359,7 +359,7 @@ scene(20, 'emas', 1, .3, [[1, 'Tinggal seorang: seorang pekerja resort warga Fil
 }, () => HUE.emas[0]);
 
 // 7 — Keadilan
-scene(20, 'biru', 0, .35, [[1, 'Keadilan mengambil masa, tetapi ia tiba.'], [4, 'Disember 2003: ketua penculik ditangkap oleh tentera Filipina.'], [11, 'Oktober 2024: mahkamah di Taguig, Filipina menjatuhkan hukuman penjara seumur hidup kepada 17 anggota kumpulan itu.']], (u, h) => {
+scene(20, 'biru', 0, .35, [[1, 'Bagaimana dengan penjenayahnya?'], [4, 'Disember 2003, ketua kumpulan itu ditangkap oleh tentera Filipina.'], [11, 'Oktober 2024, mahkamah di Taguig, Filipina, menjatuhkan hukuman penjara seumur hidup kepada 17 anggota kumpulan itu.']], (u, h) => {
   let s = stageDisc(1380, 540, 400, h[1], CR, u);
   s += scales(1380, 520, 1.25, h[4], Math.sin(u * 1.2) * 12 * (1 - seg(u, 4, 14)));
   s += mtext(110, 260, 'Keadilan', 130, CR, seg(u, .3, 1.3));
@@ -379,7 +379,7 @@ const LESSON = [
   [18, 'Nampak sesuatu', 'mencurigakan?', 'Laporkan kepada polis: 999'],
   [24, 'Hormati mangsa', 'Jangan sebar berita palsu', ''],
 ];
-scene(30, 'laut', 0, .3, [[.5, 'Keselamatan perairan negara ialah tanggungjawab bersama.'], [4.5, 'Insiden Sipadan antara insiden awal yang mendorong tumpuan kepada keselamatan perairan Pantai Timur Sabah.'], [9, 'Kini, Angkatan Tugas Bersama 2 (ATB2) mengawal perairan itu.'], [12, 'Penculikan untuk tebusan ialah jenayah berat, dan pelakunya akhirnya dihukum.'], [18, 'Jika nampak aktiviti mencurigakan, laporkan kepada polis di talian 999.'], [24, 'Hormati mangsa, dan jangan sebarkan berita palsu.']], (u, h) => {
+scene(30, 'laut', 0, .3, [[.5, 'Apa pengajarannya? Pertama, menjaga keselamatan perairan negara ialah tanggungjawab kita bersama.'], [4.5, 'Insiden Sipadan antara yang awal membuatkan orang lebih memberi perhatian kepada keselamatan perairan Pantai Timur Sabah.'], [9, 'Hari ini, Angkatan Tugas Bersama 2, atau ATB2, menjaga perairan itu.'], [12, 'Kedua, menculik orang untuk tebusan ialah jenayah berat. Pelakunya akhirnya dihukum.'], [18, 'Ketiga, kalau nampak sesuatu yang mencurigakan, laporkan kepada polis. Telefon 999.'], [24, 'Keempat, hormati mangsa. Jangan kongsi berita palsu.']], (u, h) => {
   let k = 0; LESSON.forEach((l, i) => { if (u >= l[0]) k = i; });
   const [t0, a, b, c] = LESSON[k], lu = u - t0;
   let s = stageDisc(1440, 520, 350, h[2], CR, u);
@@ -395,7 +395,7 @@ scene(30, 'laut', 0, .3, [[.5, 'Keselamatan perairan negara ialah tanggungjawab 
 
 // 9 — Sumber
 const SRC = ['The Star', 'Malay Mail / Bernama', 'Free Malaysia Today (FMT)', 'Philstar', 'Reuters', 'GMA News', 'Jurnal SINERGI (UKM), 2021'];
-scene(10, 'emas', 4, .25, [[.5, 'Sumber rujukan animasi ini.']], (u, h) => {
+scene(10, 'emas', 4, .25, [[.5, 'Ini sumber rujukan untuk cerita ini.']], (u, h) => {
   let s = mtext(110, 250, 'Sumber', 130, INK, seg(u, .2, 1.2));
   SRC.forEach((x, i) => { const col = i < 4 ? 0 : 1; s += mtext(116 + col * 960, 400 + (i % 4) * 90, x, 50, h[0], seg(u, .5 + i * .15, 1.3 + i * .15), { w: 800, ls: 0 }); });
   s += label(116, 800, 'Animasi pendidikan. Mangsa tidak dinamakan dan dilukis sebagai ikon.', h[1], 40, 'start', 600, seg(u, 2, 3));

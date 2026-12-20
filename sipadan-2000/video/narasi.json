@@ -15,43 +15,43 @@
    "id": "s1_1",
    "scene": 0,
    "t": 1.5,
-   "text": "Pulau Sipadan terletak di luar pantai timur Sabah.",
-   "say": "Pulau Sipadan terletak di luar pantai timur Sabah."
+   "text": "Di luar pantai timur Sabah, ada sebuah pulau kecil bernama Sipadan.",
+   "say": "Di luar pantai timur Sabah, ada sebuah pulau kecil bernama Sipadan."
   },
   {
    "id": "s1_2",
    "scene": 0,
    "t": 7,
-   "text": "Ia terkenal sebagai lokasi menyelam.",
-   "say": "Ia terkenal sebagai lokasi menyelam."
+   "text": "Ramai orang datang ke sini untuk menyelam.",
+   "say": "Ramai orang datang ke sini untuk menyelam."
   },
   {
    "id": "s1_3",
    "scene": 0,
    "t": 12.5,
-   "text": "Sipadan: permata dasar laut Sabah.",
-   "say": "Sipadan, permata dasar laut Sabah."
+   "text": "Kisah kita bermula di sini, pada tahun 2000.",
+   "say": "Kisah kita bermula di sini, pada tahun 2000."
   },
   {
    "id": "s2_1",
    "scene": 1,
    "t": 1,
-   "text": "Petang Ahad, 23 April 2000.",
-   "say": "Petang Ahad, dua puluh tiga April, dua ribu."
+   "text": "Hari itu hari Ahad, 23 April 2000. Waktu petang.",
+   "say": "Hari itu hari Ahad, 23 April 2000. Waktu petang."
   },
   {
    "id": "s2_2",
    "scene": 1,
    "t": 5,
-   "text": "Suasana di resort Pulau Sipadan tenang.",
-   "say": "Suasana di resort Pulau Sipadan tenang."
+   "text": "Di resort, ada orang sedang berada di ruang makan.",
+   "say": "Di resort, ada orang sedang berada di ruang makan."
   },
   {
    "id": "s2_3",
    "scene": 1,
    "t": 10,
-   "text": "Kira-kira enam lelaki bersenjata tiba dengan sebuah bot laju.",
-   "say": "Kira-kira enam lelaki bersenjata tiba dengan sebuah bot laju."
+   "text": "Kemudian sebuah bot laju sampai. Di dalamnya ada lebih kurang enam lelaki bersenjata.",
+   "say": "Kemudian sebuah bot laju sampai. Di dalamnya ada lebih kurang enam lelaki bersenjata."
   },
   {
    "id": "s2_4",
@@ -64,218 +64,211 @@
    "id": "s2_5",
    "scene": 1,
    "t": 21.5,
-   "text": "Mereka membawa pergi orang-orang yang berada di ruang makan resort.",
-   "say": "Mereka membawa pergi orang-orang yang berada di ruang makan resort."
+   "text": "Mereka bawa pergi 21 orang dari ruang makan resort itu.",
+   "say": "Mereka bawa pergi 21 orang dari ruang makan resort itu."
   },
   {
    "id": "s3_1",
    "scene": 2,
    "t": 1,
-   "text": "Siapakah 21 orang itu?",
-   "say": "Siapakah dua puluh satu orang itu?"
+   "text": "Siapa 21 orang ini?",
+   "say": "Siapa 21 orang ini?"
   },
   {
    "id": "s3_2",
    "scene": 2,
    "t": 3,
-   "text": "Sepuluh pelancong.",
-   "say": "Sepuluh pelancong."
+   "text": "Sepuluh orang pelancong.",
+   "say": "Sepuluh orang pelancong."
   },
   {
    "id": "s3_3",
    "scene": 2,
    "t": 9,
-   "text": "Tujuh pekerja resort.",
-   "say": "Tujuh pekerja resort."
+   "text": "Tujuh orang pekerja resort.",
+   "say": "Tujuh orang pekerja resort."
   },
   {
    "id": "s3_4",
    "scene": 2,
    "t": 13.5,
-   "text": "Tiga renjer Jabatan Hidupan Liar.",
-   "say": "Tiga renjer Jabatan Hidupan Liar."
+   "text": "Tiga orang renjer Jabatan Hidupan Liar.",
+   "say": "Tiga orang renjer Jabatan Hidupan Liar."
   },
   {
    "id": "s3_5",
    "scene": 2,
    "t": 16.5,
-   "text": "Seorang anggota polis.",
-   "say": "Seorang anggota polis."
+   "text": "Dan seorang anggota polis.",
+   "say": "Dan seorang anggota polis."
   },
   {
    "id": "s3_6",
    "scene": 2,
    "t": 19,
-   "text": "Mereka pelancong, pekerja dan penjawat awam yang sedang menjalankan tugas.",
-   "say": "Mereka pelancong, pekerja dan penjawat awam yang sedang menjalankan tugas."
+   "text": "Ada yang datang melancong. Yang lain bekerja di pulau itu.",
+   "say": "Ada yang datang melancong. Yang lain bekerja di pulau itu."
   },
   {
    "id": "s4_1",
    "scene": 3,
    "t": 1,
-   "text": "Mangsa dibawa menyeberangi laut ke Pulau Jolo, Sulu, di selatan Filipina.",
-   "say": "Mangsa dibawa menyeberangi laut ke Pulau Jolo, Sulu, di selatan Filipina."
+   "text": "Mereka dibawa menyeberang laut ke Pulau Jolo, di Sulu, selatan Filipina.",
+   "say": "Mereka dibawa menyeberang laut ke Pulau Jolo, di Sulu, selatan Filipina."
   },
   {
    "id": "s4_2",
    "scene": 3,
    "t": 7.5,
-   "text": "Mereka ditahan di dalam hutan.",
-   "say": "Mereka ditahan di dalam hutan."
+   "text": "Di sana, mereka ditahan dalam hutan.",
+   "say": "Di sana, mereka ditahan dalam hutan."
   },
   {
    "id": "s4_3",
    "scene": 3,
    "t": 13,
-   "text": "Mereka hidup dalam keadaan yang sukar.",
-   "say": "Mereka hidup dalam keadaan yang sukar."
+   "text": "Hidup di situ susah.",
+   "say": "Hidup di situ susah."
   },
   {
    "id": "s4_4",
    "scene": 3,
    "t": 17,
-   "text": "Ada yang ditempatkan di pondok usang.",
-   "say": "Ada yang ditempatkan di pondok usang."
+   "text": "Ada masanya mereka tinggal dalam pondok usang.",
+   "say": "Ada masanya mereka tinggal dalam pondok usang."
   },
   {
    "id": "s4_5",
    "scene": 3,
    "t": 22,
-   "text": "Selepas beberapa hari, mereka dipaksa berpindah ke lokasi baharu setiap malam.",
-   "say": "Selepas beberapa hari, mereka dipaksa berpindah ke lokasi baharu setiap malam."
-  },
-  {
-   "id": "s4_6",
-   "scene": 3,
-   "t": 29,
-   "text": "Hari demi hari, mereka terus bersabar dan berharap.",
-   "say": "Hari demi hari, mereka terus bersabar dan berharap."
+   "text": "Selepas beberapa hari, mereka dipaksa pindah ke tempat baru. Setiap malam.",
+   "say": "Selepas beberapa hari, mereka dipaksa pindah ke tempat baru. Setiap malam."
   },
   {
    "id": "s5_1",
    "scene": 4,
    "t": 1,
-   "text": "Rundingan melibatkan beberapa pihak, termasuk kerajaan Filipina dan Libya.",
-   "say": "Rundingan melibatkan beberapa pihak, termasuk kerajaan Filipina dan Libya."
+   "text": "Beberapa pihak berunding untuk membebaskan mereka, antaranya kerajaan Filipina dan kerajaan Libya.",
+   "say": "Beberapa pihak berunding untuk membebaskan mereka, antaranya kerajaan Filipina dan kerajaan Libya."
   },
   {
    "id": "s5_2",
    "scene": 4,
    "t": 7.5,
-   "text": "Tebusan dibebaskan secara berperingkat.",
-   "say": "Tebusan dibebaskan secara berperingkat."
+   "text": "Tebusan dilepaskan berperingkat-peringkat.",
+   "say": "Tebusan dilepaskan berperingkat-peringkat."
   },
   {
    "id": "s5_3",
    "scene": 4,
    "t": 13,
-   "text": "Pada 20 Ogos 2000, kumpulan terakhir rakyat Malaysia pulang.",
-   "say": "Pada dua puluh Ogos, dua ribu, kumpulan terakhir rakyat Malaysia pulang."
+   "text": "Pada 20 Ogos 2000, kumpulan terakhir rakyat Malaysia sampai ke tanah air.",
+   "say": "Pada 20 Ogos 2000, kumpulan terakhir rakyat Malaysia sampai ke tanah air."
   },
   {
    "id": "s5_4",
    "scene": 4,
    "t": 21,
-   "text": "Pada September 2000, empat tebusan Eropah terakhir diserahkan kepada wakil kerajaan masing-masing di Tripoli, Libya.",
-   "say": "Pada September, dua ribu, empat tebusan Eropah terakhir diserahkan kepada wakil kerajaan masing-masing di Tripoli, Libya."
+   "text": "September tahun yang sama, empat tebusan Eropah yang terakhir diserahkan kepada wakil kerajaan mereka di Tripoli, Libya.",
+   "say": "September tahun yang sama, empat tebusan Eropah yang terakhir diserahkan kepada wakil kerajaan mereka di Tripoli, Libya."
   },
   {
    "id": "s5_5",
    "scene": 4,
    "t": 30.5,
-   "text": "Namun, masih ada seorang lagi.",
-   "say": "Namun, masih ada seorang lagi."
+   "text": "Tapi masih ada seorang lagi di sana.",
+   "say": "Tapi masih ada seorang lagi di sana."
   },
   {
    "id": "s6_1",
    "scene": 5,
    "t": 1,
-   "text": "Tinggal seorang: seorang pekerja resort warga Filipina.",
-   "say": "Tinggal seorang: seorang pekerja resort warga Filipina."
+   "text": "Dia pekerja resort, warga Filipina.",
+   "say": "Dia pekerja resort, warga Filipina."
   },
   {
    "id": "s6_2",
    "scene": 5,
    "t": 8,
-   "text": "Pada Jun 2003, dia akhirnya bebas.",
-   "say": "Pada Jun, dua ribu tiga, dia akhirnya bebas."
+   "text": "Dia hanya dibebaskan pada Jun 2003.",
+   "say": "Dia hanya dibebaskan pada Jun 2003."
   },
   {
    "id": "s6_3",
    "scene": 5,
    "t": 13,
-   "text": "Kesemua 21 mangsa terselamat.",
-   "say": "Kesemua dua puluh satu mangsa terselamat."
+   "text": "Kesemua 21 orang itu terselamat.",
+   "say": "Kesemua 21 orang itu terselamat."
   },
   {
    "id": "s7_1",
    "scene": 6,
    "t": 1,
-   "text": "Keadilan mengambil masa, tetapi ia tiba.",
-   "say": "Keadilan mengambil masa, tetapi ia tiba."
+   "text": "Bagaimana dengan penjenayahnya?",
+   "say": "Bagaimana dengan penjenayahnya?"
   },
   {
    "id": "s7_2",
    "scene": 6,
    "t": 4,
-   "text": "Disember 2003: ketua penculik ditangkap oleh tentera Filipina.",
-   "say": "Disember, dua ribu tiga. ketua penculik ditangkap oleh tentera Filipina."
+   "text": "Disember 2003, ketua kumpulan itu ditangkap oleh tentera Filipina.",
+   "say": "Disember 2003, ketua kumpulan itu ditangkap oleh tentera Filipina."
   },
   {
    "id": "s7_3",
    "scene": 6,
    "t": 11,
-   "text": "Oktober 2024: mahkamah di Taguig, Filipina menjatuhkan hukuman penjara seumur hidup kepada 17 anggota kumpulan itu.",
-   "say": "Oktober, dua ribu dua puluh empat. mahkamah di Taguig, Filipina menjatuhkan hukuman penjara seumur hidup kepada tujuh belas anggota kumpulan itu."
+   "text": "Oktober 2024, mahkamah di Taguig, Filipina, menjatuhkan hukuman penjara seumur hidup kepada 17 anggota kumpulan itu.",
+   "say": "Oktober 2024, mahkamah di Taguig, Filipina, menjatuhkan hukuman penjara seumur hidup kepada 17 anggota kumpulan itu."
   },
   {
    "id": "s8_1",
    "scene": 7,
    "t": 0.5,
-   "text": "Keselamatan perairan negara ialah tanggungjawab bersama.",
-   "say": "Keselamatan perairan negara ialah tanggungjawab bersama."
+   "text": "Apa pengajarannya? Pertama, menjaga keselamatan perairan negara ialah tanggungjawab kita bersama.",
+   "say": "Apa pengajarannya? Pertama, menjaga keselamatan perairan negara ialah tanggungjawab kita bersama."
   },
   {
    "id": "s8_2",
    "scene": 7,
    "t": 4.5,
-   "text": "Insiden Sipadan antara insiden awal yang mendorong tumpuan kepada keselamatan perairan Pantai Timur Sabah.",
-   "say": "Insiden Sipadan antara insiden awal yang mendorong tumpuan kepada keselamatan perairan Pantai Timur Sabah."
+   "text": "Insiden Sipadan antara yang awal membuatkan orang lebih memberi perhatian kepada keselamatan perairan Pantai Timur Sabah.",
+   "say": "Insiden Sipadan antara yang awal membuatkan orang lebih memberi perhatian kepada keselamatan perairan Pantai Timur Sabah."
   },
   {
    "id": "s8_3",
    "scene": 7,
    "t": 9,
-   "text": "Kini, Angkatan Tugas Bersama 2 (ATB2) mengawal perairan itu.",
-   "say": "Kini, Angkatan Tugas Bersama Dua, atau A-T-B Dua, mengawal perairan itu."
+   "text": "Hari ini, Angkatan Tugas Bersama 2, atau ATB2, menjaga perairan itu.",
+   "say": "Hari ini, Angkatan Tugas Bersama 2, atau ATB2, menjaga perairan itu."
   },
   {
    "id": "s8_4",
    "scene": 7,
    "t": 12,
-   "text": "Penculikan untuk tebusan ialah jenayah berat, dan pelakunya akhirnya dihukum.",
-   "say": "Penculikan untuk tebusan ialah jenayah berat, dan pelakunya akhirnya dihukum."
+   "text": "Kedua, menculik orang untuk tebusan ialah jenayah berat. Pelakunya akhirnya dihukum.",
+   "say": "Kedua, menculik orang untuk tebusan ialah jenayah berat. Pelakunya akhirnya dihukum."
   },
   {
    "id": "s8_5",
    "scene": 7,
    "t": 18,
-   "text": "Jika nampak aktiviti mencurigakan, laporkan kepada polis di talian 999.",
-   "say": "Jika nampak aktiviti mencurigakan, laporkan kepada polis di talian sembilan, sembilan, sembilan."
+   "text": "Ketiga, kalau nampak sesuatu yang mencurigakan, laporkan kepada polis. Telefon 999.",
+   "say": "Ketiga, kalau nampak sesuatu yang mencurigakan, laporkan kepada polis. Telefon 999."
   },
   {
    "id": "s8_6",
    "scene": 7,
    "t": 24,
-   "text": "Hormati mangsa, dan jangan sebarkan berita palsu.",
-   "say": "Hormati mangsa, dan jangan sebarkan berita palsu."
+   "text": "Keempat, hormati mangsa. Jangan kongsi berita palsu.",
+   "say": "Keempat, hormati mangsa. Jangan kongsi berita palsu."
   },
   {
    "id": "s9_1",
    "scene": 8,
    "t": 0.5,
-   "text": "Sumber rujukan animasi ini.",
-   "say": "Sumber rujukan animasi ini."
+   "text": "Ini sumber rujukan untuk cerita ini.",
+   "say": "Ini sumber rujukan untuk cerita ini."
   }
  ]
 }
