@@ -1,0 +1,15 @@
+{
+  "qari": "Mishary Rashid Alafasy",
+  "edisi": "ar.alafasy (128 kbps)",
+  "sumber": "https://cdn.islamic.network/quran/audio/128/ar.alafasy/<nombor-global>.mp3 (via api.alquran.cloud)",
+  "nota": "Bacaan qari diselit ke dalam suara pengguna: VO berhenti, qari membaca, kemudian VO bersambung dengan maksudnya. 'sebelum' = perkataan dalam perenggan skrip (indeks P dalam skrip.txt) sebelum mana bacaan diselit. 'ganti' = perenggan yang digantikan sepenuhnya oleh bacaan (pengguna boleh langkau membacanya).",
+  "selitan": [
+    {"ayat": [23, 24], "p": 8,  "sebelum": "jangan",       "fail": ["audio/bacaan/18_023.mp3", "audio/bacaan/18_024.mp3"]},
+    {"ayat": [9],      "p": 11, "sebelum": "adakah",       "fail": ["audio/bacaan/18_009.mp3"]},
+    {"ayat": [13],     "p": 14, "sebelum": "sesungguhnya", "fail": ["audio/bacaan/18_013.mp3"]},
+    {"ayat": [10],     "p": 30, "ganti": true,             "fail": ["audio/bacaan/18_010.mp3"]},
+    {"ayat": [11],     "p": 34, "sebelum": "maka",         "fail": ["audio/bacaan/18_011.mp3"]},
+    {"ayat": [25],     "p": 57, "sebelum": "mereka",       "fail": ["audio/bacaan/18_025.mp3"]}
+  ],
+  "jeda": {"sebelum": 0.5, "selepas": 0.7}
+}

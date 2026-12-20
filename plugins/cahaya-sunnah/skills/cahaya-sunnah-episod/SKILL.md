@@ -15,6 +15,7 @@ Bercakap dengan pengguna dalam Bahasa Melayu Malaysia.
 - Hadis sebenar sahaja, daripada Sahih al-Bukhari: teks Arab, perawi (sahabat), nombor (penomboran Fuad Abdul Baqi) dan kitab/bab.
 - Jangan reka kata-kata Nabi ﷺ. Dialog watak ialah cerita, bukan hadis, dan tidak boleh dikaitkan kepada Baginda.
 - Teks Arab dari ingatan **mesti** ditanda "perlu semakan ustaz" dalam pakej dan dalam laporan akhir. Jika ada akses web, semak dengan sumber (cth. sunnah.com) dan nyatakan sumbernya.
+- Ayat Al-Quran pada skrin, bacaan qari dan semakan dengan rujukan mufti Malaysia: guna kemahiran **rujukan-islam-malaysia** (`../rujukan-islam-malaysia/SKILL.md`). Teks ayat diambil daripada mushaf Rasm Uthmani, bukan ditaip; bacaan Al-Quran mesti qari sebenar, bukan suara AI; tulis `SEMAKAN.md` sebelum serah.
 
 **Visual** (berlaku untuk semua gaya)
 - Jangan gambarkan Nabi ﷺ, para sahabat, malaikat atau Allah SWT dalam apa jua bentuk (termasuk siluet, cahaya bertubuh atau tangan). Babak hadis ialah teks di atas kertas.
