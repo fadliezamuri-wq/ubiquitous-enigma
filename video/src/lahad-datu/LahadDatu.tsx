@@ -2,6 +2,7 @@ import { loadFont } from "@remotion/fonts";
 import React from "react";
 import {
   AbsoluteFill,
+  Audio,
   Easing,
   interpolate,
   Sequence,
@@ -42,16 +43,25 @@ const pop = (f: number, a: number, dur = 18) =>
 
 // ---------- Scene list ----------
 export const SCENES = [
-  { id: "title", dur: 150 },
-  { id: "lokasi", dur: 300 },
-  { id: "darat", dur: 330 },
-  { id: "kebuntuan", dur: 300 },
-  { id: "tempur", dur: 360 },
-  { id: "daulat", dur: 360 },
-  { id: "angka", dur: 330 },
-  { id: "esscom", dur: 300 },
-  { id: "wira", dur: 270 },
+  { id: "title", dur: 180, vo: "vo/s1.mp3" },
+  { id: "lokasi", dur: 360, vo: "vo/s2.mp3" },
+  { id: "darat", dur: 420, vo: "vo/s3.mp3" },
+  { id: "kebuntuan", dur: 510, vo: "vo/s4.mp3" },
+  { id: "tempur", dur: 390, vo: "vo/s5.mp3" },
+  { id: "daulat", dur: 390, vo: "vo/s6.mp3" },
+  { id: "angka", dur: 360, vo: "vo/s7.mp3" },
+  { id: "esscom", dur: 360, vo: "vo/s8.mp3" },
+  { id: "wira", dur: 300, vo: "vo/s9.mp3" },
 ] as const;
+// Narration clips present in public/vo. Add a path here once its clip exists.
+const VO_AVAILABLE = new Set<string>([
+  "vo/s1.mp3",
+  "vo/s2.mp3",
+  "vo/s4.mp3",
+  "vo/s7.mp3",
+  "vo/s8.mp3",
+  "vo/s9.mp3",
+]);
 export const TOTAL = SCENES.reduce((s, x) => s + x.dur, 0);
 
 // ---------- Shared UI ----------
@@ -1074,6 +1084,11 @@ export const LahadDatu: React.FC = () => {
             <Fade dur={s.dur}>
               <C />
             </Fade>
+            {VO_AVAILABLE.has(s.vo) && (
+              <Sequence from={12} layout="none">
+                <Audio src={staticFile(s.vo)} />
+              </Sequence>
+            )}
           </Sequence>
         );
         from += s.dur;
