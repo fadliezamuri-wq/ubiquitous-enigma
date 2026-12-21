@@ -53,15 +53,9 @@ export const SCENES = [
   { id: "esscom", dur: 360, vo: "vo/s8.mp3" },
   { id: "wira", dur: 300, vo: "vo/s9.mp3" },
 ] as const;
-// Narration clips present in public/vo. Add a path here once its clip exists.
-const VO_AVAILABLE = new Set<string>([
-  "vo/s1.mp3",
-  "vo/s2.mp3",
-  "vo/s4.mp3",
-  "vo/s7.mp3",
-  "vo/s8.mp3",
-  "vo/s9.mp3",
-]);
+// Rakaman suara sendiri dalam public/vo (lihat video/NASKHAH-SUARA.md).
+// Tambah laluan fail di sini selepas rakaman dimasukkan, contoh "vo/s1.mp3".
+const VO_AVAILABLE = new Set<string>([]);
 export const TOTAL = SCENES.reduce((s, x) => s + x.dur, 0);
 
 // ---------- Shared UI ----------
