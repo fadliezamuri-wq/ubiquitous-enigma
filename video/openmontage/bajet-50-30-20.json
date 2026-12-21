@@ -1,0 +1,28 @@
+{
+  "theme": "flat-motion-graphics",
+  "cuts": [
+    {"id":"hook","source":"","type":"hero_title","in_seconds":0,"out_seconds":3.5,
+     "text":"Gaji habis tengah bulan?","subtitle":"Cuba peraturan bajet 50/30/20"},
+    {"id":"rule","source":"","type":"pie_chart","in_seconds":3.5,"out_seconds":9,
+     "title":"Bahagikan gaji bersih kepada 3",
+     "chartData":[{"label":"Keperluan","value":50},{"label":"Kehendak","value":30},{"label":"Simpanan","value":20}],
+     "chartColors":["#7C3AED","#EC4899","#06B6D4"],"donut":true,"centerLabel":"Gaji bersih","centerValue":"100%","showLegend":true},
+    {"id":"needs","source":"","type":"callout","in_seconds":9,"out_seconds":13,
+     "title":"50% Keperluan","text":"Sewa rumah, makanan, bil, pengangkutan dan ansuran wajib.","fontSize":54,"titleFontSize":84,"callout_type":"info","accentColor":"#7C3AED"},
+    {"id":"wants","source":"","type":"callout","in_seconds":13,"out_seconds":17,
+     "title":"30% Kehendak","text":"Makan luar, hiburan, langganan dan barang yang bukan wajib.","fontSize":54,"titleFontSize":84,"callout_type":"tip","accentColor":"#EC4899"},
+    {"id":"save","source":"","type":"callout","in_seconds":17,"out_seconds":21,
+     "title":"20% Simpanan","text":"Dana kecemasan, simpanan jangka panjang dan bayar hutang lebih awal.","fontSize":54,"titleFontSize":84,"callout_type":"tip","accentColor":"#06B6D4"},
+    {"id":"example","source":"","type":"bar_chart","in_seconds":21,"out_seconds":26,
+     "title":"Contoh: gaji bersih RM3,000",
+     "chartData":[{"label":"Keperluan","value":1500},{"label":"Kehendak","value":900},{"label":"Simpanan","value":600}],
+     "chartColors":["#7C3AED","#EC4899","#06B6D4"],"showGrid":false,"showValues":true},
+    {"id":"close","source":"","type":"text_card","in_seconds":26,"out_seconds":30,
+     "text":"Bayar diri sendiri dahulu.","subtitle":"Asingkan 20% sebaik gaji masuk."}
+  ],
+  "overlays": [
+    {"type":"stat_reveal","in_seconds":22.5,"out_seconds":25.5,"text":"RM600","subtitle":"disimpan setiap bulan","accentColor":"#06B6D4","position":"bottom-right"}
+  ],
+  "captions": [],
+  "audio": {}
+}
