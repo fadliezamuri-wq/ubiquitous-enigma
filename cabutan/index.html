@@ -131,6 +131,18 @@ html.present .ctrl{position:fixed;left:50%;bottom:2vh;transform:translateX(-50%)
 html.present:not(.ui) .ctrl:not(:focus-within),html.present:not(.ui) .icons{opacity:0;pointer-events:none}
 html.present .icons{transition:opacity .4s}
 html.present:not(.ui){cursor:none}
+#cam{position:fixed;z-index:55;border:4px solid var(--gold2);border-radius:18px;overflow:hidden;background:#000;box-shadow:0 10px 30px #000b;touch-action:none;cursor:grab}
+#cam[hidden]{display:none}#cam.drag{cursor:grabbing}
+#cam.round{border-radius:50%}
+#cam video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#cam.mirror video{transform:scaleX(-1)}
+.camctl{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:8px 6px;background:linear-gradient(#0000,#000b);opacity:0;transition:opacity .3s}
+#cam.round .camctl{bottom:12%;background:none}
+#cam:hover .camctl,#cam:focus-within .camctl{opacity:1}
+html.present:not(.ui) #cam .camctl{opacity:0}
+.camctl button{width:34px;height:34px;border-radius:8px;background:#000a;color:#fff;font-size:16px;line-height:1;border:1px solid #fff5}
+.camctl button[aria-pressed=true]{background:#e8452c;border-color:#e8452c}
+#camb.on{background:var(--blue);color:#2a1a00;border-color:var(--blue)}
 #rec{width:auto;min-width:44px;padding:0 10px;gap:6px;display:flex}
 #rec.on{background:#e8452c;color:#fff;border-color:#e8452c}
 #rec.on svg circle:last-child{fill:#fff;animation:recb 1s steps(1) infinite}
@@ -151,6 +163,7 @@ html.present:not(.ui){cursor:none}
   <h1>Cabutan Bertuah</h1>
   <div class="icons">
     <button class="ic" id="snd" aria-label="Bunyi: hidup" title="Bunyi"></button>
+    <button class="ic" id="camb" aria-label="Kamera" title="Kamera (C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3z"/></svg></button>
     <button class="ic" id="rec" aria-label="Rakam skrin" title="Rakam skrin"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="#e8452c"/></svg><span id="rect"></span></button>
     <button class="ic" id="fs" aria-label="Mod siaran skrin penuh" title="Mod siaran skrin penuh (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
@@ -202,9 +215,12 @@ html.present:not(.ui){cursor:none}
   <div class="pcard"><div class="ribbon">Hadiah Utama</div><img id="pp-img" alt=""><div id="pp-prize"></div><div id="pp-name"></div><div class="pp-sub">Tahniah!</div></div>
   <button id="pp-close">Tutup <span id="pp-left"></span></button>
 </div>
+<div id="cam" hidden aria-label="Kamera"><video id="camv" autoplay muted playsinline></video>
+  <div class="camctl"><button data-c="sw" title="Tukar kamera">⇄</button><button data-c="sz" title="Saiz">⤢</button><button data-c="sh" title="Bulat atau segi empat">◯</button><button data-c="mi" title="Cermin">⇋</button><button data-c="mic" title="Mikrofon untuk rakaman">🎤</button><button data-c="x" title="Tutup kamera">×</button></div>
+</div>
 <div id="toast" hidden role="status"><div id="toastm"></div><button id="toastx" aria-label="Tutup">×</button></div>
 <div id="phint">Mod siaran · Space untuk cabut · R untuk rakam · F atau Esc untuk keluar<br><small>Gerakkan tetikus untuk tunjuk butang</small></div>
-<p class="note">Pemenang dipilih menggunakan nombor rawak kriptografi pelayar. Tekan Space atau Enter untuk cabut. Tekan F untuk mod siaran skrin penuh, R untuk mula atau henti rakam.</p>
+<p class="note">Pemenang dipilih menggunakan nombor rawak kriptografi pelayar. Tekan Space atau Enter untuk cabut. Tekan F untuk mod siaran skrin penuh, R untuk rakam, C untuk kamera.</p>
 </main>
 
 <script>
@@ -428,6 +444,50 @@ $('copy').addEventListener('click',e=>{const txt=history.map(h=>h.n+'\t'+(h.p||'
   navigator.clipboard.writeText(txt).then(()=>{e.target.textContent='Disalin';setTimeout(()=>e.target.textContent='Salin',1500)}).catch(()=>{e.target.textContent='Gagal';setTimeout(()=>e.target.textContent='Salin',1500)})});
 // rakam skrin
 const root=document.documentElement;
+let curTap=null,micNode=null,micStream=null;
+
+// ===== kamera (webcam / kamera kedua) =====
+const cam=$('cam'),camv=$('camv'),SIZES=[.16,.22,.3,.4];
+let camStream=null,camDev=store.get('camDev',''),cc=Object.assign({fx:1,fy:1,s:1,round:false,mirror:true},store.get('cam',{}));
+const camSave=()=>store.set('cam',cc);
+const camPlace=()=>{const W=innerWidth,H=innerHeight,w=Math.round(W*SIZES[cc.s%SIZES.length]),h=cc.round?w:Math.round(w*9/16),m=12;
+  cam.style.width=w+'px';cam.style.height=h+'px';cam.style.left=Math.round(m+cc.fx*Math.max(0,W-w-2*m))+'px';cam.style.top=Math.round(m+cc.fy*Math.max(0,H-h-2*m))+'px';
+  cam.classList.toggle('round',!!cc.round);cam.classList.toggle('mirror',!!cc.mirror)};
+const CAMHELP={NotAllowedError:'<b>Kamera tak dibenarkan.</b><br>Di link claude.ai kamera memang disekat. Buka fail <b>index.html</b> dalam Chrome atau Edge, dan tekan <b>Allow</b> bila ditanya. Kalau dah tekan Block, klik ikon kunci di sebelah alamat dan benarkan Camera.',
+  NotFoundError:'<b>Tiada kamera dijumpai.</b><br>Sambung webcam atau kamera USB, atau guna telefon sebagai kamera (DroidCam, Camo, Phone Link), kemudian cuba lagi.',
+  NotReadableError:'<b>Kamera sedang diguna aplikasi lain</b> (Zoom, OBS, Teams). Tutup aplikasi tu dan cuba lagi.'};
+const camStart=async id=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast(CAMHELP.NotAllowedError);return false}
+  const want=id?{deviceId:{exact:id}}:{};
+  try{const st=await navigator.mediaDevices.getUserMedia({video:{...want,width:{ideal:1280},height:{ideal:720}},audio:false});
+    if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=st;camv.srcObject=st;try{await camv.play()}catch(e){}
+    const tr=st.getVideoTracks()[0],set=tr.getSettings?tr.getSettings():{};camDev=set.deviceId||id||'';store.set('camDev',camDev);
+    cam.hidden=false;camPlace();$('camb').classList.add('on');
+    const lab=tr.label||'kamera';toast('Kamera hidup: <b>'+esc(lab)+'</b>. Seret kotak kamera untuk alih. Tekan ⇄ untuk tukar kamera.',3500);return true}
+  catch(e){if(id&&e&&(e.name==='OverconstrainedError'||e.name==='NotFoundError'))return camStart('');toast(CAMHELP[e&&e.name]||CAMHELP.NotAllowedError);return false}};
+const camStop=()=>{if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;camv.srcObject=null;cam.hidden=true;$('camb').classList.remove('on')};
+const camNext=async()=>{let list=[];try{list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){}
+  if(list.length<2){toast('Hanya satu kamera dijumpai. Sambung kamera kedua (USB, DroidCam, Camo) dan tekan ⇄ lagi.',3500);return}
+  const i=list.findIndex(d=>d.deviceId===camDev);camStart(list[(i+1)%list.length].deviceId)};
+const micToggle=async b=>{
+  if(micNode){try{micNode.disconnect()}catch(e){}micNode=null;micStream.getTracks().forEach(t=>t.stop());micStream=null;b.setAttribute('aria-pressed','false');toast('Mikrofon dimatikan.',2000);return}
+  try{audio();micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    micNode=ac.createMediaStreamSource(micStream);if(curTap)micNode.connect(curTap);b.setAttribute('aria-pressed','true');
+    toast('Mikrofon hidup: suara akan masuk dalam <b>rakaman</b> sahaja (tak keluar di speaker).',3500)}
+  catch(e){toast(e&&e.name==='NotFoundError'?'<b>Tiada mikrofon dijumpai.</b>':'<b>Mikrofon tak dibenarkan.</b> Buka fail index.html dalam Chrome atau Edge dan tekan Allow.')}};
+$('camb').addEventListener('click',e=>{e.currentTarget.blur();if(camStream)camStop();else camStart(camDev)});
+cam.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
+  if(c==='x')camStop();else if(c==='sw')camNext();else if(c==='sz'){cc.s=(cc.s+1)%SIZES.length;camSave();camPlace()}
+  else if(c==='sh'){cc.round=!cc.round;camSave();camPlace()}else if(c==='mi'){cc.mirror=!cc.mirror;camSave();camPlace()}else if(c==='mic')micToggle(b)});
+// seret kotak kamera
+let dg=null;
+cam.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=cam.getBoundingClientRect();dg={dx:e.clientX-r.left,dy:e.clientY-r.top};cam.setPointerCapture(e.pointerId);cam.classList.add('drag')});
+cam.addEventListener('pointermove',e=>{if(!dg)return;const r=cam.getBoundingClientRect(),m=12,W=innerWidth,H=innerHeight;
+  cc.fx=Math.min(1,Math.max(0,(e.clientX-dg.dx-m)/Math.max(1,W-r.width-2*m)));cc.fy=Math.min(1,Math.max(0,(e.clientY-dg.dy-m)/Math.max(1,H-r.height-2*m)));camPlace()});
+const dgEnd=()=>{if(!dg)return;dg=null;cam.classList.remove('drag');camSave()};
+cam.addEventListener('pointerup',dgEnd);cam.addEventListener('pointercancel',dgEnd);
+addEventListener('resize',()=>{if(!cam.hidden)camPlace()});
+document.addEventListener('fullscreenchange',()=>{if(!cam.hidden)setTimeout(camPlace,50)});
 let rec=null,recChunks=[],recStream=null,recT0=0,recTick=0;
 const toast=(h,ms)=>{$('toastm').innerHTML=h;$('toast').hidden=false;clearTimeout(toast.t);if(ms)toast.t=setTimeout(()=>$('toast').hidden=true,ms)};
 $('toastx').addEventListener('click',()=>$('toast').hidden=true);
@@ -445,7 +505,8 @@ const startRec=async()=>{
   catch(e){toast(HOWTO+'<br><small>Kalau kau sendiri tekan Batal, abaikan mesej ni.</small>');return}
   // bunyi diambil terus dari page (tik, fanfare, sorakan, bunga api), tak bergantung pada 'Share tab audio'
   let tap=null;
-  try{if(ac&&bus){tap=ac.createMediaStreamDestination();bus.connect(tap)}}catch(e){tap=null}
+  try{if(ac&&bus){tap=ac.createMediaStreamDestination();bus.connect(tap);if(micNode)micNode.connect(tap)}}catch(e){tap=null}
+  curTap=tap;
   // video sentiasa 1920x1080 penuh, walaupun saiz tetingkap berubah semasa rakaman
   const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=disp;try{await vid.play()}catch(e){}
   const cvr=document.createElement('canvas');cvr.width=1920;cvr.height=1080;const cr=cvr.getContext('2d');
@@ -459,7 +520,7 @@ const startRec=async()=>{
   const type=pickType();recChunks=[];
   try{rec=new MediaRecorder(recStream,type?{mimeType:type,videoBitsPerSecond:8e6,audioBitsPerSecond:192000}:undefined)}catch(e){clearInterval(painter);disp.getTracks().forEach(t=>t.stop());if(tap){try{bus.disconnect(tap)}catch(_){}}toast(HOWTO);return}
   rec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
-  rec.onstop=()=>{clearInterval(painter);vid.srcObject=null;recStream.getTracks().forEach(t=>t.stop());disp.getTracks().forEach(t=>t.stop());if(tap){try{bus.disconnect(tap)}catch(e){}}clearInterval(recTick);$('rec').classList.remove('on');$('rect').textContent='';root.classList.remove('recording');
+  rec.onstop=()=>{curTap=null;if(micNode&&tap){try{micNode.disconnect(tap)}catch(e){}}clearInterval(painter);vid.srcObject=null;recStream.getTracks().forEach(t=>t.stop());disp.getTracks().forEach(t=>t.stop());if(tap){try{bus.disconnect(tap)}catch(e){}}clearInterval(recTick);$('rec').classList.remove('on');$('rect').textContent='';root.classList.remove('recording');
     const mt=(rec.mimeType||type||'video/webm').split(';')[0],ext=mt.includes('mp4')?'mp4':'webm',blob=new Blob(recChunks,{type:mt});
     const d=new Date(),pad=n=>String(n).padStart(2,'0'),name=`cabutan-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.${ext}`;
     const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
@@ -467,7 +528,7 @@ const startRec=async()=>{
   disp.getVideoTracks()[0].addEventListener('ended',stopRec);
   rec.start(1000);recT0=Date.now();$('rec').classList.add('on');root.classList.add('recording');$('rec').setAttribute('aria-label','Henti rakaman');
   recTick=setInterval(()=>{const t=Math.floor((Date.now()-recT0)/1000);$('rect').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},500);
-  toast(!recStream.getAudioTracks().length?'Sedang merakam <b>tanpa bunyi</b>: pelayar ini tak benarkan bunyi page dirakam. Tekan butang merah untuk berhenti.':!sound?'Sedang merakam, tapi <b>bunyi page sedang dimatikan</b>. Tekan butang speaker untuk hidupkan bunyi.':'Sedang merakam dengan bunyi, skrin penuh 1920×1080. Tekan <b>R</b> atau butang merah untuk berhenti dan simpan video.',2500)};
+  toast(!recStream.getAudioTracks().length?'Sedang merakam <b>tanpa bunyi</b>: pelayar ini tak benarkan bunyi page dirakam. Tekan butang merah untuk berhenti.':!sound?'Sedang merakam, tapi <b>bunyi page sedang dimatikan</b>. Tekan butang speaker untuk hidupkan bunyi.':(micNode?'Sedang merakam dengan bunyi page dan <b>mikrofon</b>, skrin penuh 1920×1080.':'Sedang merakam dengan bunyi, skrin penuh 1920×1080.')+' Tekan <b>R</b> atau butang merah untuk berhenti dan simpan video.',2500)};
 $('rec').addEventListener('click',e=>{e.currentTarget.blur();if(rec)stopRec();else startRec()});
 
 // mod siaran (skrin penuh untuk projektor / live streaming)
@@ -484,6 +545,7 @@ addEventListener('mousemove',showUI);addEventListener('touchstart',showUI,{passi
 document.addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName))return;
   if(e.key==='f'||e.key==='F'){e.preventDefault();setPresent(!root.classList.contains('present'))}
   else if((e.key==='r'||e.key==='R')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(rec)stopRec();else startRec()}
+  else if((e.key==='c'||e.key==='C')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(camStream)camStop();else camStart(camDev)}
   else if(e.key==='Escape'&&!e.defaultPrevented&&!pOn&&root.classList.contains('present'))setPresent(false)});
 }
 </script>
