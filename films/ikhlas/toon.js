@@ -1,0 +1,20 @@
+// Enjin kartun kecil: garis tebal yang "bernafas" (3 lukisan, 8 fps), warna rata, tebal garis tetap pada skrin.
+export const W = 1080, H = 1920, C = document.getElementById('c').getContext('2d'), INK = '#26182b', PI = Math.PI, TAU = PI * 2;
+export const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => cl((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k, io = k => k * k * (3 - 2 * k), out = k => 1 - (1 - k) ** 3, back = k => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
+export const h = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+let M = [1, 0, 0, 1, 0, 0], ST = [], ph = 0; export const boil = t => { ph = Math.floor(t * 8) % 3; M = [1, 0, 0, 1, 0, 0]; ST = []; };
+export const mul = (a, b, c, d, e, f) => { const m = M; M = [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d, m[0] * e + m[2] * f + m[4], m[1] * e + m[3] * f + m[5]]; };
+export const g = (x, y, s, r, fn, sy) => { ST.push(M.slice()); mul(1, 0, 0, 1, x, y); if (r) mul(Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), 0, 0); if (s !== 1 || sy) mul(s, 0, 0, sy || Math.abs(s), 0, 0); fn(); M = ST.pop(); };
+const sc = () => Math.sqrt(Math.abs(M[0] * M[3] - M[1] * M[2])), P = (x, y) => { const X = M[0] * x + M[2] * y + M[4], Y = M[1] * x + M[3] * y + M[5], a = 1.8; return [X + a * Math.sin(X * .021 + Y * .013 + ph * 2.4), Y + a * Math.cos(X * .017 - Y * .023 + ph * 1.9)]; };
+function dense(p, smooth, closed) { const n = p.length, o = [], q = i => closed ? p[(i + n) % n] : p[cl(i, 0, n - 1)]; for (let i = 0; i < (closed ? n : n - 1); i++) { const a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2); for (let k = 0; k < 8; k++) { const u = k / 8; if (!smooth) { o.push([mix(b[0], c[0], u), mix(b[1], c[1], u)]); continue; } const f = j => .5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u * u * u); o.push([f(0), f(1)]); } } if (!closed) o.push(p[n - 1]); return o; }
+const trace = (p, closed) => { C.beginPath(); p.forEach((q, i) => { const [x, y] = P(...q); i ? C.lineTo(x, y) : C.moveTo(x, y); }); closed && C.closePath(); };
+const inkOn = (lw, c) => { C.lineWidth = lw; C.strokeStyle = c; C.lineJoin = C.lineCap = 'round'; C.stroke(); };
+// bentuk tertutup: isi rata, lukisan dalam (dipotong mengikut bentuk), kemudian garis
+export function sh(p, fill, o = {}) { const d = o.raw ? p : dense(p, o.sm !== false, true); trace(d, true); if (fill) { C.fillStyle = fill; C.fill(); } if (o.in) { C.save(); C.clip(); o.in(); C.restore(); trace(d, true); } if (o.lw !== 0) inkOn(o.lw || 8, o.ink || INK); }
+export const el = (x, y, rx, ry, f, o = {}) => sh(Array.from({ length: 36 }, (_, i) => [x + Math.cos(i / 36 * TAU) * rx, y + Math.sin(i / 36 * TAU) * ry]), f, { ...o, raw: 1 });
+export const ln = (p, lw = 7, c = INK, sm = true) => { trace(dense(p, sm, false)); inkOn(lw, c); };
+export const limb = (p, w, col, o = {}) => { const s = sc(), d = dense(p, true, false); trace(d); inkOn(w * s + 15, INK); trace(d); inkOn(w * s, col); if (o.shade) { C.save(); trace(d); inkOn(w * s, col); C.restore(); } };
+export const flat = (p, f, sm = true) => sh(p, f, { lw: 0, sm }), flatE = (x, y, a, b, f) => el(x, y, a, b, f, { lw: 0 });
+export function rays(x, y, a, b, r, n = 14) { C.fillStyle = a; C.fillRect(0, 0, W, H); C.fillStyle = b; for (let i = 0; i < n; i++) { const q = i / n * TAU + r; C.beginPath(); C.moveTo(x, y); C.lineTo(x + Math.cos(q) * 2600, y + Math.sin(q) * 2600); C.lineTo(x + Math.cos(q + PI / n) * 2600, y + Math.sin(q + PI / n) * 2600); C.fill(); } }
+export function txt(s, x, y, size, c = '#fff', o = {}) { C.save(); C.translate(x, y); C.rotate(o.r || 0); C.scale(o.s || 1, o.s || 1); C.font = `800 ${size}px Baloo`; C.textAlign = o.al || 'center'; C.textBaseline = 'middle'; C.lineJoin = 'round'; if (o.st !== 0) { C.lineWidth = o.st || size * .26; C.strokeStyle = o.ink || INK; C.strokeText(s, 0, 0); } C.fillStyle = c; C.fillText(s, 0, 0); C.restore(); }
+export const tw = (s, size) => { C.font = `800 ${size}px Baloo`; return C.measureText(s).width; };
