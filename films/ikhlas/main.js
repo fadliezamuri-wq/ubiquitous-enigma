@@ -42,5 +42,5 @@ function caption(t) { const L = TL.lines.find(l => t >= l[1] && t < l[2] && l[3]
 window.DUR = TL.dur; window.EV = [];
 window.render = t => { READ = []; const T = Math.floor(t * 12 + 1e-6) / 12; boil(t); C.globalAlpha = 1; C.fillStyle = '#000'; C.fillRect(0, 0, W, H); const E = TL.edit || S.map((q, i) => [q[0], i]); let i = E.length - 1; while (i > 0 && t < E[i][0] - 1e-6) i--;   // edit: [mula, babak | pose ustaz, laju, anjak]
   const [t0, k, v = 1, o = 0] = E[i], u = (t - t0) * v + o; typeof k === 'string' ? ustaz(T, u, k) : S[k][1](t, T, u); caption(t);
-  if (TL.channel) { const e = TL.dur - 2.5, b = back(seg(t, e, e + .35)); if (t < e) { C.globalAlpha = .85; txt(TL.channel, 540, 165, 38, '#fff', { st: 9 }); C.globalAlpha = 1; } else { txt('Ikuti ' + TL.channel, 540, 712, 66, '#fff', { s: Math.max(.01, b) }); rd('saluran', 'Ikuti ' + TL.channel, 150, 675, 930, 750); } } };
+  if (TL.channel) { const e = TL.dur - 3.3, b = back(seg(t, e, e + .35)); if (t < e) { C.globalAlpha = .85; txt(TL.channel, 540, 165, 38, '#fff', { st: 9 }); C.globalAlpha = 1; } else { txt('Ikuti ' + TL.channel, 540, 712, 66, '#fff', { s: Math.max(.01, b) }); rd('saluran', 'Ikuti ' + TL.channel, 150, 675, 930, 750); } } };
 window.TEXTS = () => READ.slice(); window.READY = true;
