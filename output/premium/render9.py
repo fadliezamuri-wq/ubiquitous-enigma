@@ -380,11 +380,18 @@ def person(kop="white", baju=(246, 243, 236), mic=False, hair=(40, 38, 46), mout
         d.line(S_(*p, *q), fill=col, width=wdt*s, joint="curve")
         for pt in (p, q): r = wdt/2; d.ellipse(S_(pt[0]-r, pt[1]-r, pt[0]+r, pt[1]+r), fill=col)
     limb((225, 720), (250, 1010), 140, bj); limb((775, 720), (750, 1010), 140, bsh)
-    limb((250, 1030), (470, 1035), 125, bj); limb((750, 1030), (545, 1015), 125, bsh)
-    # hands: left under, right over
-    d.ellipse(S_(420, 990, 575, 1095), fill=SKIN_SH, outline=INK, width=lw)
-    d.rounded_rectangle(S_(470, 960, 640, 1060), radius=48*s, fill=SKIN, outline=INK, width=lw)
-    for k in range(3): d.arc(S_(470+k*32, 985, 520+k*32, 1045), 120, 240, fill=INK, width=3*s)
+    if L.get("pose") == "doa":   # berdoa: forearms up, both palms open and cupped in front of the chest
+        limb((250, 1030), (360, 900), 125, bj); limb((750, 1030), (640, 900), 125, bsh)
+        for cx_, sh_ in ((395, SKIN), (605, SKIN_SH)):
+            d.rounded_rectangle(S_(cx_-85, 760, cx_+85, 930), radius=70*s, fill=sh_, outline=INK, width=lw)
+            for k in range(4): d.line(S_(cx_-60+k*40, 790, cx_-60+k*40, 850), fill=INK, width=3*s)
+            d.arc(S_(cx_-55, 860, cx_+55, 920), 200, 340, fill=INK, width=3*s)
+    else:
+        limb((250, 1030), (470, 1035), 125, bj); limb((750, 1030), (545, 1015), 125, bsh)
+        # hands: left under, right over
+        d.ellipse(S_(420, 990, 575, 1095), fill=SKIN_SH, outline=INK, width=lw)
+        d.rounded_rectangle(S_(470, 960, 640, 1060), radius=48*s, fill=SKIN, outline=INK, width=lw)
+        for k in range(3): d.arc(S_(470+k*32, 985, 520+k*32, 1045), 120, 240, fill=INK, width=3*s)
     # head
     d.ellipse(S_(310, 360, 380, 470), fill=SKIN_SH, outline=INK, width=lw); d.ellipse(S_(620, 360, 690, 470), fill=SKIN_SH, outline=INK, width=lw)
     if avatar is True:
@@ -520,7 +527,95 @@ def make_bg():
     img = np.repeat(col[:, None, :], W, 1).reshape(H, W, 3)
     img *= (1 - 0.018*(np.arange(H) % 6 < 3))[:, None, None]            # fine horizontal lines
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
-def make_kaaba_bg():
+def make_mountain_bg():
+    """night on a high summit: starry sky, moon, layered ridges far below, rocky peak the figure stands on"""
+    y = np.linspace(0, 1, H)[:, None]
+    c0, c1, c2 = np.array([8, 12, 34]), np.array([30, 36, 84]), np.array([84, 70, 110])
+    col = np.where(y < 0.5, c0 + (c1-c0)*(y/0.5), c1 + (c2-c1)*np.clip((y-0.5)/0.25, 0, 1))
+    im = Image.fromarray(np.repeat(col[:, None, :], W, 1).reshape(H, W, 3).astype(np.uint8)).convert("RGBA")
+    r = np.random.default_rng(11); st = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(st)
+    for k in range(420):
+        x, yy = r.uniform(0, W), r.uniform(0, H*0.72)*r.uniform(0.35, 1); a = int(r.uniform(90, 255)); rr = r.choice([1, 1, 1.5, 2, 2.6])
+        d.ellipse([x-rr, yy-rr, x+rr, yy+rr], fill=(255, 250, 235, a))
+    for k in range(900):   # milky way band
+        t_ = r.uniform(0, 1); x = W*t_ + r.normal(0, 60); yy = 120 + 520*t_ + r.normal(0, 55); d.point((x, yy), fill=(220, 210, 255, int(r.uniform(40, 120))))
+    im.alpha_composite(st.filter(ImageFilter.GaussianBlur(0.6))); im.alpha_composite(st)
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dg = ImageDraw.Draw(gl)
+    dg.ellipse([800, 500, 1000, 700], fill=(255, 240, 200, 70)); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(60)))
+    d = ImageDraw.Draw(im); d.ellipse([840, 540, 960, 660], fill=(255, 246, 220, 255)); d.ellipse([872, 526, 992, 646], fill=tuple(int(v) for v in col[int(0.3*H)]) + (255,))
+    for k, (base, amp, colr) in enumerate([(1180, 90, (52, 52, 96)), (1290, 70, (40, 40, 78)), (1400, 60, (30, 30, 60))]):
+        xs = np.arange(0, W+40, 40); ys = base - amp*np.abs(np.sin(xs/(170+60*k) + k*1.7)) - r.uniform(0, 25, len(xs))
+        d.polygon([(0, H)] + list(zip(xs, ys)) + [(W, H)], fill=colr + (255,))
+        if k == 1:
+            for j in range(26): x = r.uniform(0, W); yl = 1330+r.uniform(0, 60); d.ellipse([x-2, yl-2, x+2, yl+2], fill=(255, 210, 120, 200))
+    mist = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dm = ImageDraw.Draw(mist)
+    dm.rectangle([0, 1260, W, 1440], fill=(170, 170, 210, 60)); im.alpha_composite(mist.filter(ImageFilter.GaussianBlur(50)))
+    return im
+def make_rock():
+    """summit rock in front of the praying figure's legs, with cool moonlight on its edge"""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    pts = [(0, 1700), (120, 1620), (260, 1560), (400, 1530), (540, 1500), (690, 1530), (830, 1570), (960, 1630), (W, 1680), (W, H), (0, H)]
+    d.polygon(pts, fill=(26, 24, 40, 255)); d.line(pts[:9], fill=(120, 124, 170, 255), width=5)
+    for a_, b_ in [((300, 1600), (380, 1700)), ((620, 1580), (560, 1720)), ((820, 1640), (900, 1760))]: d.line([a_, b_], fill=(48, 46, 66, 255), width=4)
+    return im
+def make_room_bg():
+    """dark room at night: wall, window with crescent moon and stars, wooden floor, a prayer mat"""
+    y = np.linspace(0, 1, H)[:, None]
+    c0, c1 = np.array([14, 16, 34]), np.array([30, 28, 52])
+    col = c0 + (c1-c0)*y
+    im = Image.fromarray(np.repeat(col[:, None, :], W, 1).reshape(H, W, 3).astype(np.uint8)).convert("RGBA"); d = ImageDraw.Draw(im)
+    d.rectangle([0, 1070, W, H], fill=(34, 24, 22, 255))                       # floor
+    for k in range(8): d.line([(0, 1070+k*70+k*k*6), (W, 1070+k*70+k*k*6)], fill=(44, 32, 28, 255), width=3)
+    wx0, wy0, wx1, wy1 = 640, 560, 960, 880                                       # window
+    sky = Image.new("RGBA", (wx1-wx0, wy1-wy0), (20, 30, 70, 255)); ds = ImageDraw.Draw(sky); r = np.random.default_rng(3)
+    for k in range(60): x_, y_ = r.uniform(0, wx1-wx0), r.uniform(0, wy1-wy0); rr = r.choice([1, 1.5, 2]); ds.ellipse([x_-rr, y_-rr, x_+rr, y_+rr], fill=(255, 250, 230, int(r.uniform(120, 255))))
+    ds.ellipse([190, 50, 270, 130], fill=(255, 244, 214, 255)); ds.ellipse([212, 40, 292, 120], fill=(20, 30, 70, 255))
+    im.alpha_composite(sky, (wx0, wy0))
+    d.rectangle([wx0, wy0, wx1, wy1], outline=(70, 52, 40, 255), width=16); d.line([((wx0+wx1)//2, wy0), ((wx0+wx1)//2, wy1)], fill=(70, 52, 40, 255), width=10)
+    d.line([(wx0, (wy0+wy1)//2), (wx1, (wy0+wy1)//2)], fill=(70, 52, 40, 255), width=10)
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dg = ImageDraw.Draw(gl); dg.polygon([(wx0, wy1), (wx1, wy1), (wx1+120, 1200), (wx0-60, 1200)], fill=(120, 140, 220, 30))
+    im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(20)))
+    # sejadah in perspective, mihrab end on the left
+    mat = [(150, 1000), (930, 1000), (990, 1110), (90, 1110)]
+    d.polygon(mat, fill=(128, 28, 40, 255), outline=(214, 170, 80, 255), width=6)
+    d.polygon([(185, 1012), (895, 1012), (945, 1098), (135, 1098)], outline=(214, 170, 80, 255), width=3)
+    d.polygon([(200, 1092), (205, 1030), (240, 1014), (275, 1030), (280, 1092)], outline=(214, 170, 80, 255), width=4)
+    for k in range(6): x_ = 360+k*95; d.ellipse([x_, 1040, x_+40, 1070], outline=(190, 140, 70, 255), width=3)
+    return im
+def make_boy():
+    """boy in sujud, side view facing left (towards the qibla), white baju and kopiah. Full-frame RGBA, drawn at 2x"""
+    s = 2; im = Image.new("RGBA", (W*s, H*s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    P = lambda *xy: [v*s for v in xy]; ink = (40, 34, 40, 255); bj, bs = (246, 244, 238, 255), (214, 212, 206, 255); lw = 6*s
+    skin, skin_s = (232, 186, 146, 255), (212, 164, 124, 255)
+    # feet / lower legs along the mat
+    d.rounded_rectangle(P(600, 1030, 860, 1080), radius=24*s, fill=bs, outline=ink, width=lw)
+    d.ellipse(P(830, 1040, 885, 1082), fill=skin_s, outline=ink, width=lw)
+    # thigh + back + hips (one robe shape)
+    d.polygon(P(430, 930, 520, 880, 650, 850, 720, 880, 730, 960, 690, 1060, 600, 1060, 560, 990, 470, 1010), fill=bj, outline=ink)
+    d.line(P(430, 930, 520, 880, 650, 850, 720, 880, 730, 960, 690, 1060), fill=ink, width=lw, joint="curve")
+    d.line(P(600, 1060, 640, 960), fill=bs, width=10*s)
+    # arm: shoulder -> elbow -> hand flat on the mat
+    d.line(P(470, 960, 430, 1035, 320, 1060), fill=ink, width=48*s, joint="curve"); d.line(P(470, 960, 430, 1035, 320, 1060), fill=bj, width=36*s, joint="curve")
+    d.ellipse(P(268, 1046, 330, 1082), fill=skin, outline=ink, width=lw)
+    # head down, forehead on the mat; kopiah towards the qibla
+    d.ellipse(P(330, 960, 450, 1072), fill=skin, outline=ink, width=lw)
+    d.chord(P(316, 950, 440, 1074), 110, 250, fill=bj, outline=ink, width=lw)
+    d.arc(P(395, 1000, 430, 1040), 300, 60, fill=skin_s, width=4*s)       # ear
+    return im.resize((W, H), Image.LANCZOS)
+def draw_sujud(c, t, e):
+    """candle with flickering flame and warm glow, then the boy (slow breathing, a faint sob now and then)"""
+    fl = 0.85 + 0.1*math.sin(t*13.1) + 0.06*math.sin(t*7.3+1) + 0.04*math.sin(t*29)
+    gl = GLOW.copy(); gl.putalpha(gl.split()[3].point(lambda v, f=fl: int(v*f))); c.alpha_composite(gl)
+    d = ImageDraw.Draw(c); cx, top = 175, 930
+    d.rectangle([cx-24, top, cx+24, 1045], fill=(246, 238, 220, 255), outline=(60, 50, 50, 255), width=4)
+    d.ellipse([cx-24, top-8, cx+24, top+8], fill=(255, 250, 236, 255), outline=(60, 50, 50, 255), width=3)
+    d.ellipse([cx-46, 1036, cx+46, 1056], fill=(170, 140, 90, 255), outline=(60, 50, 50, 255), width=3)
+    h = 46*fl; sw = 3*math.sin(t*5.7)
+    d.ellipse([cx-12+sw, top-8-h, cx+12+sw, top-4], fill=(255, 200, 90, 255)); d.ellipse([cx-6+sw, top-8-h*0.6, cx+6+sw, top-6], fill=(255, 246, 210, 255))
+    d.line([(cx, top-10), (cx, top-2)], fill=(40, 30, 30, 255), width=3)
+    sob = 2.2*max(0, math.sin(t*0.9))**8*math.sin(t*22); br = 0.012*math.sin(2*math.pi*t/4.2)
+    b = BOY.resize((W, int(H*(1+br))), Image.BICUBIC); c.alpha_composite(b, (0, int(-1072*br + sob)))
+
     """Masjidil Haram at night: sky, clock tower, minarets, lit arcades, the Kaaba, white marble mataf"""
     y = np.linspace(0, 1, H)[:, None]
     c0, c1, c2 = np.array([12, 18, 44]), np.array([38, 46, 92]), np.array([120, 96, 96])
@@ -561,7 +656,14 @@ def make_kaaba_bg():
     d.rectangle([kx1-150, ky1-300, kx1-70, ky1-40], fill=(200, 164, 76, 255), outline=(150, 116, 46, 255), width=4)
     d.rectangle([kx0, ky1-18, kx1, ky1], fill=(196, 190, 180, 255))
     return im
-BG = make_kaaba_bg() if KAABA else make_bg()
+GUNUNG = bool(JJ) and JJ.get("scene") == "gunung"
+SUJUD = bool(JJ) and JJ.get("scene") == "sujud"
+BG = make_kaaba_bg() if KAABA else make_mountain_bg() if GUNUNG else make_room_bg() if SUJUD else make_bg()
+if SUJUD:
+    BOY = make_boy(); g_ = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dg_ = ImageDraw.Draw(g_)
+    dg_.ellipse([-260, 620, 620, 1380], fill=(255, 170, 70, 120)); dg_.ellipse([60, 820, 300, 1080], fill=(255, 210, 120, 140))
+    GLOW = g_.filter(ImageFilter.GaussianBlur(90))
+ROCK = make_rock() if GUNUNG else None
 PHOTO = JOB in ()
 if PHOTO:
     import cv2; sys.path.insert(0, S); import mouth
@@ -591,19 +693,20 @@ if FEMALE:
             (muslimah((196, 214, 232), (226, 232, 240)), 830, 650, 0.74, 2.1), (muslimah((236, 200, 210), (244, 232, 236)), 1130, 700, 0.8, 3.0)]
     SKIN, SKIN_SH = _old
 BACK_IMG = []
-if KAABA: BACK = []
+if KAABA or GUNUNG or SUJUD: BACK = []
 for spr, x, y, sc, ph in BACK:
     sp = spr.resize((int(1000*sc), int(1500*sc)), Image.LANCZOS)
     arr = np.asarray(sp).astype(np.float32); arr[..., :3] = arr[..., :3]*0.9 + np.array([246, 236, 212])*0.1
     BACK_IMG.append((Image.fromarray(arr.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6)), x, y, ph))
 FADE = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-fa = np.zeros((H, W, 4), np.uint8); fa[..., :3] = (252, 251, 248)
+fa = np.zeros((H, W, 4), np.uint8); fa[..., :3] = (20, 18, 32) if GUNUNG or SUJUD else (252, 251, 248)
 fa[..., 3] = (np.clip((np.arange(H)-1500)/420, 0, 1)**1.3*235).astype(np.uint8)[:, None]
 FADE = Image.fromarray(fa, "RGBA")
 
 # ---------------- text ----------------
 FA = ImageFont.truetype(f"{S}/npm/font/package/files/amiri-quran-arabic-400-normal.woff", 74, layout_engine=ImageFont.Layout.RAQM)
 FT = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", 37)
+FTB = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", 48)
 FTI = ImageFont.truetype("/usr/share/fonts/opentype/inter/InterDisplay-MediumItalic.otf", 62)
 FTS = ImageFont.truetype("/usr/share/fonts/opentype/inter/InterDisplay-MediumItalic.otf", 36)
 RTL = dict(direction="rtl"); LH = 116
@@ -625,29 +728,31 @@ for seg in SEGS:
     for li, (ln, lw) in enumerate(lines):
         x = W/2 + lw/2
         for i, wd, wl in ln: pos[i] = (x - wl, li*LH); x -= wl + sp
-    seg["pos"], seg["nl"] = pos, len(lines)
+    seg["pos"], seg["nl"] = pos, (len(lines) if words else 0)
     seg["spr"] = {c: [word_sprite(wd, col) for wd in words] for c, col in (("g", GOLD), ("w", WHITE), ("d", DIM))}
-    tr = Image.new("RGBA", (W, 420), (0, 0, 0, 0)); d = ImageDraw.Draw(tr); y = 10; line, out = "", []
+    ft_, lh_ = (FT, 47) if words else (FTB, 62)
+    tr = Image.new("RGBA", (W, 520), (0, 0, 0, 0)); d = ImageDraw.Draw(tr); y = 10; line, out = "", []
     for wd in seg["tr"].split():
-        if FT.getlength(line+" "+wd) > 860 and line: out.append(line); line = wd
+        if ft_.getlength(line+" "+wd) > (860 if words else 900) and line: out.append(line); line = wd
         else: line = (line+" "+wd).strip()
     out.append(line)
-    for ln in out: d.text((W/2, y), ln, font=FT, fill=WHITE, anchor="ma"); y += 47
+    for ln in out: d.text((W/2, y), ln, font=ft_, fill=WHITE, anchor="ma"); y += lh_
     seg["tr_img"] = shadowed(tr, 4, 1.6)
-    seg["h"] = seg["nl"]*LH + 115 + y
+    seg["tr_y"] = seg["nl"]*LH + 115 if words else 0
+    seg["h"] = seg["tr_y"] + y
 bb_ = np.zeros((1000, W, 4), np.uint8); yy_ = np.linspace(-1, 1, 1000)[:, None]
 bb_[..., 3] = (np.exp(-(yy_*2.2)**2)*95).astype(np.uint8).repeat(W, 1); bb_[..., :3] = (60, 42, 24)
 BAND = Image.fromarray(bb_, "RGBA")
 TITLE_IMG = Image.new("RGBA", (W, 240), (0, 0, 0, 0)); td = ImageDraw.Draw(TITLE_IMG)
-td.text((W/2, 20), TITLE[0], font=FTI, fill=(255, 255, 255, 255) if KAABA else (28, 26, 24, 255), anchor="ma")
-td.text((W/2, 105), TITLE[1], font=FTS, fill=(240, 220, 170, 255) if KAABA else (60, 52, 40, 230), anchor="ma")
+td.text((W/2, 20), TITLE[0], font=FTI, fill=(255, 255, 255, 255) if KAABA or GUNUNG or SUJUD else (28, 26, 24, 255), anchor="ma")
+td.text((W/2, 105), TITLE[1], font=FTS, fill=(240, 220, 170, 255) if KAABA or GUNUNG or SUJUD else (60, 52, 40, 230), anchor="ma")
 QARI = {"jinn": "Qari: Nidhoil Ibrahim  •  @nidhoil_ibrahim", "fatir": "Suara: @everyday.tilawah", "zalzalah": "Qari: Zakaria Mohammed", "yunus": "Qari: Zakaria Mohammed", "nahl1": "Qari: Muhammed Yahya Yildizhan", "nahl2": "Qari: Muhammed Yahya Yildizhan", "nahl3": "Qari: Muhammed Yahya Yildizhan", "baqarah154": "Sumber: Masjid As-Sunnah  •  @sunnahmoschee",
         "kahf4": "Qari: Adi Amar Haikal Husin", "kahf2": "Qariah: Mennatallah Ramadan", "saff": "Qariah: Mennatallah Ramadan",
         "furqan67": "Qariah: Mennatallah Ramadan", "qalam": "Suara: @qo_ran07", "kursi": "Qari: @muzammilhb"}.get(JOB) if not JJ else JJ["qari"]
 if QARI:
     td.rounded_rectangle([W/2 - FTS.getlength(QARI)/2 - 26, 156, W/2 + FTS.getlength(QARI)/2 + 26, 212], radius=28,
-                         fill=(255, 255, 255, 40) if KAABA else (60, 46, 30, 28))
-    td.text((W/2, 164), QARI, font=FTS, fill=(255, 255, 255, 255) if KAABA else (70, 56, 36, 255), anchor="ma")
+                         fill=(255, 255, 255, 40) if KAABA or GUNUNG or SUJUD else (60, 46, 30, 28))
+    td.text((W/2, 164), QARI, font=FTS, fill=(255, 255, 255, 255) if KAABA or GUNUNG or SUJUD else (70, 56, 36, 255), anchor="ma")
 INTRO_IMG = None
 if INTRO:
     FIN = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", 50)
@@ -658,6 +763,7 @@ if INTRO:
     out_.append(line)
     for ln in out_: d_.text((W/2, y_), ln, font=FIN, fill=(255, 255, 255, 255), anchor="ma"); y_ += 66
     INTRO_IMG = shadowed(ti, 4, 1.6); INTRO_H = y_
+if SUJUD: FRONT = Image.new("RGBA", (1150, 1725), (0, 0, 0, 0)); FACES = False
 def smooth01(x): x = min(1, max(0, x)); return x*x*(3-2*x)
 
 def frame(i):
@@ -673,6 +779,7 @@ def frame(i):
     for spr, x, y, ph in BACK_IMG:
         br = math.sin(2*math.pi*t/5.2 + ph)
         c.alpha_composite(spr, (int(x), int(y + 3*br)))
+    if SUJUD: draw_sujud(c, t, e)
     # imam: breathing + slight sway, very slow push-in
     br = math.sin(2*math.pi*t/4.6); sc = 1.0 + 0.004*br + 0.008*e
     if PHOTO:   # real photo cut-out, jaw-drop lip-sync
@@ -687,7 +794,10 @@ def frame(i):
         md.line([cx-30*k_, cy, cx+30*k_, cy], fill=(110, 55, 50, 255), width=4)
     if not PHOTO:
         f = f.rotate(0.5*math.sin(2*math.pi*t/7.7), resample=Image.BICUBIC, center=(575*sc, 1725*sc))
-        c.alpha_composite(f, (int(W/2 - 575*sc + (190 if KAABA else 0)), int(330 - 4*br - (1725*sc-1725))))
+        if GUNUNG:   # smaller figure standing on the summit
+            f = f.resize((int(f.width*0.7), int(f.height*0.7)), Image.BICUBIC)
+            c.alpha_composite(f, (int(W/2 - f.width/2), int(560 - 4*br))); c.alpha_composite(ROCK)
+        else: c.alpha_composite(f, (int(W/2 - 575*sc + (190 if KAABA else 0)), int(330 - 4*br - (1725*sc-1725))))
     c.alpha_composite(FADE)
     z = 1 + 0.05*t/DUR
     if z > 1.001:
@@ -708,7 +818,7 @@ def frame(i):
             x, y = seg["pos"][k]
             key = ("g" if cur == nw-1 else "d") if k == nw else ("g" if k == cur else "w" if k < cur else "d")
             lay.alpha_composite(seg["spr"][key][k], (int(x-20), int(y)))
-        lay.alpha_composite(seg["tr_img"], (0, seg["nl"]*LH + 115))
+        lay.alpha_composite(seg["tr_img"], (0, seg["tr_y"]))
         lay.putalpha(lay.split()[3].point(lambda v, f=fa_: int(v*f)))
         ty = int(min(1320 - seg["h"]/2, 1480 - seg["h"]) + 14*(1-fa_))
         band = BAND.copy(); band.putalpha(band.split()[3].point(lambda v, f=fa_: int(v*f)))
