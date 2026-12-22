@@ -1,0 +1,100 @@
+[
+{
+"id": "d1",
+"text": "Ya Allah, Kau lebih tahu tentang hidupku daripada diriku sendiri.",
+"say": "Ya Allah, Kau lebih tahu tentang hidupku daripada diriku sendiri.",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d2",
+"text": "Kau tahu apa yang sedang aku lalui,",
+"say": "Kau tahu apa yang sedang aku lalui,",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d3",
+"text": "apa yang aku fikirkan,",
+"say": "apa yang aku fikirkan,",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d4",
+"text": "apa yang aku sembunyikan daripada manusia,",
+"say": "apa yang aku sembunyikan daripada manusia,",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d5",
+"text": "dan apa yang aku harapkan dalam diam.",
+"say": "dan apa yang aku harapkan dalam diam.",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d6",
+"text": "Ya Allah, tenangkan hatiku dengan rahmat-Mu.",
+"say": "Ya Allah, tenangkan hatiku dengan rahmatmu.",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d7",
+"text": "Janganlah Kau biarkan aku terlalu risau tentang perkara yang belum berlaku.",
+"say": "Janganlah Kau biarkan aku terlalu risau tentang perkara yang belum berlaku.",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d8",
+"text": "Jangan biarkan aku takut kepada masa depan,",
+"say": "Jangan biarkan aku takut kepada masa depan,",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d8b",
+"text": "sedangkan masa depanku berada dalam pengetahuan dan aturan-Mu.",
+"say": "sedangkan masa depanku berada dalam pengetahuan dan aturanmu.",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d9",
+"text": "Janganlah Kau biarkan aku tenggelam dalam kesedihan yang berlarutan.",
+"say": "Janganlah Kau biarkan aku tenggelam dalam kesedihan yang berlarutan.",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d10",
+"text": "Sembuhkanlah apa yang aku tak mampu sembuhkan,",
+"say": "Sembuhkanlah apa yang aku tak mampu sembuhkan,",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d11",
+"text": "cabutlah ketakutan yang membelenggu diriku,",
+"say": "cabutlah ketakutan yang membelenggu diriku,",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d12",
+"text": "dan kurniakan aku kebahagiaan yang tidak disangka-sangka.",
+"say": "dan kurniakan aku kebahagiaan yang tidak disangka sangka.",
+"rate": "-20%",
+"pitch": "-6Hz"
+},
+{
+"id": "d13",
+"text": "Amin.",
+"say": "Amin.",
+"rate": "-20%",
+"pitch": "-6Hz"
+}
+]
