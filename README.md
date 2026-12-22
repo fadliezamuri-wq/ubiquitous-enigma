@@ -43,3 +43,9 @@ mengikut turutan yang betul sebelum masa tamat. Hantu tu hanya hilang selepas su
 | 5 | Hantu Raya | Ayat al-Kursi |
 
 Cara main: buka `game/index.html` dalam pelayar (tak perlu install apa-apa). Pakai fon telinga.
+
+## Skill: sitinazeerah
+
+Skill Claude Code untuk hasilkan filem pendek dengan kod, guna gaya dan panduan
+[Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) oleh Lemomo (LemoLab). Taip `/sitinazeerah` dan topik video.
+Pustaka dimuat turun ke `~/.sitinazeerah/` pada kali pertama; lesennya ada dalam fail `LICENSE` di sana.
