@@ -43,3 +43,5 @@ films/*/stills/
 films/sabar/sabar.mp4
 # Uses the audio of a supplied video: keep out of the repository
 films/ikhlas-asal/ikhlas-asal.mp4
+# Uses the audio of a supplied video: keep out of the repository
+films/doa-ibu/doa-ibu.mp4
