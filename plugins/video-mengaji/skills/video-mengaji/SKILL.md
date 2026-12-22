@@ -89,3 +89,6 @@ For a series, give a short opening line per part plus one shared footer, and adv
 
 ## Monetisation note
 Re-uploading other reciters' audio is high-risk for YouTube Content ID, TikTok originality and Facebook unoriginal-content checks. The spoken intro, cartoon visuals and translation add original value, but advise the user to credit the qari and, where possible, get written permission.
+
+## 3D version
+For a 3D (Remotion + Three.js) version, such as a boy in sujud on a ship in a storm, or in a room by candlelight, use the `video-3d` skill in this plugin.
