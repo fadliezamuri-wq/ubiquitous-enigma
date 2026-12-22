@@ -41,3 +41,5 @@ films/*/out/
 films/*/stills/
 # Contains third-party lecture footage: keep out of the repository
 films/sabar/sabar.mp4
+# Uses the audio of a supplied video: keep out of the repository
+films/ikhlas-asal/ikhlas-asal.mp4
