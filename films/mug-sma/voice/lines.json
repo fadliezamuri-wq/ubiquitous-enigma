@@ -1,0 +1,42 @@
+[
+ {
+  "id": "v1",
+  "text": "Mug kosong? Bosan!",
+  "say": "Mug, kosong? Bosan!",
+  "rate": "+2%"
+ },
+ {
+  "id": "v2a",
+  "text": "Yang ini lain.",
+  "rate": "+0%"
+ },
+ {
+  "id": "v2b",
+  "text": "Join SMA, to see the world!",
+  "say": "Join SMA. To see the world!",
+  "rate": "-15%",
+  "voice": "en-SG-LunaNeural"
+ },
+ {
+  "id": "v3",
+  "text": "Tuangkan kopi, hirup perlahan-lahan.",
+  "say": "Tuangkan kopi, hirup perlahan-lahan.",
+  "rate": "-6%"
+ },
+ {
+  "id": "v4",
+  "text": "Terus rasa macam belayar!",
+  "rate": "+0%"
+ },
+ {
+  "id": "v5",
+  "text": "Pagi, siang, petang, malam.",
+  "rate": "-8%"
+ },
+ {
+  "id": "v6",
+  "text": "Mug SMA. Jom, dapatkan satu!",
+  "say": "Mug SMA. Jom, dapatkan satu!",
+  "rate": "-4%"
+ }
+]

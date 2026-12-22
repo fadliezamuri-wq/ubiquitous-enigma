@@ -1,0 +1,57 @@
+{
+ "dur": 29,
+ "bpm": 120,
+ "shots": {
+  "s1": 0,
+  "s2": 4,
+  "s3": 10,
+  "s4": 14,
+  "s5": 18,
+  "s6": 22
+ },
+ "lines": [
+  {
+   "id": "v1",
+   "t": 0.4,
+   "c1": 3.9,
+   "text": "Mug kosong? Bosan!"
+  },
+  {
+   "id": "v2a",
+   "t": 4.4,
+   "c1": 5.95,
+   "text": "Yang ini lain."
+  },
+  {
+   "id": "v2b",
+   "t": 6.0,
+   "c1": 9.95,
+   "text": "Join SMA, to see the world!"
+  },
+  {
+   "id": "v3",
+   "t": 10.2,
+   "c1": 13.6,
+   "text": "Tuangkan kopi, hirup perlahan-lahan."
+  },
+  {
+   "id": "v4",
+   "t": 14.7,
+   "c1": 17.7,
+   "text": "Terus rasa macam belayar!"
+  },
+  {
+   "id": "v5",
+   "t": 18.1,
+   "c1": 21.9,
+   "text": "Pagi, siang, petang, malam.",
+   "nosub": true
+  },
+  {
+   "id": "v6",
+   "t": 22.6,
+   "c1": 28.8,
+   "text": "Mug SMA. Jom, dapatkan satu!"
+  }
+ ]
+}

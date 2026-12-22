@@ -1,0 +1,27 @@
+1
+00:00:00,400 --> 00:00:03,900
+Mug kosong? Bosan!
+
+2
+00:00:04,400 --> 00:00:05,950
+Yang ini lain.
+
+3
+00:00:06,000 --> 00:00:09,950
+Join SMA, to see the world!
+
+4
+00:00:10,200 --> 00:00:13,600
+Tuangkan kopi, hirup perlahan-lahan.
+
+5
+00:00:14,700 --> 00:00:17,700
+Terus rasa macam belayar!
+
+6
+00:00:18,100 --> 00:00:21,900
+Pagi, siang, petang, malam.
+
+7
+00:00:22,600 --> 00:00:28,800
+Mug SMA. Jom, dapatkan satu!

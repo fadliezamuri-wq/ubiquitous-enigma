@@ -35,3 +35,7 @@ coverage/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Film working files
+films/*/out/
+films/*/stills/
