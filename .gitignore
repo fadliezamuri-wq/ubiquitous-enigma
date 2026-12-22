@@ -39,3 +39,5 @@ Thumbs.db
 # Film working files
 films/*/out/
 films/*/stills/
+# Contains third-party lecture footage: keep out of the repository
+films/sabar/sabar.mp4
