@@ -178,28 +178,28 @@ const CameraRig: React.FC<{pos: THREE.Vector3; look: THREE.Vector3}> = ({pos, lo
   return null;
 };
 
-const Scene: React.FC<{t: number}> = ({t}) => {
-  const F = flash(t);
-  const {pos, look} = camAt(t);
+const Scene: React.FC<{t: number; T: number}> = ({t, T}) => {
+  const F = flash(T);
+  const {pos, look} = camAt(T);
   const sejadah = useMemo(() => { const c = document.createElement('canvas'); c.width = 512; c.height = 1024; const g = c.getContext('2d')!;
     g.fillStyle = '#1f4a3a'; g.fillRect(0, 0, 512, 1024); g.strokeStyle = '#d6b060'; g.lineWidth = 12; g.strokeRect(18, 18, 476, 988); g.lineWidth = 5; g.strokeRect(46, 46, 420, 932);
     g.beginPath(); g.moveTo(120, 380); g.lineTo(120, 170); g.quadraticCurveTo(256, 40, 392, 170); g.lineTo(392, 380); g.stroke();
     const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx; }, []);
   // ----- the man on the bed: pose, head direction, eyes, tears
-  const sit = ss(44, 47.8, t);
+  const sit = ss(44, 47.8, T);
   const j = mix(LIE, SIT, sit, 0.12);
   const face = sit > 0 ? V(0, 1, -0.15).lerp(V(0, -0.5, 1), sit)
-    : t < 27.3 ? V(0, 1, 0) : t < 38 ? V(0, 1, 0).lerp(V(0, 0.55, -1), ss(27.3, 29.6, t)) : V(0, 0.55, -1).lerp(V(0, 1, -0.15), ss(38, 41, t));
+    : T < 27.3 ? V(0, 1, 0) : T < 38 ? V(0, 1, 0).lerp(V(0, 0.55, -1), ss(27.3, 29.6, T)) : V(0, 0.55, -1).lerp(V(0, 1, -0.15), ss(38, 41, T));
   const up = V(-1, 0, 0).lerp(V(0, 1, 0.45), sit);
   const blink = (tt: number) => 1 - Math.exp(-((((tt % 4.7) - 2.2) / 0.06) ** 2));
-  const eyes = t < 13 ? blink(t) : t < 26.5 ? Math.max(0, 1 - ss(13, 13.6, t)) : blink(t);
-  const tears = ss(39, 40.5, t) * (1 - ss(52, 53, t));
+  const eyes = T < 13 ? blink(t) : T < 26.5 ? Math.max(0, 1 - ss(13, 13.6, T)) : blink(t);
+  const tears = ss(39, 40.5, T) * (1 - ss(52, 53, T));
   const br = 1 + 0.012 * Math.sin(t * 1.4);
   // ----- solat: arms down -> takbir -> qiyam
-  const sj = t < 61.6 ? ST('down') : t < 62.6 ? mix(ST('down'), ST('takbir'), ss(61.6, 62.4, t)) : t < 64.2 ? ST('takbir') : mix(ST('takbir'), ST('qiyam'), ss(64.2, 65.2, t));
+  const sj = T < 61.6 ? ST('down') : T < 62.6 ? mix(ST('down'), ST('takbir'), ss(61.6, 62.4, T)) : T < 64.2 ? ST('takbir') : mix(ST('takbir'), ST('qiyam'), ss(64.2, 65.2, T));
   // ----- wudhu hands
-  const rub = t < 56.5 ? Math.sin(t * 9) * 0.04 : 0, lift = ss(58, 59.6, t);
-  const wh = (s: number) => V(20 + s * (0.06 + rub * s), 0.92 + 0.35 * lift - (t > 56.5 && t < 58 ? 0.03 : 0), -0.05 + 0.06 * lift);
+  const rub = T < 56.5 ? Math.sin(t * 9) * 0.04 : 0, lift = ss(58, 59.6, T);
+  const wh = (s: number) => V(20 + s * (0.06 + rub * s), 0.92 + 0.35 * lift - (T > 56.5 && T < 58 ? 0.03 : 0), -0.05 + 0.06 * lift);
   return (
     <>
       <CameraRig pos={pos} look={look} />
@@ -211,7 +211,7 @@ const Scene: React.FC<{t: number}> = ({t}) => {
       <directionalLight position={[0.5, 3.6, -5]} intensity={0.5 + 7 * F} color="#a8b8ff" castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-4} shadow-camera-right={4} shadow-camera-top={4} shadow-camera-bottom={-4} shadow-bias={-0.001} shadow-normalBias={0.03} />
       {/* dim warm bedside lamp */}
       <pointLight position={[-1.3, 0.95, -0.55]} intensity={2.6} distance={5} decay={1.4} color="#ffb070" />
-      <pointLight position={[2.4, 2.2, 0.6]} intensity={0.35 + 0.5 * ss(58, 61, t)} distance={5} decay={1.5} color="#ffd8a0" />
+      <pointLight position={[2.4, 2.2, 0.6]} intensity={0.35 + 0.5 * ss(58, 61, T)} distance={5} decay={1.5} color="#ffd8a0" />
       {/* room */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[6, 5]} /><meshStandardMaterial color="#3b2a20" roughness={0.9} /></mesh>
       <BackWall />
@@ -236,7 +236,7 @@ const Scene: React.FC<{t: number}> = ({t}) => {
       <mesh position={[-1.35, 0.72, -0.55]}><cylinderGeometry args={[0.03, 0.05, 0.24, 12]} /><meshStandardMaterial color="#3a3030" /></mesh>
       <mesh position={[-1.35, 0.9, -0.55]}><cylinderGeometry args={[0.08, 0.12, 0.14, 16, 1, true]} /><meshStandardMaterial color="#f0d8a8" emissive="#ffb060" emissiveIntensity={0.5} side={THREE.DoubleSide} /></mesh>
       {/* the man on the bed (until the cut to wudhu) */}
-      {t < 53.1 && (<group scale={[1, br, 1]}>
+      {T < 53.1 && (<group scale={[1, br, 1]}>
         <Body j={j} shirt="#9aa2b4" pants="#2c3040" />
         <Head pos={j.head} q={basis(face, up)} eyes={eyes} tears={tears} t={t} sit={sit} />
       </group>)}
@@ -258,7 +258,7 @@ const Scene: React.FC<{t: number}> = ({t}) => {
       </group>
       {/* solat */}
       <mesh position={[BASE.x, 0.004, BASE.z - 0.2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[0.7, 1.3]} /><meshStandardMaterial map={sejadah} roughness={1} /></mesh>
-      {t >= 59.9 && (<group>
+      {T >= 59.9 && (<group>
         <Body j={sj} shirt="#f2f0ea" pants="#f2f0ea" robe />
         <Head pos={sj.head} q={basis(V(0, -0.05, -1), V(0, 1, 0))} eyes={1} tears={0} t={t} sit={1} kopiah />
       </group>)}
@@ -266,6 +266,8 @@ const Scene: React.FC<{t: number}> = ({t}) => {
   );
 };
 
+const MAP: number[][] = (data as any).map ?? [[0, 0], [1e4, 1e4]];
+const toT = (t: number) => { for (let i = 0; i < MAP.length - 1; i++) { const [a0, b0] = MAP[i], [a1, b1] = MAP[i + 1]; if (t <= a1) return b0 + (b1 - b0) * Math.max(0, (t - a0) / (a1 - a0)); } return MAP[MAP.length - 1][1]; };
 export const Insaf: React.FC = () => {
   const frame = useCurrentFrame(); const {fps, durationInFrames} = useVideoConfig(); const t = frame / fps, D = durationInFrames / fps;
   const [handle] = useState(() => delayRender('fonts'));
@@ -275,7 +277,7 @@ export const Insaf: React.FC = () => {
   const seg = si >= 0 ? segs[si] : null;
   const a = seg ? Math.min(interpolate(t, [seg.st[0] - 0.25, seg.st[0] + 0.15], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}), interpolate(t, [seg.end - 0.1, seg.end + 0.4], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})) : 0;
   const wi = seg ? seg.st.filter((x) => x <= t).length - 1 : -1;
-  const black = Math.max(0, 1 - Math.abs(t - 53.1) / 0.5, 1 - Math.abs(t - 59.9) / 0.5);
+  const TT = toT(t), black = Math.max(0, 1 - Math.abs(TT - 53.1) / 0.5, 1 - Math.abs(TT - 59.9) / 0.5);
   const fade = interpolate(t, [0, 0.8], [0, 1], {extrapolateRight: 'clamp'}) * interpolate(t, [D - 2, D], [1, 0], {extrapolateLeft: 'clamp'});
   return (
     <AbsoluteFill style={{background: '#000'}}>
@@ -283,10 +285,10 @@ export const Insaf: React.FC = () => {
       <Audio src={staticFile('insaf.wav')} />
       <AbsoluteFill style={{opacity: fade * (1 - black)}}>
         <ThreeCanvas width={W} height={H} shadows gl={{antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.75}}>
-          <Scene t={t} />
+          <Scene t={t} T={toT(t)} />
         </ThreeCanvas>
       </AbsoluteFill>
-      <AbsoluteFill style={{background: '#dfe6ff', opacity: 0.12 * flash(t)}} />
+      <AbsoluteFill style={{background: '#dfe6ff', opacity: 0.12 * flash(toT(t))}} />
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55) 100%)'}} />
       <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(4,5,10,0.75) 0%, rgba(4,5,10,0) 22%, rgba(4,5,10,0) 60%, rgba(4,5,10,0.85) 82%)'}} />
       <div style={{position: 'absolute', top: 250, width: '100%', textAlign: 'center', color: '#fff', textShadow: '0 4px 18px rgba(0,0,0,.7)'}}>
