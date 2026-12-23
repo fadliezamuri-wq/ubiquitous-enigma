@@ -7,7 +7,7 @@ description: Make a 3D (Remotion + Three.js) version of a nasyid, doa or recitat
 
 Reply in short, plain Malay. Keep tokens low: one preview check of 2-3 stills, then render.
 
-Two compositions, 1080x1920, 30 fps, length follows the audio:
+Three compositions, 1080x1920, 30 fps, length follows the audio:
 - **Kapal**: a tall sailing ship in a storm at night. A boy in white baju and kopiah is in sujud on a red sejadah under a cloth canopy, with a flickering candle, on the deck.
   - Heavy rain (3D and screen streaks), lightning flashes, rolling sea; the ship rocks.
   - Camera timeline, authored for 38 s and stretched to the clip: close on the boy, swing out to the whole ship, slow orbit, back in to the boy, small pull-back at the end.
@@ -20,6 +20,11 @@ Both show the title, subtitle, credit pill, Arabic line (current word gold) and 
 - **Text comes from the source video's own subtitles**, Arabic exactly as shown (no harakat added) and its Malay meaning. Do not write the Arabic from the Whisper transcript: the user noticed it did not match the singing. Read the subtitles from frames (crop the subtitle band, tile several frames in one image).
 - Credit always shown: `Qari: <name>` or `Sumber: @<account>` from the watermark.
 - Never commit or push the mp4 files; add them to `.git/info/exclude`.
+
+- **Insaf**: a man lying awake in bed on a stormy night (rain, bending trees, lightning). The camera closes in on his face; he turns to the window, cries, sits up, does wudhu at a basin, and stands in solat seen from behind.
+  - The storyboard times are fixed in `project/src/Insaf.tsx` (`camKeys`, the pose times `ss(44, 47.8)`, eyes and tears, the wudhu and solat times). Re-time them to the new song's lyric lines.
+  - Data goes in `public/insaf.json` and `public/insaf.wav` (same format as `data.json`; `make_data.py` writes `data.json`, so rename the output or copy it).
+  - When the user gives a scene-by-scene prompt, map each scene to the lyric lines, and show only the song lyrics unless they ask for the inner-voice lines.
 
 ## Steps
 
