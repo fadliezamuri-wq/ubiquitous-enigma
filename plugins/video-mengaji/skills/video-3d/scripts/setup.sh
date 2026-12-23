@@ -11,4 +11,5 @@ if [ ! -f public/amiri.woff2 ]; then
   T=$(mktemp -d); (cd "$T" && npm pack -s @fontsource/amiri-quran@5.3.0 >/dev/null && tar xzf fontsource-amiri-quran-5.3.0.tgz)
   cp "$T/package/files/amiri-quran-arabic-400-normal.woff2" public/amiri.woff2
 fi
+[ -f public/insaf.json ] || cp "$K/example_insaf.json" public/insaf.json   # Root imports it; replace for a real Insaf video
 echo "ready: $P"
