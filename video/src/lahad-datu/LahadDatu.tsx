@@ -58,13 +58,80 @@ export const SCENES = [
 const VO_AVAILABLE = new Set<string>(
   [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `vo/s${n}.mp3`),
 );
+// Recorded narration lengths (seconds), used to duck the music under the voice.
+const VO_SECONDS = [5.14, 12.14, 15.94, 17.33, 14.93, 13.82, 12.02, 12.02, 7.73];
+const VO_OFFSET = 12;
+
+// Sound effects: [frame within scene, file in public/sfx, volume]
+type Cue = [number, string, number];
+const range = (from: number, to: number, step: number) =>
+  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+const CUES: Record<string, Cue[]> = {
+  title: [
+    [0, "whoosh-soft", 0.5],
+    [25, "impact", 0.5],
+    [45, "rise", 0.3],
+  ],
+  lokasi: [
+    [0, "whoosh", 0.35],
+    [60, "pop", 0.45],
+    [80, "pop", 0.45],
+    [100, "pop-low", 0.55],
+    [120, "whoosh-soft", 0.35],
+  ],
+  darat: [
+    [0, "whoosh", 0.35],
+    [30, "boat", 0.3],
+    [75, "boat", 0.22],
+    [105, "pop", 0.35],
+    ...range(110, 218, 6).map((f): Cue => [f, "tick", 0.12]),
+  ],
+  kebuntuan: [
+    [0, "whoosh", 0.35],
+    [30, "engine", 0.28],
+    [62, "engine", 0.2],
+    [90, "alert", 0.22],
+    ...range(60, 230, 10).map((f): Cue => [f, "tick", 0.15]),
+  ],
+  tempur: [
+    [0, "whoosh", 0.35],
+    [65, "alert", 0.35],
+    [72, "pop-low", 0.35],
+    [175, "alert", 0.35],
+    [182, "pop-low", 0.35],
+  ],
+  daulat: [
+    [0, "whoosh", 0.35],
+    [38, "jet", 0.55],
+    [52, "jet", 0.45],
+    [66, "jet", 0.45],
+    [90, "boom", 0.4],
+    [98, "boom", 0.35],
+    [106, "boom", 0.35],
+    [114, "boom", 0.3],
+    [168, "engine", 0.3],
+  ],
+  angka: [[0, "whoosh", 0.35], ...range(30, 102, 18).map((f): Cue => [f, "rise", 0.3])],
+  esscom: [[0, "whoosh", 0.35], [10, "boat", 0.18], ...range(25, 370, 45).map((f): Cue => [f, "radar", 0.18])],
+  wira: [
+    [0, "whoosh-soft", 0.4],
+    ...range(20, 92, 8).map((f): Cue => [f, "chime", 0.1]),
+    [120, "bell", 0.45],
+  ],
+};
+
 export const TOTAL = SCENES.reduce((s, x) => s + x.dur, 0);
 
 // ---------- Shared UI ----------
 const Fade: React.FC<{ dur: number; children: React.ReactNode }> = ({ dur, children }) => {
   const f = useCurrentFrame();
   const o = interpolate(f, [0, 12, dur - 12, dur], [0, 1, 1, 0], clamp);
-  return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
+  // Slow camera push-in, plus a small lift as the scene enters.
+  const zoom = interpolate(f, [0, dur], [1, 1.04], clamp);
+  const lift = interpolate(f, [0, 18], [24, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
+  return (
+    <AbsoluteFill style={{ opacity: o, transform: `translateY(${lift}px) scale(${zoom})` }}>{children}</AbsoluteFill>
+  );
 };
 
 const Panel: React.FC<{
@@ -1064,6 +1131,22 @@ const SCENE_COMPONENTS: Record<(typeof SCENES)[number]["id"], React.FC> = {
   wira: HeroesScene,
 };
 
+// Background music: louder between lines, ducked while the narrator speaks.
+const VO_WINDOWS = (() => {
+  let acc = 0;
+  return SCENES.map((sc, i) => {
+    const start = acc + VO_OFFSET;
+    acc += sc.dur;
+    return [start, start + VO_SECONDS[i] * 30] as const;
+  });
+})();
+const musicVolume = (f: number) => {
+  const duck = Math.max(
+    ...VO_WINDOWS.map(([a, b]) => interpolate(f, [a - 10, a, b, b + 15], [0, 1, 1, 0], clamp)),
+  );
+  return interpolate(duck, [0, 1], [0.32, 0.11]);
+};
+
 export const LahadDatu: React.FC = () => {
   let from = 0;
   return (
@@ -1085,11 +1168,17 @@ export const LahadDatu: React.FC = () => {
                 <Audio src={staticFile(s.vo)} />
               </Sequence>
             )}
+            {(CUES[s.id] ?? []).map(([at, name, vol], i) => (
+              <Sequence key={i} from={at} layout="none">
+                <Audio src={staticFile(`sfx/${name}.mp3`)} volume={vol} />
+              </Sequence>
+            ))}
           </Sequence>
         );
         from += s.dur;
         return el;
       })}
+      <Audio src={staticFile("music/latar.mp3")} volume={musicVolume} />
       <Timeline />
     </AbsoluteFill>
   );
