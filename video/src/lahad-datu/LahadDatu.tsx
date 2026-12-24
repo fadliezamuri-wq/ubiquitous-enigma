@@ -43,19 +43,21 @@ const pop = (f: number, a: number, dur = 18) =>
 
 // ---------- Scene list ----------
 export const SCENES = [
-  { id: "title", dur: 180, vo: "vo/s1.mp3" },
-  { id: "lokasi", dur: 360, vo: "vo/s2.mp3" },
-  { id: "darat", dur: 420, vo: "vo/s3.mp3" },
-  { id: "kebuntuan", dur: 510, vo: "vo/s4.mp3" },
-  { id: "tempur", dur: 390, vo: "vo/s5.mp3" },
-  { id: "daulat", dur: 390, vo: "vo/s6.mp3" },
-  { id: "angka", dur: 360, vo: "vo/s7.mp3" },
-  { id: "esscom", dur: 360, vo: "vo/s8.mp3" },
-  { id: "wira", dur: 300, vo: "vo/s9.mp3" },
+  { id: "title", dur: 200, vo: "vo/s1.mp3" },
+  { id: "lokasi", dur: 405, vo: "vo/s2.mp3" },
+  { id: "darat", dur: 520, vo: "vo/s3.mp3" },
+  { id: "kebuntuan", dur: 565, vo: "vo/s4.mp3" },
+  { id: "tempur", dur: 490, vo: "vo/s5.mp3" },
+  { id: "daulat", dur: 460, vo: "vo/s6.mp3" },
+  { id: "angka", dur: 405, vo: "vo/s7.mp3" },
+  { id: "esscom", dur: 405, vo: "vo/s8.mp3" },
+  { id: "wira", dur: 330, vo: "vo/s9.mp3" },
 ] as const;
 // Rakaman suara sendiri dalam public/vo (lihat video/NASKHAH-SUARA.md).
 // Tambah laluan fail di sini selepas rakaman dimasukkan, contoh "vo/s1.mp3".
-const VO_AVAILABLE = new Set<string>([]);
+const VO_AVAILABLE = new Set<string>(
+  [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `vo/s${n}.mp3`),
+);
 export const TOTAL = SCENES.reduce((s, x) => s + x.dur, 0);
 
 // ---------- Shared UI ----------
