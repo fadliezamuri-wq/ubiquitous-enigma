@@ -777,13 +777,19 @@ const JET_HALF: [number, number][] = [
 ];
 const JET = [...JET_HALF, ...JET_HALF.slice(1, -1).reverse().map(([x, y]) => [x, -y] as [number, number])];
 
-const Jet: React.FC<{ U: number; x: number; y: number; z: number }> = ({ U, x, y, z }) => {
+export const Jet: React.FC<{ U: number; x: number; y: number; z: number; shadow?: boolean }> = ({
+  U,
+  x,
+  y,
+  z,
+  shadow: withShadow = true,
+}) => {
   const P = makeIso(U);
   const shadow = JET.map(([jx, jy]) => P(x + jx, y + jy, 0.3));
   const body = JET.map(([jx, jy]) => P(x + jx, y + jy, z));
   return (
     <g>
-      <polygon points={pts(shadow)} fill="rgba(0,0,0,0.18)" />
+      {withShadow && <polygon points={pts(shadow)} fill="rgba(0,0,0,0.18)" />}
       <polygon points={pts(body)} fill="#7D8794" stroke="#4B5563" strokeWidth={2} />
     </g>
   );
