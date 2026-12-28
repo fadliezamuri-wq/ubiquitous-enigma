@@ -1,16 +1,11 @@
-{
- "platform": "Threads",
- "mode": "update",
+{"platform": "Threads",
  "entries": [
-  {
-   "user": "watayakunija",
-   "animal": "kucing juling",
-   "name": "Juling"
-  },
-  {
-   "user": "sikukucing_",
-   "animal": "kucing milo",
-   "name": "Milo"
-  }
- ]
-}
+  {"user": "zeexiee", "animal": "monyet", "name": "Popit"},
+  {"user": "sikukucing_", "animal": "kucing milo", "name": "Milo"},
+  {"user": "watayakunija", "animal": "kucing juling", "name": "Juling"},
+  {"user": "mat_licik01", "animal": "itik", "name": "Licik"},
+  {"user": "cekadyy", "animal": "ayam belanda", "name": "Sarjan"},
+  {"user": "itsmuhammad_65", "animal": "ayam racing", "name": "Racing"},
+  {"user": "nrliznx", "animal": "harimau", "name": "Kadok"},
+  {"user": "atiq.ns", "animal": "sugar glider", "name": "Jet"}
+ ]}

@@ -7,7 +7,7 @@ const EMOJI={lembu:'🐄',kerbau:'🐃',zirafah:'🦒',buaya:'🐊',naga:'🐉',
   dolfin:'🐬',lumba:'🐬','ikan lumba-lumba':'🐬',badak:'🦏',kuda_belang:'🦓','kuda belang':'🦓',kanggaru:'🦘',koala:'🐨',serigala:'🐺',musang:'🦊',
   rubah:'🦊',memerang:'🦦',orang_utan:'🦧','orang utan':'🦧',gorila:'🦍',flamingo:'🦩',kalkun:'🦃',ayam_belanda:'🦃','ayam belanda':'🦃',
   unicorn:'🦄',kucing_hitam:'🐈‍⬛',labah:'🕷️','labah-labah':'🕷️',semut:'🐜',kumbang:'🪲',cicak:'🦎',biawak:'🦎',iguana:'🦎',kuda_laut:'🐠'};
-const DRAWN={'ikan laga':'ikan_laga',betta:'ikan_laga','kucing juling':'kucing_juling','kucing milo':'kucing_milo',kucing:'kucing',kambing:'kambing',itik:'itik',ayam:'ayam','anak ayam':'anak',arnab:'arnab',harimau:'harimau'};
+const DRAWN={'ayam racing':'ayam_racing','sugar glider':'sugar_glider','ikan laga':'ikan_laga',betta:'ikan_laga','kucing juling':'kucing_juling','kucing milo':'kucing_milo',kucing:'kucing',kambing:'kambing',itik:'itik',ayam:'ayam','anak ayam':'anak',arnab:'arnab',harimau:'harimau'};
 const ICON={Threads:'🧵',TikTok:'🎵',Facebook:'📘',YouTube:'▶️',Instagram:'📸'};
 
 
@@ -74,6 +74,39 @@ function bettaBowl(x,y,t,s,dir=1){
   g.restore();
 }
 DRAW.ikan_laga=bettaBowl;
+function chickenRacing(x,y,t,s,dir=1){
+  // garis laju di belakang
+  g.save();g.translate(x,y);g.scale(s*dir,s);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=5;g.lineCap='round';
+  for(const [ly,l] of[[-50,50],[-70,70],[-90,40]]){const o=(t*200)%30;g.beginPath();g.moveTo(-70-o,ly);g.lineTo(-70-l-o,ly);g.stroke()}
+  g.restore();
+  chicken(x,y,t,s,dir);
+  g.save();g.translate(x,y);g.scale(s*dir,s);
+  ell(-4,-62,20,20,'#ffffff',INK,3);g.save();g.translate(-4,-61);g.scale(dir,1);txt('1',0,1,26,'#e23b3b');g.restore(); // nombor lumba
+  const pk=(Math.sin(t*4)>0.85)?10:0;g.translate(30,-92+pk);
+  g.beginPath();g.arc(-2,-6,30,Math.PI*1.02,Math.PI*1.98);g.closePath();fs('#e23b3b',5);                 // topi keledar
+  g.beginPath();g.moveTo(-2,-36);g.lineTo(-2,-6);g.lineWidth=7;g.strokeStyle='#ffffff';g.stroke();
+  rr(0,-14,26,14,6);fs('#2b2b2b',4);rr(4,-12,18,9,4);g.fillStyle='#7fd3ff';g.fill();                    // gogal
+  g.beginPath();g.moveTo(0,-8);g.lineTo(-28,-4);g.lineWidth=4;g.strokeStyle='#2b2b2b';g.stroke();
+  g.restore();
+}
+function sugarGlider(x,y,t,s,dir=1){
+  g.save();g.translate(x,y-Math.abs(Math.sin(t*4))*6);g.scale(s*dir,s);shadow(0,Math.abs(Math.sin(t*4))*6,55);
+  g.beginPath();g.moveTo(-40,-40);g.quadraticCurveTo(-90,-30,-100,-70+Math.sin(t*3)*6);g.lineWidth=20;g.strokeStyle=INK;g.lineCap='round';g.stroke();g.lineWidth=13;g.strokeStyle='#8f949c';g.stroke();
+  ell(-101,-71+Math.sin(t*3)*6,7,7,'#2b2b2b');
+  for(const lx of[-24,22]){rr(lx-7,-22,14,22,6);fs('#f3efe8',4)}
+  g.beginPath();g.moveTo(-46,-46);g.quadraticCurveTo(0,-8,46,-46);g.quadraticCurveTo(0,-30,-46,-46);fs('#c9cdd2',3);  // selaput sayap
+  g.beginPath();g.ellipse(0,-50,46,30,0,0,Math.PI*2);fs('#9aa0a6',5);
+  g.beginPath();g.ellipse(4,-40,30,14,0,0,Math.PI*2);g.fillStyle='#f3efe8';g.fill();
+  g.save();g.translate(42,-78);
+  for(const [ex,ey] of[[-18,-26],[14,-28]]){g.beginPath();g.ellipse(ex,ey,13,17,0,0,Math.PI*2);fs('#9aa0a6',4);ell(ex,ey+2,7,10,'#f2b6c2')}
+  ell(0,0,30,26,'#9aa0a6',INK,5);
+  g.beginPath();g.moveTo(-4,-26);g.lineTo(-2,-2);g.lineWidth=7;g.strokeStyle='#3b3b3b';g.stroke();            // jalur hitam
+  ell(10,10,14,10,'#f3efe8');
+  ell(-12,-2,8,9,INK);ell(14,-2,8,9,INK);ell(-10,-5,2.5,2.5,'#fff');ell(16,-5,2.5,2.5,'#fff');               // mata besar
+  ell(13,12,4,3,'#e2577a');
+  g.restore();g.restore();
+}
+DRAW.ayam_racing=chickenRacing;DRAW.sugar_glider=sugarGlider;
 DRAW.kucing_juling=catJuling;DRAW.kucing_milo=catMilo;
 
 let DATA={platform:'',entries:[]},PEOPLE=[],TL={},VW={intro:[],outro:[]};
