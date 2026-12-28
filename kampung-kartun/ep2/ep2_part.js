@@ -7,7 +7,7 @@ const EMOJI={lembu:'🐄',kerbau:'🐃',zirafah:'🦒',buaya:'🐊',naga:'🐉',
   dolfin:'🐬',lumba:'🐬','ikan lumba-lumba':'🐬',badak:'🦏',kuda_belang:'🦓','kuda belang':'🦓',kanggaru:'🦘',koala:'🐨',serigala:'🐺',musang:'🦊',
   rubah:'🦊',memerang:'🦦',orang_utan:'🦧','orang utan':'🦧',gorila:'🦍',flamingo:'🦩',kalkun:'🦃',ayam_belanda:'🦃','ayam belanda':'🦃',
   unicorn:'🦄',kucing_hitam:'🐈‍⬛',labah:'🕷️','labah-labah':'🕷️',semut:'🐜',kumbang:'🪲',cicak:'🦎',biawak:'🦎',iguana:'🦎',kuda_laut:'🐠'};
-const DRAWN={'kucing juling':'kucing_juling','kucing milo':'kucing_milo',kucing:'kucing',kambing:'kambing',itik:'itik',ayam:'ayam','anak ayam':'anak',arnab:'arnab',harimau:'harimau'};
+const DRAWN={'ikan laga':'ikan_laga',betta:'ikan_laga','kucing juling':'kucing_juling','kucing milo':'kucing_milo',kucing:'kucing',kambing:'kambing',itik:'itik',ayam:'ayam','anak ayam':'anak',arnab:'arnab',harimau:'harimau'};
 const ICON={Threads:'🧵',TikTok:'🎵',Facebook:'📘',YouTube:'▶️',Instagram:'📸'};
 
 
@@ -49,6 +49,31 @@ function catMilo(x,y,t,s,dir=1){
   const chew=Math.abs(Math.sin(t*8))*3;ell(8,14,5,2+chew,INK);
   g.restore();g.restore();
 }
+function bettaBowl(x,y,t,s,dir=1){
+  g.save();g.translate(x,y);g.scale(s*dir,s);shadow(0,0,62);
+  rr(-40,-14,80,16,6);fs('#b9814a',4);                                   // lapik kayu
+  g.save();g.beginPath();g.arc(0,-74,60,0,Math.PI*2);g.clip();
+  g.fillStyle='rgba(190,230,245,.55)';g.fillRect(-70,-140,140,140);
+  g.fillStyle='#5bb7d6';g.fillRect(-70,-100,140,100);                    // air
+  g.strokeStyle='#3f8f3a';g.lineWidth=6;g.lineCap='round';                // rumpai
+  for(const [bx,h] of[[-30,40],[-18,28]]){g.beginPath();g.moveTo(bx,-16);g.quadraticCurveTo(bx+8+Math.sin(t*2)*5,-16-h/2,bx,-16-h);g.stroke()}
+  const fx=Math.sin(t*1.3)*14,fy=-66+Math.sin(t*2.1)*5,fl=Math.sin(t*6)*0.18;
+  g.save();g.translate(fx,fy);
+  g.save();g.translate(-14,0);g.rotate(fl);                               // ekor kipas
+  g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-20,-34,-46,-26,-44,2);g.bezierCurveTo(-46,28,-20,34,0,0);g.closePath();
+  const gr=g.createLinearGradient(-44,0,0,0);gr.addColorStop(0,'#3a5bd6');gr.addColorStop(1,'#d6304a');g.fillStyle=gr;g.fill();g.lineWidth=3;g.strokeStyle=INK;g.stroke();g.restore();
+  g.beginPath();g.moveTo(-6,-8);g.quadraticCurveTo(0,-30+fl*20,12,-10);g.closePath();fs('#b02a6a',3);   // sirip atas
+  g.beginPath();g.moveTo(-6,8);g.quadraticCurveTo(2,30-fl*20,12,9);g.closePath();fs('#b02a6a',3);       // sirip bawah
+  g.beginPath();g.ellipse(4,0,20,10,0,0,Math.PI*2);fs('#d6304a',3);
+  ell(14,-2,3,3,INK);g.restore();
+  for(let i=0;i<3;i++){const by=-30-((t*30+i*25)%70);ell(22+i*4,by,3,3,null,'rgba(255,255,255,.8)',2)}
+  g.restore();
+  g.beginPath();g.arc(0,-74,60,0,Math.PI*2);g.lineWidth=5;g.strokeStyle=INK;g.stroke();
+  ell(0,-132,34,8,'rgba(220,245,255,.9)',INK,4);                          // bibir balang
+  g.beginPath();g.arc(-22,-92,30,Math.PI*1.05,Math.PI*1.35);g.lineWidth=5;g.strokeStyle='rgba(255,255,255,.8)';g.stroke(); // kilauan
+  g.restore();
+}
+DRAW.ikan_laga=bettaBowl;
 DRAW.kucing_juling=catJuling;DRAW.kucing_milo=catMilo;
 
 let DATA={platform:'',entries:[]},PEOPLE=[],TL={},VW={intro:[],outro:[]};

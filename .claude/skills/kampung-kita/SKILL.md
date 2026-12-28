@@ -41,7 +41,7 @@ Untuk teks: `python3 ep2/parse_comments.py komen.txt TikTok ep2/data/tiktok.json
 - `mode`: `"update"` = video sementara sebelum tarikh tutup (papan UPDATE, penutup "tambah lagi gais").
   Tiada `mode` = Episod penuh selepas tarikh tutup (papan EPISOD 2, penutup "Nantikan Episod 3").
 - `animal` mesti padan kunci `DRAWN` (dilukis) atau `EMOJI` (emoji); lain-lain jadi 🐾.
-  Dilukis sekarang: kucing, kambing, itik, ayam, anak ayam, arnab, harimau, kucing juling, kucing milo.
+  Dilukis sekarang: kucing, kambing, itik, ayam, anak ayam, arnab, harimau, kucing juling, kucing milo, ikan laga (dalam balang).
 
 ### 3. Haiwan khas yang diminta (cth "kucing mata juling", "kucing pakai cermin mata")
 Tambah fungsi dalam `ep2/ep2_part.js` di bahagian "kucing khas": panggil lukisan asas (cth `cat(x,y,t,s,dir)`)
