@@ -1,6 +1,6 @@
 ---
 name: video-studio
-description: Turn Quran recitation, doa or nasyid clips into fully animated videos in 12 different looks (claymation, papercut, block world, low-poly, shadow puppet, glowing sand, cosmic zoom, lantern night, floating dioramas and more), with word-by-word Arabic, Malay meaning and reciter credit, vertical or horizontal. Use when the user (writes in Malay) asks for varied or creative animation, "trend", "pelbagaikan animasi", "macam-macam gaya", "versi lawak/kanak-kanak/dewasa", "melintang", or wants several clips that must not look alike.
+description: Turn Quran recitation, doa or nasyid clips into fully animated videos in 19 different looks (claymation, ink wash, mosaic, pop-up book, wooden toys, glowing line art, anime sea, pixel art, papercut, block world, low-poly, shadow puppet, glowing sand, cosmic zoom, lantern night, floating dioramas and more), with word-by-word Arabic, Malay meaning and reciter credit, vertical or horizontal. Use when the user (writes in Malay) asks for varied or creative animation, "trend", "pelbagaikan animasi", "macam-macam gaya", "versi lawak/kanak-kanak/dewasa", "melintang", or wants several clips that must not look alike.
 ---
 
 # Video studio
@@ -22,6 +22,12 @@ Reply in short, plain Malay. The rules in `video-mengaji` on credit, captions, o
 5. `node render.cjs still <job> 1,8,20` writes a contact sheet to `prev/<job>.jpg`. Look at one still per beat and check nothing important sits behind the text panel.
 6. `node render.cjs video <job> 4` writes `out_<job>.mp4`; it resumes finished chunks, so delete `seg/<job>` after changing a scene. Run it in the background.
 
+## The creator's own voice first
+The creator records short intros themselves. Never synthesise or imitate the voice, and never commit the recordings: this repo is public.
+- `prep_intro.py <scratch> <job>` (phrases and cuts in `phr_intro.py`, `INTRO_DIR` = folder with `intro<N>_bersih.wav`) puts intro N in front, then the recitation, and writes `t0` and the timed intro words to `data/<job>.json`. The renderer shows those words until `t0`. Adjust the script's paths first.
+- Spread the intros evenly over a batch.
+- Scenes start at t = 0, before the first verse, so the opening picture must already be worth watching. `ctx.t0` is the moment recitation begins.
+
 ## Looks (in `src/`)
 | Job | File | Look |
 |---|---|---|
@@ -37,5 +43,12 @@ Reply in short, plain Malay. The rules in `video-mengaji` on credit, captions, o
 | muzzammil | c.js | 30,000 grains of glowing sand |
 | mulk | d.js | low-poly cosmos, 16:9 |
 | maarij | d.js | shadow puppets on canvas, 16:9 |
+| syuara | e.js | ink-wash night, 2D |
+| kiblat | e.js | one glowing line drawing itself, 2D |
+| fatihah | f.js | pop-up book, one spread per verse |
+| taubat | f.js | cel-shaded anime sea |
+| rezeki | f.js | painted wooden toys, 12 fps stop-motion |
+| sad | g.js | living mosaic, tiles flip between pictures, 2D |
+| qunut | g.js | 16-bit pixel art, 16:9 |
 
 `src/kit.js` has the shared parts: `chibi` character (poses, faces, tears, prayer), houses, mosque, trees, planet, rain, particles, camera tracks.
