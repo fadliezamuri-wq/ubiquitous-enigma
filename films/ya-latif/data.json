@@ -1,0 +1,109 @@
+{
+"dur": 89.5,
+"mula": 3.3,
+"tamat": 81.4,
+"baris": [
+{
+"t": 3.75,
+"a": "يَا لَطِيفًا بِخَلْقِهِ",
+"m": "Wahai Yang Maha Lembut terhadap makhluk-Nya",
+"b": 0
+},
+{
+"t": 7.25,
+"a": "يَا عَلِيمًا بِخَلْقِهِ",
+"m": "Wahai Yang Maha Mengetahui akan makhluk-Nya",
+"b": 1
+},
+{
+"t": 11.35,
+"a": "يَا خَبِيرًا بِخَلْقِهِ",
+"m": "Wahai Yang Maha Mengenali makhluk-Nya",
+"b": 2
+},
+{
+"t": 15.35,
+"a": "اُلْطُفْ بِنَا يَا لَطِيفُ",
+"m": "Berlembutlah kepada kami, wahai Yang Maha Lembut",
+"b": 3
+},
+{
+"t": 20.0,
+"a": "يَا عَلِيمُ يَا خَبِيرُ",
+"m": "wahai Yang Maha Mengetahui, wahai Yang Maha Mengenali",
+"b": 3
+},
+{
+"t": 25.55,
+"a": "يَا لَطِيفًا لَمْ يَزَلْ",
+"m": "Wahai Yang sentiasa Maha Lembut",
+"b": 4
+},
+{
+"t": 29.35,
+"a": "اُلْطُفْ بِنَا فِيمَا نَزَلْ",
+"m": "Berlembutlah kepada kami dalam setiap yang menimpa",
+"b": 5
+},
+{
+"t": 33.85,
+"a": "إِنَّكَ لَطِيفٌ لَمْ تَزَلْ",
+"m": "Sesungguhnya Engkau sentiasa Maha Lembut",
+"b": 6
+},
+{
+"t": 38.15,
+"a": "اُلْطُفْ بِنَا وَالْمُسْلِمِينَ",
+"m": "Berlembutlah kepada kami dan kaum Muslimin",
+"b": 7
+},
+{
+"t": 43.85,
+"a": "يَا لَطِيفًا لَمْ يَزَلْ",
+"m": "Wahai Yang sentiasa Maha Lembut",
+"b": 8
+},
+{
+"t": 48.0,
+"a": "اُلْطُفْ بِنَا فِيمَا نَزَلْ",
+"m": "Berlembutlah kepada kami dalam setiap yang menimpa",
+"b": 9
+},
+{
+"t": 52.3,
+"a": "إِنَّكَ لَطِيفٌ لَمْ تَزَلْ",
+"m": "Sesungguhnya Engkau sentiasa Maha Lembut",
+"b": 10
+},
+{
+"t": 56.6,
+"a": "اُلْطُفْ بِنَا وَالْمُسْلِمِينَ",
+"m": "Berlembutlah kepada kami dan kaum Muslimin",
+"b": 11
+},
+{
+"t": 62.3,
+"a": "يَا لَطِيفًا لَمْ يَزَلْ",
+"m": "Wahai Yang sentiasa Maha Lembut",
+"b": 12
+},
+{
+"t": 66.55,
+"a": "اُلْطُفْ بِنَا فِيمَا نَزَلْ",
+"m": "Berlembutlah kepada kami dalam setiap yang menimpa",
+"b": 13
+},
+{
+"t": 71.0,
+"a": "إِنَّكَ لَطِيفٌ لَمْ تَزَلْ",
+"m": "Sesungguhnya Engkau sentiasa Maha Lembut",
+"b": 14
+},
+{
+"t": 75.4,
+"a": "اُلْطُفْ بِنَا وَالْمُسْلِمِينَ",
+"m": "Berlembutlah kepada kami dan kaum Muslimin",
+"b": 15
+}
+]
+}
