@@ -1,7 +1,8 @@
-# pilih.py <quran.json> [n] : suggest recitation passages not used yet (whole verses, 35-85 s, clean timing, no repeated phrases)
+# pilih.py <quran.json> potret|melintang [n] : suggest recitation passages not used yet in that shape (whole verses, clean timing, no repeated phrases)
+# potret = about 1 minute with the intro, melintang = 3-5 minutes
 import json,sys,os,random,datetime
-D=os.path.dirname(os.path.abspath(__file__));Q=json.load(open(sys.argv[1]));n=int(sys.argv[2]) if len(sys.argv)>2 else 12
-L=json.load(open(D+'/log.json'));used={(Q0['sura'],v) for Q0 in L for v in range(Q0['v'][0],Q0['v'][1]+1)};recent=[q['sura'] for q in L[-9:]];C=[]
+D=os.path.dirname(os.path.abspath(__file__));Q=json.load(open(sys.argv[1]));B=sys.argv[2];LO,MID,HI={'potret':(35,45,58),'melintang':(175,210,285)}[B];n=int(sys.argv[3]) if len(sys.argv)>3 else 8
+L=json.load(open(D+'/log.json'));used={(Q0['sura'],v) for Q0 in L if Q0['bentuk']==B for v in range(Q0['v'][0],Q0['v'][1]+1)};recent=[q['sura'] for q in L[-9:]];C=[]
 for s in json.load(open(D+'/sumber.json')):
     f=f"{D}/masa/{s['id']}.json"
     if not os.path.exists(f):continue
@@ -11,13 +12,13 @@ for s in json.load(open(D+'/sumber.json')):
         j=i;best=None
         while j<len(vs) and ok(vs[j]):
             d=M[vs[j]]['end']-M[vs[i]]['st'][0]
-            if d>85:break
-            if d>=35: best=(j,d)
-            if d>=60:break
+            if d>HI:break
+            if d>=LO: best=(j,d)
+            if d>=MID:break
             j+=1
         if best: C.append((s,vs[i],vs[best[0]],best[1]));i=best[0]+1
         else:i+=1
-print('passages left:',len(C),'= about',len(C)//3,'days at 3 a day | recent surahs',recent)
+print('passages left:',len(C),'= about',len(C)//{'potret':2,'melintang':1}[B],'days | recent surahs',recent)
 random.seed(str(datetime.date.today())+str(len(L)));random.shuffle(C);seen=set(recent);k=0
 for s,a,b,d in C:
     if s['sura'] in seen:continue
