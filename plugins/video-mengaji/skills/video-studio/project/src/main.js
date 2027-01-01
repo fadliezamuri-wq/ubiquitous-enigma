@@ -1,6 +1,5 @@
 import {THREE,cl,mix,ss,min,max} from './kit.js';
-import * as A from './a.js'; import * as B from './b.js'; import * as Cc from './c.js'; import * as Dd from './d.js'; import * as Ee from './e.js'; import * as Ff from './f.js'; import * as Gg from './g.js';
-const SC={...A,...B,...Cc,...Dd,...Ee,...Ff,...Gg};
+import * as SC from './semua.js';  // written by build.sh: every scene file in src/
 let R,view,ctx,last=null,D,out,g,glc,cv;
 const roundR=(g,x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
 const wrap=(g,txt,w)=>{const o=[];let l='';for(const k of txt.split(' ')){const n=l?l+' '+k:k;if(g.measureText(n).width>w&&l){o.push(l);l=k}else l=n}o.push(l);return o};
