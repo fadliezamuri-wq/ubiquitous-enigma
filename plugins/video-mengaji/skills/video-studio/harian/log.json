@@ -1,1 +1,54 @@
-[]
+[
+ {
+  "tarikh": "2027-01-02",
+  "job": "sharh",
+  "id": "094m",
+  "sura": 94,
+  "v": [
+   1,
+   8
+  ],
+  "bentuk": "potret",
+  "gaya": "chalkboard",
+  "intro": 1
+ },
+ {
+  "tarikh": "2027-01-02",
+  "job": "qadr",
+  "id": "097m",
+  "sura": 97,
+  "v": [
+   1,
+   5
+  ],
+  "bentuk": "potret",
+  "gaya": "stained glass",
+  "intro": 2
+ },
+ {
+  "tarikh": "2027-01-02",
+  "job": "zalzalah",
+  "id": "099r",
+  "sura": 99,
+  "v": [
+   1,
+   8
+  ],
+  "bentuk": "potret",
+  "gaya": "linocut",
+  "intro": 4
+ },
+ {
+  "tarikh": "2027-01-02",
+  "job": "rahman",
+  "id": "055r",
+  "sura": 55,
+  "v": [
+   1,
+   28
+  ],
+  "bentuk": "melintang",
+  "gaya": "batik canting",
+  "intro": 3
+ }
+]

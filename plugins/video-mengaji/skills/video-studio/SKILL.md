@@ -1,6 +1,6 @@
 ---
 name: video-studio
-description: Turn Quran recitation, doa or nasyid clips into fully animated videos in 19 different looks (claymation, ink wash, mosaic, pop-up book, wooden toys, glowing line art, anime sea, pixel art, papercut, block world, low-poly, shadow puppet, glowing sand, cosmic zoom, lantern night, floating dioramas and more), with word-by-word Arabic, Malay meaning and reciter credit, vertical or horizontal. Use when the user (writes in Malay) asks for varied or creative animation, "trend", "pelbagaikan animasi", "macam-macam gaya", "versi lawak/kanak-kanak/dewasa", "melintang", or wants several clips that must not look alike.
+description: Turn Quran recitation, doa or nasyid clips into fully animated videos in 23 different looks (claymation, ink wash, mosaic, pop-up book, wooden toys, glowing line art, anime sea, pixel art, papercut, block world, low-poly, shadow puppet, glowing sand, cosmic zoom, lantern night, floating dioramas and more), with word-by-word Arabic, Malay meaning and reciter credit, vertical or horizontal. Use when the user (writes in Malay) asks for varied or creative animation, "trend", "pelbagaikan animasi", "macam-macam gaya", "versi lawak/kanak-kanak/dewasa", "melintang", or wants several clips that must not look alike.
 ---
 
 # Video studio
@@ -17,7 +17,7 @@ Reply in short, plain Malay. The rules in `video-mengaji` on credit, captions, o
 ## Steps
 1. `bash scripts/setup.sh W` creates `W/studio`. Playwright's Chromium must be available (`export NODE_PATH=$(npm root -g)`).
 2. Words and timing: add the verses to `phrases.py` as `(word count, Malay meaning)` per phrase, add the job to `JOBS` in `align.py`, then run `align.py <scratch>`. It needs the `video-mengaji` setup (Whisper, Quran data) and `n/<src>/voice.wav`; adjust its paths. Check `err` is below about 0.12, `missing=[]`, and no phrases squeezed into the last second.
-3. Write the scene as `export const <job> = ctx => ({scene, cam, update(t), fps, vig, fade})` in a file under `src/` imported by `main.js`. `ctx.segs[k].st[0]` is the start of phrase k: hang every beat on it.
+3. Write the scene as `export const <job> = ctx => ({scene, cam, update(t), fps, vig, fade})` in a file under `src/` (`build.sh` picks up every file there). `ctx.segs[k].st[0]` is the start of phrase k: hang every beat on it.
 4. Add title and credit to `meta.json`, put `data/<job>.json` and `data/<job>.wav` in place, `bash build.sh`.
 5. `node render.cjs still <job> 1,8,20` writes a contact sheet to `prev/<job>.jpg`. Look at one still per beat and check nothing important sits behind the text panel.
 6. `node render.cjs video <job> 4` writes `out_<job>.mp4`; it resumes finished chunks, so delete `seg/<job>` after changing a scene. Run it in the background.
@@ -50,5 +50,11 @@ The creator records short intros themselves. Never synthesise or imitate the voi
 | rezeki | f.js | painted wooden toys, 12 fps stop-motion |
 | sad | g.js | living mosaic, tiles flip between pictures, 2D |
 | qunut | g.js | 16-bit pixel art, 16:9 |
+| sharh | h.js | chalk drawings on a blackboard, 2D |
+| qadr | h.js | stained glass, 2D |
+| zalzalah | h.js | linocut poster, 2D |
+| rahman | i.js | batik canting, wax lines and spreading dye, 2D, 16:9 |
+
+Daily production (2 portrait + 1 landscape without the user sending anything): follow `harian/HARIAN.md`.
 
 `src/kit.js` has the shared parts: `chibi` character (poses, faces, tears, prayer), houses, mosque, trees, planet, rain, particles, camera tracks.

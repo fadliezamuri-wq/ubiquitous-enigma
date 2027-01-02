@@ -9,7 +9,7 @@ function subs(t){const W=ctx.W,H=ctx.H,wide=W>H,sg=D.segs,T=ctx.theme;
   g.textAlign='center';g.textBaseline='middle';g.direction='ltr';const U=wide?1:1;
   const s0=wide?46:58,s1=wide?26:32;g.shadowColor=T.sh??'rgba(0,0,0,.75)';g.shadowBlur=18;
   if(wide){const a=t<9?1:cl(10-t);if(a>0){g.globalAlpha=a;g.font=`900 64px Inter`;g.fillStyle=T.title;g.fillText(D.title[0],W/2,96);g.font=`700 32px Inter`;g.fillStyle='#fff';g.fillText(D.title[1],W/2,152);g.globalAlpha=1}
-    g.textAlign='left';g.font='700 26px Inter';g.fillStyle='rgba(255,255,255,.92)';g.fillText(D.qari,48,46);g.textAlign='center';if(t>10){g.globalAlpha=cl(t-10);g.textAlign='right';g.font='700 26px Inter';g.fillStyle=T.title;g.fillText(D.title[0],W-48,46);g.textAlign='center';g.globalAlpha=1}}
+    g.textAlign='left';g.font='700 26px Inter';g.fillStyle='rgba(255,255,255,.92)';g.fillText(D.qari,T.mx??48,46);g.textAlign='center';if(t>10){g.globalAlpha=cl(t-10);g.textAlign='right';g.font='700 26px Inter';g.fillStyle=T.title;g.fillText(D.title[0],W-(T.mx??48),46);g.textAlign='center';g.globalAlpha=1}}
   else{g.font=`900 ${s0}px Inter`;while(g.measureText(D.title[0]).width>W-150){g.font=`900 ${parseInt(g.font.match(/(\d+)px/)[1])-2}px Inter`}g.fillStyle=T.title;g.fillText(D.title[0],W/2,176);g.font=`700 ${s1}px Inter`;g.fillStyle='#fff';g.fillText(D.title[1],W/2,232);g.font='700 30px Inter';g.fillStyle='rgba(255,255,255,.92)';g.fillText(D.qari,W/2,280)}
   // hook in the first seconds
   if(D.t0&&t<D.t0-.1)return introText(t,wide,W,H,T);
