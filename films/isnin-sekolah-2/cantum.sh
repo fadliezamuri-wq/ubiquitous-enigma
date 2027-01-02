@@ -1,0 +1,3 @@
+#!/bin/sh
+# Cantum bahagian 1 (tanpa kad penutup) dengan bahagian 2
+cd "$(dirname "$0")" && ffmpeg -y -loglevel error -t 57.5 -i ../isnin-sekolah/isnin-sekolah.mp4 -i isnin-sekolah-2.mp4 -filter_complex "[0:v]setsar=1,fade=t=out:st=57.2:d=0.25:color=0x1a1c2c[a];[1:v]setsar=1,fade=t=in:st=0:d=0.2:color=0x1a1c2c[b];[0:a]aformat=sample_rates=48000:channel_layouts=stereo,afade=t=out:st=57.2:d=0.3[c];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[d];[a][c][b][d]concat=n=2:v=1:a=1[v][w]" -map "[v]" -map "[w]" -c:v libx264 -crf 22 -preset medium -tune animation -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart isnin-penuh.mp4
